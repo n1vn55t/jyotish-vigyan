@@ -1,3 +1,4 @@
+import os
 from datetime import date, datetime, time, timezone, timedelta
 from typing import Any, Literal
 from zoneinfo import ZoneInfo
@@ -5,6 +6,7 @@ from zoneinfo import ZoneInfo
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.responses import HTMLResponse
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, model_validator
 
 from gemini_interpreter import ai_router
@@ -39,27 +41,34 @@ from dosha_muhurta_engine import (
 
 app = FastAPI(title="Astro Pro API", version="1.0.0")
 
-# Secure & standard CORS configuration (avoids invalid wildcard + credentials combination)
+# Secure & flexible CORS configuration (supports localhost, Vercel, Render, Netlify, Cloudflare, HF Spaces)
+extra_origins = [o.strip() for o in os.getenv("ALLOWED_ORIGINS", "").split(",") if o.strip()]
 origins = [
     "http://localhost:5173",
     "http://127.0.0.1:5173",
     "http://localhost:3000",
     "http://127.0.0.1:3000",
-]
+] + extra_origins
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=origins,
+    allow_origin_regex=r"https://.*\.vercel\.app|https://.*\.onrender\.com|https://.*\.netlify\.app|https://.*\.pages\.dev|https://.*\.hf\.space|http://localhost:\d+|http://127\.0\.0\.1:\d+",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 app.include_router(ai_router)
 
+# Check if pre-built frontend exists (for single-container production deployment)
+frontend_dist = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "frontend", "dist"))
+has_frontend_build = os.path.exists(frontend_dist) and os.path.exists(os.path.join(frontend_dist, "index.html"))
 
-@app.get("/")
-def root():
-    return HTMLResponse(
-        """<!DOCTYPE html>
+if not has_frontend_build:
+    @app.get("/")
+    def root():
+        return HTMLResponse(
+            """<!DOCTYPE html>
 <html>
 <head>
     <meta http-equiv="refresh" content="0; url=http://localhost:5173/" />
@@ -70,7 +79,7 @@ def root():
     <p>Opening web interface at <a href="http://localhost:5173/" style="color: #38bdf8;">http://localhost:5173/</a>...</p>
 </body>
 </html>"""
-    )
+        )
 
 HOUSE_PREDICTIONS = {
     "Sun": {
@@ -705,3 +714,9 @@ def match_kundali(request: KundaliMatchRequest) -> dict[str, Any]:
             "scientific prediction or a substitute for informed personal choice."
         ),
     }
+
+
+# Mount production frontend single-page application
+if has_frontend_build:
+    app.mount("/", StaticFiles(directory=frontend_dist, html=True), name="frontend")
+
