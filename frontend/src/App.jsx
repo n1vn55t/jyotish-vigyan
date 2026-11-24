@@ -611,21 +611,19 @@ function UpayModule({ chart }) {
   );
 }
 
-// ── AI Reading Panel ──────────────────────────────────────────────────────────
-function AIReadingPanel({ chart }) {
-  const [aiText, setAiText] = useState("");
-  const [aiLoading, setAiLoading] = useState(false);
-  const [aiError, setAiError] = useState("");
+// ── Guru Reading Panel (शास्त्रीय महाफलादेश) ─────────────────────────────
+function GuruReadingPanel({ chart }) {
+  const [readingText, setReadingText] = useState("");
+  const [readingLoading, setReadingLoading] = useState(false);
+  const [readingError, setReadingError] = useState("");
   const [focus, setFocus] = useState("overall");
   const [language, setLanguage] = useState("hi");
-  const [tokenCount, setTokenCount] = useState(null);
   const abortRef = useRef(null);
 
   async function startReading() {
-    setAiText("");
-    setAiError("");
-    setTokenCount(null);
-    setAiLoading(true);
+    setReadingText("");
+    setReadingError("");
+    setReadingLoading(true);
 
     const controller = new AbortController();
     abortRef.current = controller;
@@ -660,11 +658,9 @@ function AIReadingPanel({ chart }) {
           try {
             const msg = JSON.parse(raw);
             if (msg.error) {
-              setAiError(msg.error);
+              setReadingError(msg.error);
             } else if (msg.text) {
-              setAiText((prev) => prev + msg.text);
-            } else if (msg.done && msg.total_tokens) {
-              setTokenCount(msg.total_tokens);
+              setReadingText((prev) => prev + msg.text);
             }
           } catch {
             // ignore non-json SSE
@@ -673,23 +669,23 @@ function AIReadingPanel({ chart }) {
       }
     } catch (err) {
       if (err.name !== "AbortError") {
-        setAiError(err.message || "Could not connect to the AI service.");
+        setReadingError(err.message || "फलादेश प्राप्त करने में रुकावट आई। कृपया पुनः प्रयास करें।");
       }
     } finally {
-      setAiLoading(false);
+      setReadingLoading(false);
     }
   }
 
   function stopReading() {
     abortRef.current?.abort();
-    setAiLoading(false);
+    setReadingLoading(false);
   }
 
   const focusOptions = [
-    { value: "overall", label: "🌐 समग्र जीवन फलादेश (Overall)" },
-    { value: "career", label: "💼 करियर, धन व आजीविका (Career)" },
+    { value: "overall", label: "🌐 समग्र जीवन फलादेश (Overall Life)" },
+    { value: "career", label: "💼 करियर, धन व आजीविका (Career & Wealth)" },
     { value: "relationships", label: "💑 विवाह व पारिवारिक संबंध (Relationships)" },
-    { value: "health", label: "🌿 स्वास्थ्य व दीर्घायु (Health)" },
+    { value: "health", label: "🌿 स्वास्थ्य व दीर्घायु (Health & Vitality)" },
   ];
 
   return (
@@ -703,14 +699,14 @@ function AIReadingPanel({ chart }) {
     }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
         <h3 style={{ margin: 0, color: "#4338ca", display: "flex", alignItems: "center", gap: 8, fontSize: 18 }}>
-          ✨ AI ज्योतिष गुरु परामर्श (Live Gemini AI)
+          ✨ ज्योतिष गुरु परामर्श (शास्त्रीय महाफलादेश)
         </h3>
-        <span style={{ fontSize: 11, fontWeight: 600, color: "#6366f1", background: "#e0e7ff", padding: "3px 10px", borderRadius: 12 }}>
-          Google Gemini AI
+        <span style={{ fontSize: 11, fontWeight: 700, color: "#4338ca", background: "#e0e7ff", padding: "3px 12px", borderRadius: 12 }}>
+          वैदिक ज्योतिष शास्त्र
         </span>
       </div>
-      <p style={{ margin: "0 0 16px", fontSize: 13, color: "#64748b" }}>
-        आपकी संपूर्ण कुंडली एवं दशाओं को पढ़कर AI गुरु द्वारा सीधा व्यक्तिगत ज्योतिषीय फलादेश।
+      <p style={{ margin: "0 0 16px", fontSize: 13.5, color: "#64748b" }}>
+        आपकी संपूर्ण कुंडली, ग्रह स्थिति एवं विंशोत्तरी दशाओं को पढ़कर गुरु द्वारा सीधा व्यक्तिगत ज्योतिषीय फलादेश।
       </p>
 
       {/* Focus selector */}
@@ -719,9 +715,9 @@ function AIReadingPanel({ chart }) {
           <button
             key={o.value}
             onClick={() => setFocus(o.value)}
-            disabled={aiLoading}
+            disabled={readingLoading}
             style={{
-              padding: "6px 14px",
+              padding: "7px 14px",
               borderRadius: 20,
               border: focus === o.value ? "1.5px solid #4f46e5" : "1.5px solid #cbd5e1",
               background: focus === o.value ? "#4f46e5" : "#fff",
@@ -740,7 +736,7 @@ function AIReadingPanel({ chart }) {
       <div style={{ display: "flex", gap: 8, marginBottom: 18 }}>
         <button
           onClick={() => setLanguage("hi")}
-          disabled={aiLoading}
+          disabled={readingLoading}
           style={{
             padding: "5px 14px",
             borderRadius: 16,
@@ -755,7 +751,7 @@ function AIReadingPanel({ chart }) {
         </button>
         <button
           onClick={() => setLanguage("en")}
-          disabled={aiLoading}
+          disabled={readingLoading}
           style={{
             padding: "5px 14px",
             borderRadius: 16,
@@ -771,7 +767,7 @@ function AIReadingPanel({ chart }) {
       </div>
 
       {/* Action button */}
-      {!aiLoading ? (
+      {!readingLoading ? (
         <button
           onClick={startReading}
           style={{
@@ -786,7 +782,7 @@ function AIReadingPanel({ chart }) {
             boxShadow: "0 4px 14px rgba(79, 70, 229, 0.3)"
           }}
         >
-          {aiText ? "🔄 पुनः फलादेश प्राप्त करें" : "✨ AI गुरु से फलादेश पूछें"}
+          {readingText ? "🔄 पुनः फलादेश प्राप्त करें" : "✨ गुरु फलादेश प्राप्त करें"}
         </button>
       ) : (
         <button
@@ -806,16 +802,13 @@ function AIReadingPanel({ chart }) {
         </button>
       )}
 
-      {aiError && (
+      {readingError && (
         <div style={{ marginTop: 14, padding: "12px 16px", background: "#fef2f2", borderRadius: 10, color: "#991b1b", fontSize: 13, border: "1px solid #fecaca" }}>
-          ⚠️ <strong>त्रुटि:</strong> {aiError}
-          {aiError.includes("GEMINI_API_KEY") && (
-            <p style={{ margin: "4px 0 0" }}>AI फलादेश सक्रिय करने हेतु बैकएंड में <code>GEMINI_API_KEY</code> सेट करें।</p>
-          )}
+          ⚠️ <strong>सूचना:</strong> {readingError}
         </div>
       )}
 
-      {(aiText || aiLoading) && (
+      {(readingText || readingLoading) && (
         <div style={{
           marginTop: 18,
           padding: 20,
@@ -829,14 +822,19 @@ function AIReadingPanel({ chart }) {
           maxHeight: 500,
           overflowY: "auto"
         }}>
-          {aiText}
+          {readingText}
+          {readingLoading && (
+            <span style={{
+              display: "inline-block",
+              width: 8,
+              height: 16,
+              marginLeft: 4,
+              background: "#4f46e5",
+              borderRadius: 2,
+              animation: "blink 1s infinite"
+            }} />
+          )}
         </div>
-      )}
-
-      {tokenCount && !aiLoading && (
-        <p style={{ fontSize: 11, color: "#94a3b8", marginTop: 8, textAlign: "right" }}>
-          Tokens used: {tokenCount.toLocaleString()}
-        </p>
       )}
     </div>
   );
@@ -958,9 +956,9 @@ export default function App() {
       color: "#059669"
     },
     {
-      id: "ai",
-      title: "✨ AI गुरु परामर्श",
-      subtitle: "Gemini AI द्वारा लाइव व्यक्तिगत फलादेश",
+      id: "guru",
+      title: "✨ ज्योतिष गुरु परामर्श",
+      subtitle: "कुंडली व दशा चक्र का शास्त्रोक्त महाफलादेश",
       color: "#7c3aed"
     },
   ];
@@ -1326,9 +1324,9 @@ export default function App() {
             <UpayModule chart={chart} />
           )}
 
-          {/* ── PILLAR 4: AI GURU READING ── */}
-          {activeModule === "ai" && (
-            <AIReadingPanel chart={chart} />
+          {/* ── PILLAR 4: JYOTISH GURU CONSULTATION ── */}
+          {activeModule === "guru" && (
+            <GuruReadingPanel chart={chart} />
           )}
 
           {/* Footer Notice */}
