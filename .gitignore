@@ -15,6 +15,9 @@ dist/
 !.env.example
 ephe/
 
+# Private verified chart backtest datasets
+backend/data/backtest_cases.json
+
 # Editor and OS
 .vscode/
 .idea/

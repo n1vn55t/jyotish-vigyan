@@ -9,8 +9,10 @@ Zero native binary dependencies (pure Python math & standard library).
 Strict Hindi formatting: हिंदी शब्द (English Term).
 """
 
+from datetime import date, datetime, time, timedelta, timezone
 from typing import Any
-from datetime import datetime, time, date
+
+from pure_ephemeris import compute_local_sunrise_sunset
 
 PLANET_HI = {
     "Sun": "सूर्य", "Moon": "चंद्र", "Mars": "मंगल",
@@ -292,32 +294,142 @@ def evaluate_shani_phases_and_paya(
     }
 
 
-def calculate_choghadiya_window(current_dt: datetime) -> dict[str, Any]:
+NIGHT_CHOGHADIYA_ORDER = {
+    0: ["Shubh", "Amrit", "Char", "Rog", "Kaal", "Labh", "Udveg", "Shubh"],   # Sunday Night
+    1: ["Char", "Rog", "Kaal", "Labh", "Udveg", "Shubh", "Amrit", "Char"],    # Monday Night
+    2: ["Kaal", "Labh", "Udveg", "Shubh", "Amrit", "Char", "Rog", "Kaal"],    # Tuesday Night
+    3: ["Udveg", "Shubh", "Amrit", "Char", "Rog", "Kaal", "Labh", "Udveg"],   # Wednesday Night
+    4: ["Amrit", "Char", "Rog", "Kaal", "Labh", "Udveg", "Shubh", "Amrit"],   # Thursday Night
+    5: ["Rog", "Kaal", "Labh", "Udveg", "Shubh", "Amrit", "Char", "Rog"],     # Friday Night
+    6: ["Labh", "Udveg", "Shubh", "Amrit", "Char", "Rog", "Kaal", "Labh"],    # Saturday Night
+}
+
+RAHU_KAAL_SLOT_INDEX = {
+    0: 7,  # Sunday: 8th daytime octant
+    1: 1,  # Monday: 2nd daytime octant
+    2: 6,  # Tuesday: 7th daytime octant
+    3: 4,  # Wednesday: 5th daytime octant
+    4: 5,  # Thursday: 6th daytime octant
+    5: 3,  # Friday: 4th daytime octant
+    6: 2,  # Saturday: 3rd daytime octant
+}
+
+
+def _build_choghadiya_slots(
+    names: list[str],
+    period_start: datetime,
+    period_end: datetime,
+    period_kind: str,
+) -> list[dict[str, Any]]:
+    step = (period_end - period_start) / 8
+    slots: list[dict[str, Any]] = []
+    for i, name in enumerate(names):
+        slot_start = period_start + step * i
+        slot_end = period_end if i == 7 else (period_start + step * (i + 1))
+        slots.append({
+            "slot": i + 1,
+            "period": period_kind,
+            "name": name,
+            "title_hi": CHOGHADIYA_NATURE[name]["hi"],
+            "type": CHOGHADIYA_NATURE[name]["type"],
+            "start_time": slot_start.strftime("%H:%M"),
+            "end_time": slot_end.strftime("%H:%M"),
+            "start_iso": slot_start.isoformat(),
+            "end_iso": slot_end.isoformat(),
+        })
+    return slots
+
+
+def calculate_choghadiya_window(
+    current_dt: datetime,
+    latitude: float | None = None,
+    longitude: float | None = None,
+    tzinfo: Any = None,
+) -> dict[str, Any]:
     """
-    Computes active daytime Choghadiya & Rahu Kaal slot for remedial guidance.
+    Computes Din (sunrise-to-sunset) and Ratri (sunset-to-next-sunrise) Choghadiya
+    and astronomical Rahu Kaal using birthplace timezone and swe.rise_trans() when
+    coordinates are supplied (falling back cleanly to 06:00-18:00 when omitted).
     """
-    weekday = current_dt.weekday()  # 0=Mon, ..., 6=Sun in Python standard
-    # Map to Indian astrologer day sequence (0=Sun, 1=Mon, ..., 6=Sat)
-    day_idx = (weekday + 1) % 7
+    local_tz = tzinfo or current_dt.tzinfo or timezone.utc
+    aware_dt = (
+        current_dt.replace(tzinfo=local_tz)
+        if current_dt.tzinfo is None
+        else current_dt.astimezone(local_tz)
+    )
 
-    order = CHOGHADIYA_ORDER.get(day_idx, CHOGHADIYA_ORDER[1])
-    rahu_kaal = RAHU_KAAL_APPROX.get(day_idx, "12:00 – 13:30")
+    solar_data: dict[str, Any] | None = None
+    if latitude is not None and longitude is not None:
+        solar_data = compute_local_sunrise_sunset(
+            aware_dt,
+            latitude,
+            longitude,
+            tzinfo=local_tz,
+        )
 
-    # Rough approximate slot of daytime (06:00 to 18:00 = 12 hours / 8 = 1.5 hours per Choghadiya)
-    hour = current_dt.hour + current_dt.minute / 60.0
-    slot_idx = int(max(0.0, min(7.0, (hour - 6.0) / 1.5))) if (6.0 <= hour <= 18.0) else 0
+    if (
+        solar_data is not None
+        and solar_data.get("sunrise_local") is not None
+        and solar_data.get("sunset_local") is not None
+        and solar_data.get("next_sunrise_local") is not None
+    ):
+        vedic_weekday = solar_data["vedic_weekday"]
+        day_start = solar_data["sunrise_local"]
+        day_end = solar_data["sunset_local"]
+        night_end = solar_data["next_sunrise_local"]
+        query_local = solar_data["query_local"]
+        calc_basis = solar_data["engine"]
+    else:
+        hour_approx = aware_dt.hour + aware_dt.minute / 60.0
+        vedic_date = aware_dt.date() if hour_approx >= 6.0 else (aware_dt.date() - timedelta(days=1))
+        vedic_weekday = vedic_date.weekday()
+        day_start = datetime.combine(vedic_date, time(6, 0), tzinfo=local_tz)
+        day_end = datetime.combine(vedic_date, time(18, 0), tzinfo=local_tz)
+        night_end = datetime.combine(vedic_date + timedelta(days=1), time(6, 0), tzinfo=local_tz)
+        query_local = aware_dt
+        calc_basis = "approximate_06_18_fallback"
 
-    active_name = order[slot_idx]
+    day_idx = (vedic_weekday + 1) % 7  # 0=Sun..6=Sat
+    day_order = CHOGHADIYA_ORDER.get(day_idx, CHOGHADIYA_ORDER[1])
+    night_order = NIGHT_CHOGHADIYA_ORDER.get(day_idx, NIGHT_CHOGHADIYA_ORDER[1])
+
+    day_slots = _build_choghadiya_slots(day_order, day_start, day_end, "DAY")
+    night_slots = _build_choghadiya_slots(night_order, day_end, night_end, "NIGHT")
+
+    rk_idx = RAHU_KAAL_SLOT_INDEX.get(day_idx, 4)
+    rk_slot = day_slots[rk_idx]
+    rahu_kaal = f"{rk_slot['start_time']} – {rk_slot['end_time']}"
+
+    is_daytime = day_start <= query_local < day_end
+    active_pool = day_slots if is_daytime else night_slots
+    period_begin = day_start if is_daytime else day_end
+    period_finish = day_end if is_daytime else night_end
+    span_sec = max(1.0, (period_finish - period_begin).total_seconds())
+    rel_idx = int(max(0, min(7, ((query_local - period_begin).total_seconds() * 8.0) // span_sec)))
+    active_slot = active_pool[rel_idx]
+    active_name = active_slot["name"]
     active_info = CHOGHADIYA_NATURE.get(active_name, CHOGHADIYA_NATURE["Shubh"])
 
     return {
-        "day_choghadiya_sequence": [
-            {"slot": i + 1, "name": name, "title_hi": CHOGHADIYA_NATURE[name]["hi"], "type": CHOGHADIYA_NATURE[name]["type"]}
-            for i, name in enumerate(order)
-        ],
+        "calculation_basis": calc_basis,
+        "timezone_label": str(local_tz),
+        "vedic_weekday": vedic_weekday,
+        "is_daytime": is_daytime,
+        "active_period": "DAY" if is_daytime else "NIGHT",
+        "sunrise_local": day_start.isoformat(),
+        "sunset_local": day_end.isoformat(),
+        "next_sunrise_local": night_end.isoformat(),
+        "sunrise_utc": day_start.astimezone(timezone.utc).isoformat(),
+        "sunset_utc": day_end.astimezone(timezone.utc).isoformat(),
+        "day_choghadiya_sequence": day_slots,
+        "night_choghadiya_sequence": night_slots,
         "active_choghadiya": active_name,
         "active_title_hi": active_info["hi"],
+        "active_slot_window": f"{active_slot['start_time']} – {active_slot['end_time']}",
         "active_guidance_hi": active_info["guidance"],
         "rahu_kaal_slot": rahu_kaal,
-        "remedy_window_rule_hi": f"लाल किताब उपाय केवल सूर्योदय से सूर्यास्त के मध्य करें। आज का राहुकाल समय ({rahu_kaal}) उपाय के लिए वर्जित है। अमृत, शुभ व लाभ चौघड़िया सर्वोत्तम हैं।"
+        "remedy_window_rule_hi": (
+            f"लाल किताब उपाय सूर्योदय ({day_start.strftime('%H:%M')}) से सूर्यास्त ({day_end.strftime('%H:%M')}) के मध्य करें। "
+            f"राहुकाल ({rahu_kaal}) उपाय के लिए वर्जित है। अमृत, शुभ व लाभ चौघड़िया सर्वोत्तम हैं।"
+        ),
     }

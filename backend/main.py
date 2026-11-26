@@ -1,13 +1,18 @@
 import os
 from datetime import date, datetime, time, timezone, timedelta
+from pathlib import Path
 from typing import Any, Literal
 from zoneinfo import ZoneInfo
 
+from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.responses import HTMLResponse
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, model_validator
+
+load_dotenv(Path(__file__).resolve().parent / ".env")
+load_dotenv()
 
 from gemini_interpreter import ai_router
 from city_database import search_places
@@ -238,6 +243,9 @@ class BirthDetails(BaseModel):
     varshphal_age: int | None = Field(default=None, ge=1, le=120)
     target_date: date | None = None
     transit_datetime: datetime | None = None
+    cuspal_shift: bool = True
+    horizon_years: int = Field(default=7, ge=5, le=10)
+    orb_deg: float = Field(default=4.0, ge=2.0, le=5.0)
 
     @model_validator(mode="after")
     def validate_birth_timezone(self) -> "BirthDetails":
@@ -302,7 +310,7 @@ class EventPredictionRequest(BaseModel):
     profile: BirthDetails
     goal: Literal[
         "job_career", "business_startup", "child_birth", "health_recovery", "wealth_debt",
-        "vehicle", "house_property", "marriage",
+        "vehicle", "house_property", "marriage", "education", "foreign_travel",
     ]
 
 
@@ -453,6 +461,8 @@ def _calculate_birth_report(details: BirthDetails) -> dict[str, Any]:
         planets[planet_name] = {
             "longitude": round(longitude, 6),
             "house": house,
+            "is_retrograde": bool(chart.get("retrograde", {}).get(planet_name, False)),
+            "speed_degrees_per_day": chart.get("speeds", {}).get(planet_name, 0.0),
         }
         predictions.append({
             "planet": planet_name,
@@ -618,6 +628,9 @@ def _calculate_birth_report(details: BirthDetails) -> dict[str, Any]:
         details.latitude,
         details.longitude,
         details.target_date,
+        cuspal_shift=details.cuspal_shift,
+        horizon_years=details.horizon_years,
+        orb_deg=details.orb_deg,
     )
     balabal_res = build_balabal_and_yoga_report(chart, result.get("planet_analysis", {}))
     result["balabal_analysis"] = balabal_res["balabal"]
@@ -625,6 +638,7 @@ def _calculate_birth_report(details: BirthDetails) -> dict[str, Any]:
     result["balabal_summary"] = balabal_res["summary"]
 
     harmonized: dict[str, Any] = {}
+    nadi_events = result["kp_analysis"].get("nadi_analysis", {}).get("events", {})
     for goal_key in KP_EVENT_RULES:
         csl = result["kp_analysis"].get("csl_promises", {}).get(goal_key, {})
         ksy = result["karya_siddhi_yogas"].get(goal_key, {})
@@ -636,6 +650,7 @@ def _calculate_birth_report(details: BirthDetails) -> dict[str, Any]:
             dates,
             active_dasha=result.get("vimshottari_dasha", {}).get("active_period"),
             cusps_table=result["kp_analysis"].get("cusps_table"),
+            nadi_event=nadi_events.get(goal_key),
         )
 
     result["kp_analysis"]["harmonized_predictions"] = harmonized
@@ -661,11 +676,18 @@ def _calculate_birth_report(details: BirthDetails) -> dict[str, Any]:
     # 4. Major Doshas (Kaalsarp, Manglik with 14 cancellations) & Remedial Choghadiya Window
     transit_saturn_sign = int(result.get("gochar_analysis", {}).get("current_positions", {}).get("Saturn", {}).get("sign", 11))
     moon_sign = int(natal_pos.get("Moon", {}).get("sign", 1))
+    birth_tz = b_dt.tzinfo or timezone.utc
+    now_in_birthplace = datetime.now(timezone.utc).astimezone(birth_tz)
     result["dosha_and_muhurta"] = {
         "kaalsarp_dosha": evaluate_kaalsarp_dosha(natal_pos),
         "manglik_dosha": evaluate_manglik_dosha(natal_pos, running_age),
         "shani_sade_sati": evaluate_shani_phases_and_paya(moon_sign, asc_sign, transit_saturn_sign),
-        "choghadiya_muhurta": calculate_choghadiya_window(datetime.now())
+        "choghadiya_muhurta": calculate_choghadiya_window(
+            now_in_birthplace,
+            latitude=details.latitude,
+            longitude=details.longitude,
+            tzinfo=birth_tz,
+        ),
     }
 
     return result

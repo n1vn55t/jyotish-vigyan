@@ -22,11 +22,22 @@ from pure_ephemeris import (
     _mean_obliquity,
     _normalize,
     _sidereal_time,
+    compute_local_sunrise_sunset,
     julian_centuries,
     julian_day,
     lahiri_ayanamsha,
     nutation,
     planetary_longitudes,
+)
+from kp_nadi_engine import (
+    NADI_EVENT_KNOWLEDGE_BASE,
+    _HAS_SWISSEPH,
+    _swe,
+    build_kp_nadi_report,
+    build_nadi_significator_matrix,
+    compute_kp_ephemeris,
+    evaluate_nadi_promise_and_scores,
+    scan_dba_and_transit_windows,
 )
 
 PLANETS = [
@@ -215,6 +226,15 @@ KP_EVENT_RULES: dict[str, dict[str, Any]] = {
         "obstruction_houses": [6, 8, 12],
         "karakas": ["Sun", "Mars"],
         "default_upay": "सूर्य नमस्कार करें और बहते पानी में गुड़ प्रवाहित करें।"
+    },
+    "education": {
+        "title_hi": "उच्च शिक्षा व परीक्षा सफलता (Education & Exams)",
+        "title_en": "Education & Exams",
+        "primary_cusps": [4, 9],
+        "supportive_houses": [4, 9, 11],
+        "obstruction_houses": [6, 8, 12],
+        "karakas": ["Mercury", "Jupiter"],
+        "default_upay": "बुधवार को हरे फल या मूंग का दान करें और अध्ययन कक्ष में केसर का तिलक लगाएं।"
     },
 }
 
@@ -500,41 +520,30 @@ def calculate_ruling_planets(
     longitude: float,
 ) -> dict[str, Any]:
     """
-    Calculate live Ruling Planets (RP - तात्कालिक शासक ग्रह) at query time:
+    Calculate live Ruling Planets (RP - तात्कालिक शासक ग्रह) at query time using
+    Swiss Ephemeris KP New (VP291) with Meeus fallback and birthplace local sunrise Vaar:
     1. Lagna Sign Lord, Lagna Star Lord, Lagna Sub-Lord
     2. Moon Sign Lord, Moon Star Lord, Moon Sub-Lord
-    3. Day Lord (वार स्वामी)
+    3. Day Lord (सूर्योदय आधारित वार स्वामी)
     """
     query_utc = query_datetime.astimezone(timezone.utc)
-    jd = julian_day(query_utc)
-    kp_ayan = calculate_kp_ayanamsha(jd)
+    ephem = compute_kp_ephemeris(query_utc, latitude, longitude)
 
-    # 1. Query Lagna
-    centuries = julian_centuries(jd)
-    delta_psi, delta_epsilon = nutation(jd)
-    obl_rad = math.radians(_mean_obliquity(centuries) + delta_epsilon)
-    ramc_deg = _normalize(_sidereal_time(jd) + longitude)
-    r_rad = math.radians(ramc_deg)
-    lat_rad = math.radians(latitude)
-
-    asc_trop = math.degrees(
-        math.atan2(
-            math.cos(r_rad),
-            -(math.sin(obl_rad) * math.tan(lat_rad) + math.cos(obl_rad) * math.sin(r_rad))
-        )
-    ) % 360.0
-    lagna_kp = _normalize(asc_trop - kp_ayan)
+    # 1. Query Lagna (Placidus Cusp 1 under KP New VP291 / fallback)
+    lagna_kp = ephem["cusps"][1]
     lagna_coord = get_kp_coordinate(lagna_kp)
 
-    # 2. Query Moon
-    tropical_positions, _ = planetary_longitudes(jd)
-    moon_trop = tropical_positions["Moon"]
-    moon_kp = _normalize(moon_trop - kp_ayan)
+    # 2. Query Moon (KP New VP291 / fallback)
+    moon_kp = ephem["planet_longitudes"]["Moon"]
     moon_coord = get_kp_coordinate(moon_kp)
 
-    # 3. Weekday Lord
+    # 3. Birthplace local sunrise-based Weekday Lord (Vaar)
     # Python weekday: 0 = Monday, ..., 6 = Sunday
-    day_idx = query_utc.weekday()
+    solar = compute_local_sunrise_sunset(query_utc, latitude, longitude)
+    day_idx = solar["vedic_weekday"]
+    vaar_basis = solar["vaar_basis"]
+    sunrise_utc = solar["sunrise_utc"].isoformat() if solar["sunrise_utc"] else None
+    sunset_utc = solar["sunset_utc"].isoformat() if solar["sunset_utc"] else None
     day_lord = WEEKDAY_LORDS[day_idx]
 
     # Combine distinct Ruling Planets ordered by strength:
@@ -555,6 +564,11 @@ def calculate_ruling_planets(
 
     return {
         "query_datetime": query_datetime.isoformat(),
+        "ephemeris_engine": ephem["engine"],
+        "ayanamsa_mode": ephem["ayanamsa_mode"],
+        "vaar_basis": vaar_basis,
+        "sunrise_utc": sunrise_utc,
+        "sunset_utc": sunset_utc,
         "weekday_lord": day_lord,
         "weekday_name_hi": WEEKDAY_NAMES_HI[day_lord],
         "lagna": {
@@ -777,6 +791,81 @@ def get_5_level_dasha_chain(
     }
 
 
+def _nadi_timing_to_exact_dates(
+    nadi_timing: dict[str, Any],
+    birth_datetime: datetime,
+    moon_longitude: float,
+    ruling_planets: list[str],
+    event_goal: str,
+) -> list[dict[str, Any]]:
+    """
+    Convert primary KP-Nadi 5-10 Year DBA + 3-Point Transit windows into 3 actionable
+    `exact_dates` windows without relying on arbitrary hardcoded date offsets.
+    """
+    windows = list(nadi_timing.get("windows") or [])
+    triggers = RITUAL_TRIGGERS_BY_GOAL.get(event_goal, RITUAL_TRIGGERS_BY_GOAL["job_career"])
+    birth_utc = birth_datetime.astimezone(timezone.utc)
+    formatted: list[dict[str, Any]] = []
+
+    for i, w in enumerate(windows[:3]):
+        start_d = date.fromisoformat(w["start_date"])
+        end_d = date.fromisoformat(w["end_date"])
+        span_days = max(0, (end_d - start_d).days)
+        mid_dt = datetime.combine(start_d + timedelta(days=span_days // 2), time(12, 0), tzinfo=timezone.utc)
+        dasha_chain = get_5_level_dasha_chain(birth_utc, moon_longitude, mid_dt)
+        dba_lords = [w["md"], w["ad"], w["pd"]]
+        rp_matches = [lp for lp in dba_lords if lp in ruling_planets]
+        confs = w.get("slow_planet_confirmations") or []
+        if confs:
+            conf_summary = " · ".join(
+                f"{c['transit_planet_hi']} ({', '.join(c['reasons'])})"
+                for c in confs[:2]
+            )
+            transit_trigger = f"3-Point गोचर पुष्टि: {conf_summary}"
+        else:
+            transit_trigger = f"KP-Nadi DBA सक्रियता: {w['dba_label_hi']} ({w['dba_score']}%)"
+
+        formatted.append({
+            "target_date": w["start_date"],
+            "end_date": w["end_date"],
+            "target_window": f"{start_d.strftime('%d %b %Y')} से {end_d.strftime('%d %b %Y')} ({w['dba_label_hi']})",
+            "exact_hour_window": f"{dasha_chain['prana_start'][11:16]} - {dasha_chain['prana_end'][11:16]} UTC",
+            "confidence_percent": max(25, min(98, round(w["dba_score"]))),
+            "dba_score": w["dba_score"],
+            "passed_dba_threshold": w.get("passed_dba_threshold", True),
+            "priority_tier": w.get("priority_tier", "CONFIRMED_DBA"),
+            "transit_confirmed": w.get("transit_confirmed", False),
+            "retrograde_delay_alert": w.get("retrograde_delay_alert", False),
+            "slow_planet_confirmations": confs,
+            "dasha_chain": dasha_chain,
+            "matching_ruling_planets": [PLANET_NAMES_HI[lp] for lp in rp_matches] or [PLANET_NAMES_HI[w["md"]]],
+            "transit_trigger_hi": transit_trigger,
+            "remedy_unlock_hi": triggers[i % len(triggers)],
+            "timing_source": "kp_nadi",
+        })
+
+    if formatted and len(formatted) < 3:
+        base_win = formatted[0]
+        base_start = date.fromisoformat(base_win["target_date"])
+        base_end = date.fromisoformat(base_win["end_date"])
+        total_days = max(6, (base_end - base_start).days)
+        while len(formatted) < 3:
+            slot_idx = len(formatted)
+            slot_day = base_start + timedelta(days=(total_days * slot_idx) // 3)
+            slot_dt = datetime.combine(slot_day, time(12, 0), tzinfo=timezone.utc)
+            d_chain = get_5_level_dasha_chain(birth_utc, moon_longitude, slot_dt)
+            formatted.append({
+                **base_win,
+                "target_date": slot_day.isoformat(),
+                "target_window": f"{slot_day.strftime('%d %b %Y')} ({d_chain['sukshma_dasha']} सूक्ष्म/प्राण काल)",
+                "exact_hour_window": f"{d_chain['prana_start'][11:16]} - {d_chain['prana_end'][11:16]} UTC",
+                "dasha_chain": d_chain,
+                "remedy_unlock_hi": triggers[slot_idx % len(triggers)],
+            })
+
+    return formatted[:3]
+
+
 def pinpoint_kp_event_dates(
     birth_datetime: datetime,
     moon_longitude: float,
@@ -786,9 +875,10 @@ def pinpoint_kp_event_dates(
     event_goal: str,
 ) -> list[dict[str, Any]]:
     """
-    Pinpoint top 3 exact dates and time windows for the event:
-    Filters upcoming 5-level Dasha chains where lords signify supportive houses
-    and cross-match with Ruling Planets and transit triggers.
+    [DEPRECATED — Legacy 18-month Prana Dasha scanner]
+    Retained for backward compatibility when called standalone without KP-Nadi context.
+    Primary event timing now flows from `kp_nadi_engine.scan_dba_and_transit_windows`.
+    Uses progressive Dasha agreement scoring (without hardcoded +45/+60 day fallbacks).
     """
     rule = KP_EVENT_RULES.get(event_goal, KP_EVENT_RULES["job_career"])
     supportive = set(rule["supportive_houses"])
@@ -799,20 +889,18 @@ def pinpoint_kp_event_dates(
         sig = planet_significators[p]["all_signified_houses"]
         score = sum(3 if h in supportive else 0 for h in sig)
         if p in ruling_planets:
-            score += 4  # RP bonus
+            score += 4
         planet_scores[p] = score
-
-    top_significators = [p for p, sc in sorted(planet_scores.items(), key=lambda x: x[1], reverse=True) if sc > 0]
-    if not top_significators:
-        top_significators = ["Jupiter", "Venus", "Mercury"]
 
     # Scan 18 months ahead in steps of 3 days
     windows: list[dict[str, Any]] = []
+    relaxed_candidates: list[tuple[int, int, datetime, dict[str, Any], list[str]]] = []
     step_days = 3
-    total_steps = 180  # ~18 months
+    total_steps = 180
 
     curr = query_datetime
-    seen_dates = set()
+    seen_dates: set[str] = set()
+    triggers = RITUAL_TRIGGERS_BY_GOAL.get(event_goal, RITUAL_TRIGGERS_BY_GOAL["job_career"])
 
     for _ in range(total_steps):
         curr += timedelta(days=step_days)
@@ -823,7 +911,6 @@ def pinpoint_kp_event_dates(
         s = dasha_chain["sukshma_dasha"]
         pr = dasha_chain["prana_dasha"]
 
-        # Calculate joint agreement
         chain_lords = [m, a, p, s, pr]
         sup_count = sum(1 for lord in chain_lords if planet_scores.get(lord, 0) >= 3)
         rp_matches = [lord for lord in chain_lords if lord in ruling_planets]
@@ -832,12 +919,8 @@ def pinpoint_kp_event_dates(
             target_date_str = curr.strftime("%Y-%m-%d")
             if target_date_str not in seen_dates:
                 seen_dates.add(target_date_str)
-                # Transit trigger indication
                 transit_trigger = f"गोचर सूर्य व चंद्र का शुभ उप-स्वामी नक्षत्र संपर्क ({PLANET_NAMES_HI[pr]} प्राण काल)"
-                triggers = RITUAL_TRIGGERS_BY_GOAL.get(event_goal, RITUAL_TRIGGERS_BY_GOAL["job_career"])
-
                 trig_text = triggers[min(len(windows), len(triggers) - 1)]
-
                 windows.append({
                     "target_date": target_date_str,
                     "target_window": f"{curr.strftime('%d %b %Y')} ({dasha_chain['prana_start'][:10]} से {dasha_chain['prana_end'][:10]})",
@@ -847,38 +930,38 @@ def pinpoint_kp_event_dates(
                     "matching_ruling_planets": [PLANET_NAMES_HI[lp] for lp in rp_matches],
                     "transit_trigger_hi": transit_trigger,
                     "remedy_unlock_hi": trig_text,
+                    "timing_source": "legacy_prana_deprecated",
                 })
                 if len(windows) >= 3:
                     break
+        else:
+            relaxed_candidates.append((sup_count, len(rp_matches), curr, dasha_chain, rp_matches))
 
-    # If windows empty (e.g. strict filtering), provide closest upcoming favorable dasha dates
-    if not windows:
-        fallback_dt = query_datetime + timedelta(days=45)
-        for i in range(3):
-            dt = fallback_dt + timedelta(days=i * 60)
-            dasha_chain = get_5_level_dasha_chain(birth_datetime, moon_longitude, dt)
-            fallback_triggers = RITUAL_TRIGGERS_BY_GOAL.get(event_goal, RITUAL_TRIGGERS_BY_GOAL["job_career"])
-
+    # Deterministic Dasha-alignment fill (no hardcoded +45/+60 day jump)
+    if len(windows) < 3 and relaxed_candidates:
+        relaxed_candidates.sort(key=lambda item: (item[0], item[1]), reverse=True)
+        for sup_count, _, cand_dt, d_chain, rp_matches in relaxed_candidates:
+            date_str = cand_dt.strftime("%Y-%m-%d")
+            # Keep distinct dates spaced at least 14 days apart
+            if date_str in seen_dates or any(abs((cand_dt.date() - date.fromisoformat(s)).days) < 14 for s in seen_dates):
+                continue
+            seen_dates.add(date_str)
+            idx = len(windows)
             windows.append({
-
-                "target_date": dt.strftime("%Y-%m-%d"),
-
-                "target_window": f"{dt.strftime('%d %b %Y')} (अनुकूल दशा काल)",
-
-                "exact_hour_window": "06:00 - 18:00 Local",
-
-                "confidence_percent": 75 - i * 5,
-
-                "dasha_chain": dasha_chain,
-
-                "matching_ruling_planets": [PLANET_NAMES_HI[p] for p in ruling_planets[:2]],
-
-                "transit_trigger_hi": f"गुरु व सूर्य का अनुकूल गोचर प्रभाव ({PLANET_NAMES_HI[dasha_chain['pratyantardasha']]})",
-
-                "remedy_unlock_hi": fallback_triggers[i % len(fallback_triggers)],
+                "target_date": date_str,
+                "target_window": f"{cand_dt.strftime('%d %b %Y')} ({d_chain['prana_start'][:10]} से {d_chain['prana_end'][:10]})",
+                "exact_hour_window": f"{d_chain['prana_start'][11:16]} - {d_chain['prana_end'][11:16]} UTC",
+                "confidence_percent": max(45, min(78, 45 + sup_count * 6)),
+                "dasha_chain": d_chain,
+                "matching_ruling_planets": [PLANET_NAMES_HI[lp] for lp in rp_matches] or [PLANET_NAMES_HI[d_chain["mahadasha"]]],
+                "transit_trigger_hi": f"दशा अनुक्रम संकेत ({PLANET_NAMES_HI[d_chain['pratyantardasha']]})",
+                "remedy_unlock_hi": triggers[idx % len(triggers)],
+                "timing_source": "legacy_prana_deprecated",
             })
+            if len(windows) >= 3:
+                break
 
-    return windows
+    return windows[:3]
 
 
 def build_kp_analysis(
@@ -886,35 +969,26 @@ def build_kp_analysis(
     latitude: float,
     longitude: float,
     target_date: date | None = None,
+    *,
+    cuspal_shift: bool = True,
+    horizon_years: int = 7,
+    orb_deg: float = 4.0,
 ) -> dict[str, Any]:
     """
     Build complete KP Astrology Analysis:
-    - KP Ayanamsha & Sidereal Positions
+    - KP Ayanamsha & Sidereal Positions (Swiss Ephemeris KP New / Meeus fallback)
     - 12 Placidus Cusps (Degree, Sign, Star, Sub, Sub-Sub)
-    - 4-Fold ABCD Significators
+    - 4-Fold ABCD Significators & 3-Step KP-Nadi Script Matrix
     - Live Ruling Planets (RP)
-    - Cuspal Sub-Lord (CSL) Promise for all events
+    - Cuspal Sub-Lord (CSL) Promise, Hit Theory, Weighted Scoring & 5-10 yr DBA + 3-Point Transit
     """
     birth_utc = birth_datetime.astimezone(timezone.utc)
-    jd = julian_day(birth_utc)
-    kp_ayan = calculate_kp_ayanamsha(jd)
-
-    # 1. Planetary KP Longitudes
-    trop_pos, _ = planetary_longitudes(jd)
-    centuries = julian_centuries(jd)
-    mean_node = _normalize(125.04452 - 1934.136261 * centuries)
-    rahu_kp = _normalize(mean_node - kp_ayan)
-    ketu_kp = _normalize(rahu_kp + 180.0)
-
-    planet_longitudes: dict[str, float] = {
-        p: _normalize(trop_pos[p] - kp_ayan)
-        for p in ["Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn"]
-    }
-    planet_longitudes["Rahu"] = rahu_kp
-    planet_longitudes["Ketu"] = ketu_kp
-
-    # 2. 12 Placidus Cusps
-    cusps_kp = calculate_placidus_cusps(jd, latitude, longitude, kp_ayan)
+    ephem = compute_kp_ephemeris(birth_utc, latitude, longitude)
+    kp_ayan = ephem["kp_ayanamsha"]
+    planet_longitudes = ephem["planet_longitudes"]
+    cusps_kp = ephem["cusps"]
+    retro_map = ephem["retrograde"]
+    speed_map = ephem["speeds"]
 
     # 3. 4-Fold Significators
     sig_data = calculate_kp_significators(planet_longitudes, cusps_kp)
@@ -931,6 +1005,20 @@ def build_kp_analysis(
             sig_data["planet_significators"],
             goal,
         )
+
+    # 5b. Full 5-Layer KP-Nadi + Hit Theory + DBA + 3-Point Transit Confirmation
+    moon_lon = planet_longitudes["Moon"]
+    query_dt = datetime.combine(target_date, time(12, 0), tzinfo=timezone.utc) if target_date else now_utc
+    nadi_analysis = build_kp_nadi_report(
+        birth_utc,
+        latitude,
+        longitude,
+        query_datetime=query_dt,
+        cuspal_shift=cuspal_shift,
+        horizon_years=horizon_years,
+        orb_deg=orb_deg,
+    )
+    nadi_scripts = nadi_analysis["significator_matrix"]["scripts"]
 
     # 6. Format cusps table for UI
     cusps_table = []
@@ -959,15 +1047,22 @@ def build_kp_analysis(
             "significator_planets_level_d": [PLANET_NAMES_HI[p] for p in sig_data["house_significators"][h]["level_d"]],
         })
 
-    # 7. Format planets table for UI
+    # 7. Format planets table for UI (enriched with retrograde + 3-step Nadi script)
     planets_table = []
     for p in PLANETS:
         coord = sig_data["planet_coords"][p]
         sig = sig_data["planet_significators"][p]
+        nadi_sc = nadi_scripts[p]
         planets_table.append({
             "planet": p,
             "planet_hi": PLANET_NAMES_HI[p],
-            "bhava": sig["bhava"],
+            "bhava": nadi_sc["bhava_info"]["effective_bhava"],
+            "geometric_bhava": nadi_sc["bhava_info"]["geometric_bhava"],
+            "cuspal_shifted": nadi_sc["bhava_info"]["cuspal_shifted"],
+            "distance_to_next_cusp": nadi_sc["bhava_info"]["distance_to_next_cusp"],
+            "is_retrograde": retro_map[p],
+            "speed_degrees_per_day": speed_map[p],
+            "is_untenanted": nadi_sc["is_untenanted"],
             "longitude": coord["longitude"],
             "degree_formatted": coord["degree_formatted"],
             "sign_name_hi": coord["sign_name_hi"],
@@ -983,34 +1078,53 @@ def build_kp_analysis(
             "level_b_houses": sig["level_b"],
             "level_c_houses": sig["level_c"],
             "level_d_houses": sig["level_d"],
-            "all_signified_houses": sig["all_signified_houses"],
+            "all_signified_houses": nadi_sc["combined_houses"],
+            "nadi_script": {
+                "planet_houses": nadi_sc["planet_level"]["houses"],
+                "nl_lord": nadi_sc["nl_level"]["lord"],
+                "nl_houses": nadi_sc["nl_level"]["houses"],
+                "sl_lord": nadi_sc["sl_level"]["lord"],
+                "sl_houses": nadi_sc["sl_level"]["houses"],
+                "node_inheritance": nadi_sc["node_inheritance"],
+            },
         })
 
-    # 8. Precompute exact dates for standard goals
-    moon_lon = planet_longitudes["Moon"]
-    query_dt = datetime.combine(target_date, time(12, 0), tzinfo=timezone.utc) if target_date else now_utc
+    # 8. Primary timing per goal from KP-Nadi 5-10 yr DBA + 3-Point Transit engine
     exact_dates_by_goal: dict[str, list[dict[str, Any]]] = {}
     for goal in KP_EVENT_RULES:
-        exact_dates_by_goal[goal] = pinpoint_kp_event_dates(
-            birth_datetime=birth_utc,
-            moon_longitude=moon_lon,
-            query_datetime=query_dt,
-            planet_significators=sig_data["planet_significators"],
-            ruling_planets=ruling_planets["ruling_planets_list"],
-            event_goal=goal,
-        )
+        nadi_ev = nadi_analysis["events"].get(goal)
+        if nadi_ev and nadi_ev.get("timing", {}).get("windows"):
+            exact_dates_by_goal[goal] = _nadi_timing_to_exact_dates(
+                nadi_ev["timing"],
+                birth_utc,
+                moon_lon,
+                ruling_planets["ruling_planets_list"],
+                goal,
+            )
+        else:
+            exact_dates_by_goal[goal] = pinpoint_kp_event_dates(
+                birth_datetime=birth_utc,
+                moon_longitude=moon_lon,
+                query_datetime=query_dt,
+                planet_significators=sig_data["planet_significators"],
+                ruling_planets=ruling_planets["ruling_planets_list"],
+                event_goal=goal,
+            )
 
     return {
         "kp_ayanamsha": round(kp_ayan, 6),
         "kp_ayanamsha_formatted": f"{int(kp_ayan)}° {int((kp_ayan*60)%60):02d}' {int((kp_ayan*3600)%60):02d}\"",
+        "ephemeris_engine": ephem["engine"],
+        "ayanamsa_mode": ephem["ayanamsa_mode"],
         "cusps_table": cusps_table,
         "planets_table": planets_table,
         "ruling_planets": ruling_planets,
         "csl_promises": csl_promises,
         "exact_dates_by_goal": exact_dates_by_goal,
+        "nadi_analysis": nadi_analysis,
         "system_notice": {
-            "hi": "केपी ज्योतिष (Krishnamurti Paddhati) भाव संधि (Placidus Cusps) व 249 उप-नक्षत्र स्वामी (Sub-Lord) प्रणाली।",
-            "en": "KP Astrology with Placidus Cusps and 249 Sub-Lord Division.",
+            "hi": "केपी-नाड़ी ज्योतिष (KP-Nadi): Placidus Cusps, 249 Sub-Lord, Hit Theory व 5-10 वर्षीय DBA + गोचर प्रणाली।",
+            "en": "KP-Nadi Astrology with Placidus Cusps, 249 Sub-Lords, Hit Theory, Weighted DBA & Transit Confirmation.",
         },
     }
 
@@ -1024,51 +1138,86 @@ def predict_kp_event(
     longitude: float = 77.2090,
 ) -> dict[str, Any]:
     """
-    Produce exact KP Event Prediction combining:
-    - Cuspal Sub-Lord Promise
-    - Ruling Planets
-    - Top 3 Exact Date & Time Windows via 5-Level Prana Dasha
+    Produce exact KP Event Prediction combining KP-Nadi DBA + 3-Point Transit windows
+    as the primary timing source, alongside Cuspal Sub-Lord Promise and Ruling Planets.
     """
-    query_dt = query_datetime or datetime.now(timezone.utc)
+    query_dt = (query_datetime or datetime.now(timezone.utc)).astimezone(timezone.utc)
+    birth_utc = birth_datetime.astimezone(timezone.utc)
     csl_promise = kp_analysis.get("csl_promises", {}).get(
         event_goal,
         KP_EVENT_RULES.get(event_goal, KP_EVENT_RULES["job_career"])
     )
     if not isinstance(csl_promise, dict) or "verdict_hi" not in csl_promise:
-        # Re-evaluate
         csl_promise = evaluate_csl_promise(
             {c["house"]: c for c in kp_analysis["cusps_table"]},
             {p["planet"]: p for p in kp_analysis["planets_table"]},
             event_goal,
         )
 
-    # Reconstruct planet significators dict for date pinpointing
-    planet_significators = {
-        p["planet"]: {
-            "all_signified_houses": p["all_signified_houses"],
-        }
-        for p in kp_analysis["planets_table"]
-    }
-
     moon_lon = next(
         p["longitude"] for p in kp_analysis["planets_table"] if p["planet"] == "Moon"
     )
-
     ruling_planets_list = kp_analysis["ruling_planets"]["ruling_planets_list"]
 
-    exact_dates = pinpoint_kp_event_dates(
-        birth_datetime=birth_datetime,
-        moon_longitude=moon_lon,
-        query_datetime=query_dt,
-        planet_significators=planet_significators,
-        ruling_planets=ruling_planets_list,
-        event_goal=event_goal,
+    # Primary Timing Source: KP-Nadi 5-10 Yr DBA + 3-Point Transit Windows
+    nadi_analysis = kp_analysis.get("nadi_analysis")
+    nadi_event = (nadi_analysis or {}).get("events", {}).get(event_goal)
+    nadi_timing: dict[str, Any] | None = None
+    nadi_promise: dict[str, Any] | None = None
+
+    if nadi_analysis and nadi_event:
+        nadi_promise = nadi_event.get("promise")
+        analysis_q_iso = nadi_analysis.get("query_datetime") or nadi_event.get("timing", {}).get("query_datetime")
+        reuse_cached = False
+        if analysis_q_iso:
+            try:
+                cached_q = datetime.fromisoformat(analysis_q_iso)
+                reuse_cached = abs((query_dt - cached_q).total_seconds()) <= 86400
+            except ValueError:
+                reuse_cached = False
+        if reuse_cached and nadi_event.get("timing", {}).get("windows"):
+            nadi_timing = nadi_event["timing"]
+        else:
+            raw_cusps = nadi_analysis.get("ephemeris", {}).get("cusps")
+            matrix = nadi_analysis.get("significator_matrix")
+            retro_map = nadi_analysis.get("ephemeris", {}).get("retrograde")
+            if raw_cusps and matrix:
+                cusps_int = {int(k): float(v) for k, v in raw_cusps.items()}
+                nadi_timing = scan_dba_and_transit_windows(
+                    birth_utc,
+                    moon_lon,
+                    query_dt,
+                    cusps_int,
+                    matrix,
+                    nadi_event,
+                    retrograde_map=retro_map,
+                )
+
+    if nadi_timing is None:
+        fresh_nadi = build_kp_nadi_report(birth_utc, latitude, longitude, query_datetime=query_dt)
+        fresh_ev = fresh_nadi["events"].get(event_goal, fresh_nadi["events"]["job_career"])
+        nadi_timing = fresh_ev["timing"]
+        nadi_promise = fresh_ev["promise"]
+
+    exact_dates = _nadi_timing_to_exact_dates(
+        nadi_timing,
+        birth_utc,
+        moon_lon,
+        ruling_planets_list,
+        event_goal,
     )
 
     return {
         "event_goal": event_goal,
         "csl_promise": csl_promise,
         "ruling_planets": kp_analysis["ruling_planets"],
+        "timing_source": "kp_nadi",
+        "nadi_promise": nadi_promise,
+        "nadi_timing": nadi_timing,
+        "retrograde_delay_alert": bool(
+            (nadi_promise or {}).get("retrograde_delay_alert", False)
+            or (nadi_timing or {}).get("retrograde_delay_alert", False)
+        ),
         "exact_dates": exact_dates,
     }
 
@@ -1123,6 +1272,11 @@ RITUAL_TRIGGERS_BY_GOAL: dict[str, list[str]] = {
         "प्राण-काल कार्यसिद्धि ट्रिगर #1 (सर्वोत्तम काल): प्रातःकाल तांबे के पात्र में रखा जल 11 बार महामृत्युंजय मंत्र जपकर ग्रहण करें और उगते सूर्य को अर्घ्य दें।",
         "प्राण-काल कार्यसिद्धि ट्रिगर #2 (सहायक काल): सोमवार को शिवलिंग पर कच्चा दूध व बिल्वपत्र अर्पित करें और रोगी को किसी अस्पताल में मुफ्त जल-सेवा कराएं।",
         "प्राण-काल कार्यसिद्धि ट्रिगर #3 (बाधा-निवारक काल): शनिवार को सात प्रकार के अनाज (सप्तधान्य) का दान करें और रात्रि में देर से भारी भोजन का त्याग करें।",
+    ],
+    "education": [
+        "प्राण-काल कार्यसिद्धि ट्रिगर #1 (सर्वोत्तम काल): बुधवार प्रातः हरी मूंग व विद्या सामग्री (पेन/पुस्तक) जरूरतमंद छात्र को भेंट कर अध्ययन शुरू करें।",
+        "प्राण-काल कार्यसिद्धि ट्रिगर #2 (सहायक काल): गुरुवार को केसर या हल्दी का तिलक माथे पर लगाएं और गुरु मंत्र का 11 बार पाठ करें।",
+        "प्राण-काल कार्यसिद्धि ट्रिगर #3 (बाधा-निवारक काल): एकाग्रता बढ़ाने हेतु अध्ययन मेज को पूर्व या उत्तर दिशा में रखें और रात्रि में देर तक स्क्रीन से बचें।",
     ],
 }
 
@@ -1262,6 +1416,21 @@ PROFESSIONAL_KARYA_POORTI_PRESCRIPTIONS: dict[str, dict[str, Any]] = {
         "sankalp_muhurat_hi": "शुक्ल पक्ष का सोमवार अथवा रविवार, प्रातः सूर्योदय काल में संकल्प करें।",
         "mantra_japa_hi": "ॐ त्र्यम्बकं यजामहे सुगन्धिं पुष्टिवर्धनम्। उर्वारुकमिव बन्धनान्मृत्योर्मुक्षीय मामृतात्॥ (108 जप)",
     },
+    "education": {
+        "primary_43_day_upay": "43 दिन तक प्रतिदिन अध्ययन से पूर्व नाभि व माथे पर शुद्ध केसर या हल्दी का छोटा तिलक लगाएं तथा बुधवार को पक्षियों को हरी मूंग की दाल डालें।",
+        "procedure_hi": "प्रातः स्नान के पश्चात पूर्व या उत्तर दिशा की ओर मुख करके विद्या व एकाग्रता का संकल्प लें।",
+        "strict_parhez_list": [
+            "पुस्तकों, गुरुजनों और शिक्षा सामग्री का कभी अनादर न करें।",
+            "अध्ययन कक्ष में टूटे पेन, अव्यवस्था या कबाड़ न जमा होने दें।",
+            "तामसिक आहार व अति रात्रि जागरण से बचें।",
+        ],
+        "obstacle_neutralizer_hi": "षष्ठ, अष्टम व द्वादश भाव की एकाग्रता बाधा दूर करने हेतु गुरुवार को जरूरतमंद विद्यार्थी को पुस्तकें या स्टेशनरी दान करें।",
+        "auspicious_direction_hi": "उत्तर-पूर्व (ईशान कोण) व पूर्व दिशा",
+        "auspicious_metal_hi": "सोना (Gold), पीतल व कांस्य (Bronze)",
+        "auspicious_color_hi": "पीला (Yellow) व हल्का हरा",
+        "sankalp_muhurat_hi": "शुक्ल पक्ष का बुधवार अथवा गुरुवार, प्रातः काल में संकल्प लें।",
+        "mantra_japa_hi": "ॐ ऐं सरस्वत्यै नमः अथवा ॐ बुं बुधाय नमः (108 जप)।",
+    },
 }
 
 
@@ -1304,11 +1473,11 @@ def build_professional_karya_poorti_prescription(
     evaluations = csl_promise.get("evaluations", [])
     if evaluations:
         csl_info = evaluations[0]
-        csl_planet = csl_info.get("csl", "Jupiter")
-        csl_star = csl_info.get("csl_star_lord", "Sun")
+        csl_planet = csl_info.get("cuspal_sub_lord") or csl_info.get("csl") or "Jupiter"
+        csl_star = csl_info.get("csl_star_lord") or csl_info.get("nl_lord") or "Sun"
         csl_bhav = csl_info.get("cusp", 1)
-        csl_planet_hi = csl_info.get("csl_hi", PLANET_NAMES_HI.get(csl_planet, csl_planet))
-        csl_star_hi = csl_info.get("csl_star_lord_hi", PLANET_NAMES_HI.get(csl_star, csl_star))
+        csl_planet_hi = csl_info.get("csl_hi") or PLANET_NAMES_HI.get(csl_planet, csl_planet)
+        csl_star_hi = csl_info.get("csl_star_lord_hi") or PLANET_NAMES_HI.get(csl_star, csl_star)
         csl_harmonization_hi = (
             f"लक्षित भाव {csl_bhav} का उप-नक्षत्र स्वामी (CSL) {csl_planet_hi} है और इसका नक्षत्र स्वामी {csl_star_hi} है। "
             f"इस भाव संधि को फलदायी बनाने के लिए {csl_planet_hi} से संबंधित धातु ({base['auspicious_metal_hi']}) "
@@ -1345,17 +1514,26 @@ def harmonize_kp_and_event_prediction(
     kp_exact_dates: list[dict[str, Any]],
     active_dasha: dict[str, Any] | None = None,
     cusps_table: list[dict[str, Any]] | None = None,
+    nadi_event: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """
-    Harmonize KP Cuspal Sub-Lord (CSL) with Vedic Karya Siddhi Yogas, Balabal,
-    and Lal Kitab Varshphal to produce a unified, non-contradictory verdict and score.
+    Harmonize KP Cuspal Sub-Lord (CSL), KP-Nadi Hit Theory & DBA scores,
+    Vedic Karya Siddhi Yogas, and Lal Kitab Varshphal into a unified verdict.
     """
     csl_code = csl_promise.get("verdict_code", "NEUTRAL")
-    csl_score = 85.0 if csl_code == "SUCCESS" else (58.0 if csl_code == "PROMISED_DELAY" else 35.0)
+    csl_score = 85.0 if csl_code in ("SUCCESS", "PROMISED_STRONG") else (58.0 if csl_code == "PROMISED_DELAY" else 35.0)
+    if nadi_event:
+        n_status = nadi_event.get("promise", {}).get("status")
+        if n_status == "STRONG_PROMISE":
+            csl_score = max(csl_score, 88.0)
+        elif n_status == "DELAYED_STRUGGLE":
+            csl_score = 60.0
+        elif n_status == "DENIED":
+            csl_score = min(csl_score, 28.0)
 
     yoga_score = float(karya_siddhi_goal.get("yoga_score", 50.0))
 
-    # Harmonized composite score (50% KP CSL Signification + 50% Vedic Karya Siddhi Yogas)
+    # Harmonized composite score (50% KP-Nadi CSL Signification + 50% Vedic Karya Siddhi Yogas)
     unified_score = round(0.50 * csl_score + 0.50 * yoga_score, 1)
 
     title_hi = csl_promise.get("title_hi") or karya_siddhi_goal.get("title_hi") or goal_key
@@ -1445,5 +1623,6 @@ def harmonize_kp_and_event_prediction(
         "targeted_remedy": targeted_remedy,
         "professional_prescription": prescription,
         "exact_dates": kp_exact_dates,
+        "kp_nadi": nadi_event,
     }
 

@@ -194,6 +194,39 @@ class PureEphemerisTests(unittest.TestCase):
                 timezone_name="America/New_York",
             )
 
+    def test_sunrise_to_sunrise_vaar_and_sunset_helper(self) -> None:
+        from datetime import datetime, timezone as dt_tz
+        from pure_ephemeris import compute_local_sunrise_sunset
+
+        # Wednesday 2026-11-25 in New Delhi (~06:51 IST sunrise, ~17:24 IST sunset)
+        pre_sunrise = calculate_chart(
+            date(2026, 11, 25),
+            time(5, 30),
+            28.6139,
+            77.2090,
+            timezone_name="Asia/Kolkata",
+        )
+        post_sunrise = calculate_chart(
+            date(2026, 11, 25),
+            time(8, 0),
+            28.6139,
+            77.2090,
+            timezone_name="Asia/Kolkata",
+        )
+        self.assertEqual(pre_sunrise["vaar_basis"], "local_sunrise")
+        self.assertEqual(pre_sunrise["panchang"]["weekday"], 1)  # Still Tuesday before sunrise
+        self.assertEqual(post_sunrise["panchang"]["weekday"], 2)  # Wednesday after sunrise
+        self.assertIsNotNone(post_sunrise["sunrise_utc"])
+        self.assertIsNotNone(post_sunrise["sunset_utc"])
+
+        solar = compute_local_sunrise_sunset(
+            datetime(2026, 11, 25, 10, 0, tzinfo=dt_tz.utc),
+            28.6139,
+            77.2090,
+        )
+        self.assertEqual(solar["engine"], "pyswisseph")
+        self.assertTrue(solar["sunrise_utc"] < solar["sunset_utc"] < solar["next_sunrise_utc"])
+
 
 if __name__ == "__main__":
     unittest.main()

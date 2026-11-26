@@ -142,6 +142,78 @@ class KpEngineTests(unittest.TestCase):
             self.assertIn("(", planet["star_lord_hi"])
             self.assertIn("(", planet["sub_lord_hi"])
 
+    def test_ruling_planets_vp291_and_local_sunrise_vaar(self):
+        # Delhi sunrise on Wed 2026-11-25 is ~01:21 UTC (06:51 IST):
+        # Before sunrise (00:30 UTC) -> Hindu Vaar is still Tuesday (Mars)
+        before_sunrise = datetime(2026, 11, 25, 0, 30, tzinfo=timezone.utc)
+        rp_before = calculate_ruling_planets(before_sunrise, self.lat, self.lon)
+        self.assertEqual(rp_before["ephemeris_engine"], "pyswisseph")
+        self.assertIn("VP291", rp_before["ayanamsa_mode"])
+        self.assertEqual(rp_before["vaar_basis"], "local_sunrise")
+        self.assertEqual(rp_before["weekday_lord"], "Mars")
+
+        # After sunrise (02:30 UTC = 08:00 IST) -> Hindu Vaar flips to Wednesday (Mercury)
+        after_sunrise = datetime(2026, 11, 25, 2, 30, tzinfo=timezone.utc)
+        rp_after = calculate_ruling_planets(after_sunrise, self.lat, self.lon)
+        self.assertEqual(rp_after["weekday_lord"], "Mercury")
+        self.assertIsNotNone(rp_after["sunrise_utc"])
+
+    def test_karya_poorti_reads_cuspal_sub_lord_not_blind_jupiter(self):
+        from kp_engine import build_professional_karya_poorti_prescription
+
+        presc = build_professional_karya_poorti_prescription(
+            goal_key="job_career",
+            csl_promise={
+                "title_hi": "नौकरी व पदोन्नति (Job & Career)",
+                "evaluations": [
+                    {
+                        "cusp": 10,
+                        "cuspal_sub_lord": "Saturn",
+                        "csl_hi": "शनि (Saturn)",
+                        "csl_star_lord": "Mercury",
+                        "csl_star_lord_hi": "बुध (Mercury)",
+                    }
+                ],
+            },
+            karya_siddhi_goal={},
+        )
+        self.assertIn("शनि (Saturn)", presc["csl_harmonization_hi"])
+        self.assertIn("बुध (Mercury)", presc["csl_harmonization_hi"])
+
+    def test_predict_kp_event_uses_kp_nadi_primary_timing_source(self):
+        analysis = build_kp_analysis(self.dt, self.lat, self.lon)
+        pred = predict_kp_event(
+            analysis,
+            "job_career",
+            self.dt,
+            datetime(2026, 11, 25, 12, 0, tzinfo=timezone.utc),
+            self.lat,
+            self.lon,
+        )
+        self.assertEqual(pred["timing_source"], "kp_nadi")
+        self.assertIn("nadi_timing", pred)
+        self.assertTrue(len(pred["nadi_timing"]["windows"]) > 0)
+        self.assertEqual(len(pred["exact_dates"]), 3)
+        self.assertTrue(all(d.get("timing_source") == "kp_nadi" for d in pred["exact_dates"]))
+        self.assertIn("DEPRECATED", pinpoint_kp_event_dates.__doc__ or "")
+
+    def test_p0_dotenv_startup_and_clean_lalkitab_remedies(self):
+        import main as app_main
+
+        self.assertTrue(callable(getattr(app_main, "load_dotenv", None)))
+        details = app_main.BirthDetails(
+            name="Test User",
+            location="New Delhi, India",
+            birth_date=date(1990, 5, 15),
+            birth_time=time(14, 30),
+            latitude=self.lat,
+            longitude=self.lon,
+            utc_offset=5.5,
+        )
+        report = app_main._calculate_birth_report(details)
+        for item in report["prioritized_remedies"]:
+            self.assertNotIn("person?s", str(item))
+
 
 if __name__ == "__main__":
     unittest.main()

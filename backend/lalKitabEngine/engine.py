@@ -297,9 +297,20 @@ RIN_PLANETS = {
 _RULE_PATH = Path(__file__).resolve().parents[1] / "lal_kitab_rules.json"
 
 
+def _sanitize_rule_strings(value: Any) -> Any:
+    """Clean known encoding apostrophe artifacts across rule text entries."""
+    if isinstance(value, str):
+        return value.replace("person?s", "person's")
+    if isinstance(value, list):
+        return [_sanitize_rule_strings(item) for item in value]
+    if isinstance(value, dict):
+        return {k: _sanitize_rule_strings(v) for k, v in value.items()}
+    return value
+
+
 def _load_rules() -> dict[str, Any]:
     with _RULE_PATH.open(encoding="utf-8") as rule_file:
-        database = json.load(rule_file)
+        database = _sanitize_rule_strings(json.load(rule_file))
     rules = database.get("planet_house_rules")
     if not isinstance(rules, dict):
         raise ValueError(f"Rule database has no planet_house_rules object: {_RULE_PATH}")

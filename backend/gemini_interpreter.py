@@ -1,8 +1,13 @@
 """
-Vedic Astrology Interpretation Engine
-Supports both Gemini API streaming and pure Shastric offline algorithmic synthesis.
-Zero failure guarantee: if GEMINI_API_KEY is not set or API is unreachable,
-it smoothly streams an authentic, comprehensive Vedic Jyotish reading in real-time.
+Vedic Astrology Natural-Language Narrator (Deterministic-JSON Grounded)
+
+CRITICAL ARCHITECTURAL RULE:
+All astrological calculations (ephemeris, KP-Nadi 3-step scripts, Hit Theory,
+CSL promises, DBA + Transit timing windows, Lal Kitab statuses, and remedies)
+are computed 100% deterministically in Python BEFORE this module runs.
+Both the Gemini LLM (gemini-4-hydrogen via Interactions API) and the offline
+Shastric template engine receive ONLY the pre-computed structured JSON facts
+and strictly narrate them into natural language — never performing calculations.
 """
 
 from __future__ import annotations
@@ -19,6 +24,40 @@ from google import genai
 
 ai_router = APIRouter()
 
+DEFAULT_GEMINI_MODEL = "gemini-4-hydrogen"
+_DEPRECATED_PREFIXES = ("gemini-2.5-", "gemini-2.0-", "gemini-1.5-")
+
+_SYSTEM_PROMPT = """You are Jyotish Guru, a warm, articulate Vedic astrology narrator.
+
+STRICT GROUNDING RULES (MUST ALWAYS FOLLOW):
+1. You will receive a `deterministic_chart_facts` JSON computed by deterministic Python astrophysics & KP-Nadi engines.
+2. NEVER calculate, recalculate, modify, extrapolate, or invent ANY planetary degree, house, retrograde status, Dasha date, DBA window, probability score, CSL verdict, Yoga, Dosha, or remedy.
+3. ONLY translate and explain the exact values present inside `deterministic_chart_facts` into warm, clear, readable natural language.
+4. When quoting scores, dates, planetary placements, or verdicts, copy the exact numbers and labels from `deterministic_chart_facts`. If a timing window is marked `transit_confirmed: false` or a promise is `DELAYED_STRUGGLE` / `DENIED`, state that honestly without inventing optimistic dates.
+
+Structure your explanation clearly with numbered headings (### 1. ... or ### १. ...):
+1. Warm greeting to the native by name.
+2. Lagna (Ascendant), key planetary placements & retrograde planets from JSON.
+3. Active Vimshottari Dasha cycle & exact dates from JSON.
+4. Focused KP-Nadi & Hit Theory findings (CSL promise, unified score, and top DBA + slow-planet transit windows from JSON).
+5. Notable Yogas, Doshas / Karmic Rins from JSON.
+6. Practical Lal Kitab 43-day remedy & Parhez verbatim from JSON.
+7. Encouraging closing blessing and reflective disclaimer."""
+
+_FOCUS_GOALS = {
+    "overall": ("job_career", "wealth_debt", "marriage", "health_recovery"),
+    "career": ("job_career", "business_startup", "wealth_debt"),
+    "relationships": ("marriage", "child_birth"),
+    "health": ("health_recovery",),
+}
+
+_FOCUS_INSTRUCTIONS = {
+    "overall": "Explain the holistic deterministic findings across career, finances, relationships, and health.",
+    "career": "Emphasize the pre-computed career, business, and wealth verdicts & DBA windows.",
+    "relationships": "Emphasize the pre-computed marriage, partnership, and family verdicts & DBA windows.",
+    "health": "Emphasize the pre-computed health, vitality, and Lal Kitab balance findings.",
+}
+
 
 class AIInterpretRequest(BaseModel):
     chart_data: dict[str, Any]
@@ -29,13 +68,13 @@ class AIInterpretRequest(BaseModel):
 ZODIAC_NAMES_EN = [
     "Aries", "Taurus", "Gemini", "Cancer",
     "Leo", "Virgo", "Libra", "Scorpio",
-    "Sagittarius", "Capricorn", "Aquarius", "Pisces"
+    "Sagittarius", "Capricorn", "Aquarius", "Pisces",
 ]
 
 ZODIAC_NAMES_HI = [
     "मेष", "वृषभ", "मिथुन", "कर्क",
     "सिंह", "कन्या", "तुला", "वृश्चिक",
-    "धनु", "मकर", "कुंभ", "मीन"
+    "धनु", "मकर", "कुंभ", "मीन",
 ]
 
 PLANET_NAMES_HI = {
@@ -50,180 +89,391 @@ PLANET_NAMES_HI = {
     "Ketu": "केतु (Ketu)",
 }
 
+_DEVANAGARI_DIGITS = ("१", "२", "३", "४", "५", "६", "७", "८", "९")
+
+
+def _extract_remedy_text(remedy: dict[str, Any] | None, language: str) -> tuple[str, str] | None:
+    """Extract (action, parhez) cleanly from prioritized_remedies items."""
+    if not isinstance(remedy, dict):
+        return None
+    loc = remedy.get("localized", {}).get(language, {})
+    loc_upay = loc.get("upay", {}) if isinstance(loc, dict) else {}
+    raw_upay = remedy.get("upay", {}) if isinstance(remedy.get("upay"), dict) else {}
+
+    action = (
+        (loc_upay.get("action") if isinstance(loc_upay, dict) else None)
+        or remedy.get("action")
+        or remedy.get("remedy")
+        or raw_upay.get("action")
+    )
+    parhez = (
+        (loc.get("parhez") if isinstance(loc, dict) else None)
+        or (loc_upay.get("parhez") if isinstance(loc_upay, dict) else None)
+        or remedy.get("parhez")
+    )
+    if not action and not parhez:
+        return None
+    clean_action = str(action or "").replace("person?s", "person's")
+    clean_parhez = str(parhez or "").replace("person?s", "person's")
+    return clean_action, clean_parhez
+
+
+def _extract_yoga_highlights(chart_data: dict[str, Any], language: str) -> list[str]:
+    """Collect notable yoga names from pre-computed karya_siddhi_yogas."""
+    yogas = chart_data.get("karya_siddhi_yogas", {})
+    if not isinstance(yogas, dict):
+        return []
+    highlights: list[str] = []
+    seen: set[str] = set()
+    for goal_key, val in yogas.items():
+        if not isinstance(val, dict):
+            continue
+        for fy in val.get("formed_yogas", []) or []:
+            if isinstance(fy, dict):
+                label = fy.get("name_hi") if language == "hi" else (fy.get("name_en") or fy.get("name_hi"))
+                if label and label not in seen:
+                    seen.add(label)
+                    highlights.append(label)
+                    if len(highlights) >= 4:
+                        return highlights
+        if not highlights and val.get("verdict_class") == "success-promised":
+            label = val.get("title_hi") if language == "hi" else (val.get("title_en") or goal_key.replace("_", " ").title())
+            if label and label not in seen:
+                seen.add(label)
+                highlights.append(label)
+                if len(highlights) >= 4:
+                    return highlights
+    return highlights
+
+
+def build_deterministic_facts_payload(
+    chart_data: dict[str, Any],
+    focus: str,
+    language: str,
+) -> dict[str, Any]:
+    """
+    Build a strictly pre-computed JSON summary from chart_data so neither the LLM
+    nor the template engine performs any astronomical or astrological calculations.
+    """
+    birth_details = chart_data.get("birth_details", {})
+    name = chart_data.get("name") or birth_details.get("name", "जातक" if language == "hi" else "the native")
+    asc_deg = round(float(chart_data.get("ascendant", 0.0)), 4)
+    asc_sign = max(1, min(12, int(chart_data.get("ascendant_sign", 1))))
+
+    # Planets from deterministic chart + Lal Kitab analysis + KP-Nadi 3-step scripts
+    planets_raw = chart_data.get("planetary_positions", {})
+    lk_analysis = chart_data.get("planet_analysis", {})
+    kp_analysis = chart_data.get("kp_analysis", {})
+    nadi_analysis = kp_analysis.get("nadi_analysis", {})
+    nadi_scripts = nadi_analysis.get("significator_matrix", {}).get("scripts", {})
+
+    planets_summary: dict[str, Any] = {}
+    retrograde_planets: list[str] = []
+    for p, pinfo in planets_raw.items():
+        if not isinstance(pinfo, dict):
+            continue
+        is_retro = bool(pinfo.get("is_retrograde", False))
+        if is_retro:
+            retrograde_planets.append(p)
+        sc = nadi_scripts.get(p, {})
+        planets_summary[p] = {
+            "longitude": pinfo.get("longitude"),
+            "house": pinfo.get("house"),
+            "is_retrograde": is_retro,
+            "lal_kitab_status": lk_analysis.get(p, {}).get("status"),
+            "kp_script": {
+                "planet_houses": sc.get("planet_level", {}).get("houses", []),
+                "nl_lord": sc.get("nl_level", {}).get("lord"),
+                "nl_houses": sc.get("nl_level", {}).get("houses", []),
+                "sl_lord": sc.get("sl_level", {}).get("lord"),
+                "sl_houses": sc.get("sl_level", {}).get("houses", []),
+                "is_untenanted": sc.get("is_untenanted", False),
+            } if sc else None,
+        }
+
+    # Active Vimshottari Dasha
+    vd = chart_data.get("vimshottari_dasha", {})
+    active = vd.get("active_period", {})
+    maha = active.get("mahadasha", {})
+    antar = active.get("antardasha", {})
+    maha_lord = maha.get("lord") if isinstance(maha, dict) else maha
+    antar_lord = antar.get("lord") if isinstance(antar, dict) else antar
+    end_date = antar.get("end_date") if isinstance(antar, dict) else None
+
+    # Focus-scoped deterministic KP-Nadi & Harmonized event results
+    harmonized = chart_data.get("harmonized_event_predictions", {})
+    nadi_events = nadi_analysis.get("events", {})
+    goal_keys = _FOCUS_GOALS.get(focus, _FOCUS_GOALS["overall"])
+
+    focus_events: list[dict[str, Any]] = []
+    for gkey in goal_keys:
+        h_ev = harmonized.get(gkey, {})
+        n_ev = nadi_events.get(gkey) or h_ev.get("kp_nadi") or {}
+        if not h_ev and not n_ev:
+            continue
+        promise = n_ev.get("promise", {})
+        timing = n_ev.get("timing", {})
+        top_wins = [
+            {
+                "dba_label": w.get("dba_label"),
+                "start_date": w.get("start_date"),
+                "end_date": w.get("end_date"),
+                "dba_score": w.get("dba_score"),
+                "priority_tier": w.get("priority_tier"),
+                "transit_confirmed": w.get("transit_confirmed"),
+                "confirming_transits": [
+                    f"{c.get('transit_planet')} ({', '.join(c.get('reasons', []))})"
+                    for c in (w.get("slow_planet_confirmations") or [])
+                ],
+            }
+            for w in (timing.get("windows") or [])[:2]
+        ]
+        top_hits = [
+            {
+                "pair": f"{h.get('source')} ↔ {h.get('target')}",
+                "angle": h.get("exact_angle"),
+                "polarity": h.get("polarity"),
+                "score_delta": h.get("score_delta", h.get("score_delta_source")),
+            }
+            for h in (n_ev.get("hit_theory", {}).get("all_hits") or [])[:4]
+        ]
+        focus_events.append({
+            "goal": gkey,
+            "title_hi": h_ev.get("title_hi") or n_ev.get("rule", {}).get("title_hi"),
+            "title_en": n_ev.get("rule", {}).get("title_en"),
+            "unified_score": h_ev.get("unified_score"),
+            "verdict_hi": h_ev.get("verdict_hi"),
+            "verdict_en": h_ev.get("verdict_en"),
+            "csl_promise_status": promise.get("status"),
+            "csl_promise_hi": promise.get("status_hi"),
+            "dba_horizon_years": timing.get("horizon_years"),
+            "dba_shortlisted_count": timing.get("shortlisted_count"),
+            "top_dba_windows": top_wins,
+            "top_degree_hits": top_hits,
+        })
+
+    # Doshas & Rins
+    doshas_raw = chart_data.get("dosha_and_muhurta", {})
+    karmic_rins = [
+        (r.get("localized_name", {}).get(language) or r.get("name"))
+        for r in (chart_data.get("karmic_rins") or [])
+        if isinstance(r, dict)
+    ]
+
+    # Top remedies
+    remedies_out: list[dict[str, Any]] = []
+    for rem in (chart_data.get("prioritized_remedies") or [])[:2]:
+        extracted = _extract_remedy_text(rem, language)
+        if extracted:
+            remedies_out.append({
+                "planet": rem.get("planet"),
+                "house": rem.get("house"),
+                "status": rem.get("status"),
+                "action": extracted[0],
+                "parhez": extracted[1],
+            })
+
+    return {
+        "focus": focus,
+        "language": language,
+        "native": {
+            "name": name,
+            "ascendant_deg": asc_deg,
+            "ascendant_sign_en": ZODIAC_NAMES_EN[asc_sign - 1],
+            "ascendant_sign_hi": ZODIAC_NAMES_HI[asc_sign - 1],
+            "ayanamsha": chart_data.get("ayanamsha"),
+            "kp_ephemeris_engine": nadi_analysis.get("ephemeris", {}).get("engine"),
+        },
+        "active_dasha": {
+            "mahadasha": maha_lord,
+            "antardasha": antar_lord,
+            "end_date": end_date,
+        },
+        "retrograde_planets": retrograde_planets,
+        "planets": planets_summary,
+        "focus_events": focus_events,
+        "yogas": _extract_yoga_highlights(chart_data, language),
+        "doshas": {
+            "kaalsarp_active": doshas_raw.get("kaalsarp_dosha", {}).get("detected"),
+            "manglik_status": doshas_raw.get("manglik_dosha", {}).get("status"),
+            "shani_sade_sati": doshas_raw.get("shani_sade_sati", {}).get("phase_hi")
+            or chart_data.get("gochar_analysis", {}).get("sade_sati_dhaiya", {}).get("name"),
+        },
+        "active_karmic_rins": karmic_rins,
+        "top_remedies": remedies_out,
+    }
+
+
+def _resolve_model_name() -> str:
+    configured = os.environ.get("GEMINI_MODEL", "").strip()
+    if not configured or configured.startswith(_DEPRECATED_PREFIXES):
+        return DEFAULT_GEMINI_MODEL
+    return configured
+
 
 async def _generate_vedic_reading(
     chart_data: dict[str, Any],
     focus: str,
     language: str,
 ) -> AsyncGenerator[str, None]:
-    """Generate an authentic, rich Vedic reading streamed chunk by chunk."""
-    birth_details = chart_data.get("birth_details", {})
-    name = chart_data.get("name") or birth_details.get("name", "जातक")
-    asc_deg = float(chart_data.get("ascendant", 0.0))
-    asc_sign = int(chart_data.get("ascendant_sign", 1))
-    asc_name_hi = ZODIAC_NAMES_HI[asc_sign - 1]
-    asc_name_en = ZODIAC_NAMES_EN[asc_sign - 1]
+    """Stream natural-language narration grounded strictly in pre-computed deterministic JSON."""
+    facts = build_deterministic_facts_payload(chart_data, focus, language)
+    native = facts["native"]
+    name = native["name"]
+    asc_deg = native["ascendant_deg"]
+    asc_name_hi = native["ascendant_sign_hi"]
+    asc_name_en = native["ascendant_sign_en"]
 
-    # Active dasha
-    vd = chart_data.get("vimshottari_dasha", {})
-    active = vd.get("active_period", {})
-    maha = active.get("mahadasha", {})
-    antar = active.get("antardasha", {})
-    maha_lord = maha.get("lord", "Jupiter") if isinstance(maha, dict) else str(maha)
-    antar_lord = antar.get("lord", "Saturn") if isinstance(antar, dict) else str(antar)
-    end_date = (antar.get("end_date") if isinstance(antar, dict) else None) or "निकट भविष्य"
+    dasha = facts["active_dasha"]
+    maha_lord = dasha.get("mahadasha") or "Jupiter"
+    antar_lord = dasha.get("antardasha") or "Saturn"
+    end_date = dasha.get("end_date") or ("निकट भविष्य" if language == "hi" else "upcoming cycle")
 
-    # Planet positions
-    planets = chart_data.get("planetary_positions", {})
-    kendra_planets = [p for p, v in planets.items() if isinstance(v, dict) and v.get("house") in [1, 4, 7, 10]]
-    trikona_planets = [p for p, v in planets.items() if isinstance(v, dict) and v.get("house") in [5, 9]]
-    tenth_planets = [p for p, v in planets.items() if isinstance(v, dict) and v.get("house") == 10]
-    seventh_planets = [p for p, v in planets.items() if isinstance(v, dict) and v.get("house") == 7]
+    planets = facts["planets"]
+    kendra_planets = [p for p, v in planets.items() if v.get("house") in [1, 4, 7, 10]]
+    trikona_planets = [p for p, v in planets.items() if v.get("house") in [5, 9]]
+    retro_list = facts["retrograde_planets"]
 
-    # Lal kitab remedies
-    remedies = chart_data.get("prioritized_remedies", [])
-    top_remedy = remedies[0] if remedies else None
-
-    # Yogas
-    yogas = chart_data.get("karya_siddhi_yogas", {})
-    yoga_highlights = [k.replace("_", " ").title() for k, val in list(yogas.items())[:3] if isinstance(val, dict) and val.get("verdict") == "PROMISED"]
+    focus_events = facts["focus_events"]
+    primary_ev = focus_events[0] if focus_events else None
+    yoga_highlights = facts["yogas"]
+    top_rem = facts["top_remedies"][0] if facts["top_remedies"] else None
+    active_rins = facts["active_karmic_rins"]
 
     paragraphs: list[str] = []
+    sections: list[tuple[str, str]] = []
 
     if language == "hi":
         paragraphs.append(
             f"ॐ श्री गणेशाय नमः।\n\n"
-            f"आदरणीय **{name}** जी, आपकी जन्म कुंडली का सूक्ष्म शास्त्रोक्त अध्ययन करने के पश्चात ज्योतिष गुरु द्वारा विस्तृत व्यक्तिगत फलादेश प्रस्तुत है:"
+            f"आदरणीय **{name}** जी, आपकी जन्म कुंडली की **गणितीय (Deterministic Python + Swiss Ephemeris KP-Nadi)** गणनाओं के आधार पर विस्तृत व्यक्तिगत फलादेश प्रस्तुत है:"
         )
 
-        paragraphs.append(
-            f"### १. लग्न एवं व्यक्तित्व का मूल स्वभाव (Ascendant Analysis)\n"
-            f"आपकी जन्म कुंडली का लग्न **{asc_name_hi} ({asc_name_en} - {round(asc_deg, 2)}°)** है। "
-            f"{asc_name_hi} लग्न में जन्म होने के कारण आपका व्यक्तित्व स्वाभाविक रूप से स्वाभिमानी, विचारशील एवं दूरदर्शी है। "
-            f"आप जीवन में अपने आत्म-सम्मान और सिद्धांतों से समझौता नहीं करते। आपके केंद्र भावों में {', '.join(kendra_planets) if kendra_planets else 'शुभ ग्रहों'} की स्थिति जीवन में संघर्षों के बावजूद अंततः स्थायित्व और प्रतिष्ठा प्रदान करने वाली है।"
+        retro_note = (
+            f" कुंडली में **{', '.join(PLANET_NAMES_HI.get(p, p) for p in retro_list)}** वक्री (Retrograde) स्थिति में हैं।"
+            if retro_list else ""
         )
+        sections.append((
+            "लग्न एवं ग्रह स्थिति (Deterministic Chart Facts)",
+            f"आपकी जन्म कुंडली का लग्न **{asc_name_hi} ({asc_name_en} - {round(float(asc_deg), 2)}°)** है। "
+            f"आपके केंद्र भावों (1, 4, 7, 10) में **{', '.join(kendra_planets) if kendra_planets else 'कोई ग्रह नहीं'}** स्थित हैं "
+            f"तथा त्रिकोण भावों (5, 9) में **{', '.join(trikona_planets) if trikona_planets else 'शुभ दृष्टि प्रभाव'}** सक्रिय हैं।{retro_note}"
+        ))
 
-        paragraphs.append(
-            f"### २. सक्रिय विंशोत्तरी दशा चक्र एवं समय प्रभाव\n"
-            f"वर्तमान समय में आपकी कुंडली पर **{PLANET_NAMES_HI.get(maha_lord, maha_lord)}** की महादशा में **{PLANET_NAMES_HI.get(antar_lord, antar_lord)}** की अंतर्दशा गतिशील है (जो {end_date} तक प्रभावी रहेगी)।\n"
-            f"यह दशा काल आपके जीवन में निर्णय क्षमता, दायित्वों के निर्वहन एवं भविष्य की नींव तैयार करने का महत्वपूर्ण संधि-काल है। इस अवधि में किए गए कर्मों का दीर्घकालिक फल आपको प्राप्त होगा।"
-        )
+        sections.append((
+            "सक्रिय विंशोत्तरी दशा चक्र एवं समय प्रभाव",
+            f"वर्तमान समय में आपकी कुंडली पर **{PLANET_NAMES_HI.get(maha_lord, maha_lord)}** की महादशा में **{PLANET_NAMES_HI.get(antar_lord, antar_lord)}** की अंतर्दशा गतिशील है (समाप्ति: **{end_date}**)। "
+            f"यह संधि-काल वर्तमान लक्ष्यों, अनुशासन और कर्म-फल की दिशा तय करता है।"
+        ))
 
-        if focus == "career":
-            paragraphs.append(
-                f"### ३. आजीविका, करियर एवं धन संपत्ति (Career & Wealth Focus)\n"
-                f"आपकी कुंडली के कर्म भाव (दशम भाव) एवं लाभ भाव (एकादश भाव) का अध्ययन दर्शाता है कि "
-                f"{'दशम भाव में ' + ', '.join(tenth_planets) + ' की उपस्थिति आपके कार्यक्षेत्र में विशेष पहचान दिलाती है।' if tenth_planets else 'दशमेश की स्थिति स्वतंत्र कार्य अथवा पदोन्नति के योग बनाती है।'} "
-                f"आर्थिक दृष्टि से संचित धन और निवेश में स्थिरता आएगी। सलाह दी जाती है कि बड़े वित्तीय निर्णय या नया व्यवसाय शुरू करने से पूर्व पूरी कानूनी व कागजी समीक्षा अवश्य करें।"
-            )
-        elif focus == "relationships":
-            paragraphs.append(
-                f"### ३. दांपत्य जीवन एवं संबंध (Relationships & Marriage Focus)\n"
-                f"सप्तम भाव (विवाह व साझेदारी) एवं शुक्र/गुरु की स्थिति के अनुसार दांपत्य जीवन में परस्पर संवाद और एक-दूसरे की भावनाओं का सम्मान बनाए रखना सबसे महत्वपूर्ण कुंजी है। "
-                f"{'सप्तम भाव में ' + ', '.join(seventh_planets) + ' की स्थिति साथी के साथ सामंजस्य का संकेत देती है।' if seventh_planets else 'पारिवारिक जीवन में सामंजस्य बना रहेगा।'} "
-                f"क्रोध अथवा हठ से बचें और महत्वपूर्ण पारिवारिक निर्णयों में जीवनसाथी की सलाह को प्राथमिकता दें।"
-            )
-        elif focus == "health":
-            paragraphs.append(
-                f"### ३. स्वास्थ्य एवं दीर्घायु (Health & Vitality Focus)\n"
-                f"रोग भाव (षष्ठ) एवं लग्न की ऊर्जा के अनुसार आपकी रोग-प्रतिरोधक क्षमता उत्तम है। "
-                f"मौसम परिवर्तन, मानसिक तनाव एवं अनियमित दिनचर्या से वात-पित्त का असंतुलन हो सकता है। "
-                f"नियमित प्राणायाम, शुद्ध सात्विक आहार एवं प्रातःकाल जल का सेवन आपके स्वास्थ्य के लिए अत्यंत लाभकारी रहेगा।"
-            )
-        else:
-            paragraphs.append(
-                f"### ३. समग्र जीवन फलादेश एवं आगामी दिशा (Overall Life Synthesis)\n"
-                f"कुंडली के त्रिकोण भावों (पंचम व नवम) में {', '.join(trikona_planets) if trikona_planets else 'शुभ ग्रहों'} का प्रभाव पूर्व पुण्य और ईश्वरीय कृपा का द्योतक है। "
-                f"आने वाला समय आपके लिए नए अवसरों, सीखने की लगन एवं पारिवारिक संतुलन को संवारने वाला सिद्ध होगा।"
-            )
+        if primary_ev:
+            ev_lines = [
+                f"**{primary_ev.get('title_hi')}** हेतु समग्र स्कोर **{primary_ev.get('unified_score')}%** है ({primary_ev.get('verdict_hi')})।",
+                f"**KP-Nadi CSL प्रॉमिस:** {primary_ev.get('csl_promise_hi')}",
+            ]
+            wins = primary_ev.get("top_dba_windows") or []
+            if wins:
+                w0 = wins[0]
+                transits_txt = ", ".join(w0["confirming_transits"]) if w0.get("confirming_transits") else "गोचर समीक्षाधीन"
+                ev_lines.append(
+                    f"**प्रमुख DBA + गोचर अवधि:** {w0['dba_label']} (**{w0['start_date']} से {w0['end_date']}**, DBA स्कोर **{w0['dba_score']}%**, पुष्टि: {transits_txt})।"
+                )
+            hits = primary_ev.get("top_degree_hits") or []
+            if hits:
+                h0 = hits[0]
+                ev_lines.append(f"**प्रमुख डिग्री हिट थ्योरी:** {h0['pair']} ({h0['angle']}°, {h0['polarity']}, प्रभाव {h0['score_delta']})।")
+            sections.append(("KP-Nadi कार्य सिद्धि, Hit Theory व समय विश्लेषण", "\n".join(ev_lines)))
 
-        if yoga_highlights:
-            paragraphs.append(
-                f"### ४. मुख्य शास्त्रोक्त योग (Formed Auspicious Yogas)\n"
-                f"आपकी जन्म पत्रिका में **{', '.join(yoga_highlights)}** जैसे शुभ योगों का प्रभाव सक्रिय है, जो कठिन परिस्थितियों में भी आपको अप्रत्याशित सहायता और सफलता दिलाने में सक्षम हैं।"
-            )
+        if yoga_highlights or active_rins:
+            combo_lines = []
+            if yoga_highlights:
+                combo_lines.append(f"**सक्रिय शास्त्रोक्त योग:** {', '.join(yoga_highlights)}।")
+            if active_rins:
+                combo_lines.append(f"**सक्रिय पूर्वजन्म ऋण:** {', '.join(active_rins)}।")
+            sections.append(("मुख्य योग एवं ऋण संकेतक", "\n".join(combo_lines)))
 
-        if top_remedy:
-            paragraphs.append(
-                f"### ५. विशेष कल्याणकारी लाल किताब उपाय व परहेज़\n"
-                f"**शास्त्रीय उपाय:** {top_remedy.get('planet', 'दशा स्वामी')} हेतु — {top_remedy.get('action', 'नित्य प्रातः सूर्य को जल अर्पित करें और गुरुजनों का आशीर्वाद लें।')}\n"
-                f"**सख्त परहेज़:** {top_remedy.get('parhez', 'शराब, मांसाहार, परस्त्री गमन एवं कटु वचनों से पूर्ण दूरी रखें।')}"
-            )
+        if top_rem:
+            planet_label = PLANET_NAMES_HI.get(top_rem.get("planet", ""), top_rem.get("planet", "दशा स्वामी"))
+            sections.append((
+                "लाल किताब ४३-दिवसीय उपाय व सख्त परहेज़",
+                f"**शास्त्रीय उपाय ({planet_label}, भाव {top_rem.get('house')}):** {top_rem['action']}\n"
+                f"**सख्त परहेज़:** {top_rem['parhez']}"
+            ))
 
-        paragraphs.append(
-            f"### ६. गुरु संदेश\n"
-            f"कर्म ही भाग्य का निर्माता है। सकारात्मक दृष्टिकोण रखें, अपने कर्म के प्रति निष्ठावान रहें और प्रभु कृपा पर विश्वास रखें।\n\n"
-            f"*यह फलादेश वैदिक ज्योतिषीय सिद्धांतों एवं विंशोत्तरी दशा चक्र के आधार पर आत्म-चिंतन व मार्गदर्शन हेतु प्रस्तुत है।*"
-        )
+        sections.append((
+            "गुरु संदेश",
+            "ये सभी बिंदु आपकी कुंडली के प्री-कम्प्यूटेड गणितीय परिणामों पर आधारित हैं। सकारात्मक दृष्टिकोण और नियमित कर्म से सर्वोत्तम परिणाम प्राप्त करें।\n\n"
+            "*यह फलादेश वैदिक ज्योतिषीय सिद्धांतों के आधार पर आत्म-चिंतन व मार्गदर्शन हेतु प्रस्तुत है।*"
+        ))
+
+        for idx, (title, body) in enumerate(sections):
+            num = _DEVANAGARI_DIGITS[idx] if idx < len(_DEVANAGARI_DIGITS) else str(idx + 1)
+            paragraphs.append(f"### {num}. {title}\n{body}")
 
     else:
-        # English reading
         paragraphs.append(
             f"Warm blessings and greetings, **{name}**!\n\n"
-            f"Here is your personalized, in-depth Vedic Jyotish consultation based on your sidereal birth chart and active planetary cycles:"
+            "Here is your personalized Vedic consultation narrated directly from your deterministic Swiss Ephemeris, KP-Nadi & Lal Kitab chart calculations:"
         )
 
-        paragraphs.append(
-            f"### 1. Ascendant & Core Nature (Lagna Analysis)\n"
-            f"Your natal Ascendant is **{asc_name_en} ({round(asc_deg, 2)}°)**. "
-            f"With {asc_name_en} rising, your nature possesses inherent dignity, resilience, and vision. "
-            f"You value self-respect and integrity. Planetary placements in Kendra houses ({', '.join(kendra_planets) if kendra_planets else 'cardinal houses'}) grant you tenacity to overcome challenges and achieve long-term public stature."
-        )
+        retro_note = f" Retrograde planets in chart: **{', '.join(retro_list)}**." if retro_list else ""
+        sections.append((
+            "Ascendant & Planetary Overview",
+            f"Your natal Ascendant is **{asc_name_en} ({round(float(asc_deg), 2)}°)**. "
+            f"Kendra houses (1, 4, 7, 10) hold **{', '.join(kendra_planets) if kendra_planets else 'no planets'}**, "
+            f"while Trikona houses (5, 9) hold **{', '.join(trikona_planets) if trikona_planets else 'aspectual influences'}**.{retro_note}"
+        ))
 
-        paragraphs.append(
-            f"### 2. Active Vimshottari Dasha Cycle\n"
-            f"You are currently running the **{maha_lord}** Mahadasha with **{antar_lord}** Antardasha (active until {end_date}). "
-            f"This period represents a foundational turning point for your core objectives. Focus on building competence, maintaining steady routines, and laying disciplined foundations."
-        )
+        sections.append((
+            "Active Vimshottari Dasha Cycle",
+            f"You are currently running **{maha_lord}** Mahadasha with **{antar_lord}** Antardasha (active until **{end_date}**)."
+        ))
 
-        if focus == "career":
-            paragraphs.append(
-                f"### 3. Career, Wealth & Public Standing\n"
-                f"Analysis of your 10th (Karma) and 11th (Gains) houses indicates steady professional consolidation. "
-                f"{'Presence of ' + ', '.join(tenth_planets) + ' in the 10th house awards noticeable leadership.' if tenth_planets else 'Career rulers favor diligent effort.'} "
-                f"Review contract terms carefully before high-stake changes."
-            )
-        elif focus == "relationships":
-            paragraphs.append(
-                f"### 3. Partnerships & Marital Harmony\n"
-                f"The 7th house and Venus emphasize open communication and emotional mutual respect. "
-                f"Patience and shared decision-making will keep relationships harmonious and mutually supportive."
-            )
-        elif focus == "health":
-            paragraphs.append(
-                f"### 3. Health, Vitality & Well-being\n"
-                f"Vitality is fundamentally robust. Maintain consistent sleep cycles, hydration, and mindful stress reduction to optimize physical stamina."
-            )
-        else:
-            paragraphs.append(
-                f"### 3. Holistic Life Direction\n"
-                f"Trikona influences ({', '.join(trikona_planets) if trikona_planets else 'auspicious houses'}) support spiritual merit and intellectual growth. The current phase favors measured, ethical advancement."
-            )
+        if primary_ev:
+            ev_lines = [
+                f"**{primary_ev.get('title_en') or primary_ev.get('goal')}** — Unified Score: **{primary_ev.get('unified_score')}%** ({primary_ev.get('verdict_en')}).",
+                f"**KP-Nadi CSL Promise:** {primary_ev.get('csl_promise_status')}.",
+            ]
+            wins = primary_ev.get("top_dba_windows") or []
+            if wins:
+                w0 = wins[0]
+                transits_txt = ", ".join(w0["confirming_transits"]) if w0.get("confirming_transits") else "pending transit alignment"
+                ev_lines.append(
+                    f"**Top DBA + Transit Window:** {w0['dba_label']} (**{w0['start_date']} to {w0['end_date']}**, DBA Score **{w0['dba_score']}%**, Transit: {transits_txt})."
+                )
+            hits = primary_ev.get("top_degree_hits") or []
+            if hits:
+                h0 = hits[0]
+                ev_lines.append(f"**Key Degree Hit Aspect:** {h0['pair']} ({h0['angle']}°, {h0['polarity']}, delta {h0['score_delta']}).")
+            sections.append(("KP-Nadi Promise, Hit Theory & Timing", "\n".join(ev_lines)))
 
-        if yoga_highlights:
-            paragraphs.append(
-                f"### 4. Prominent Vedic Yogas\n"
-                f"Your chart features supportive combinations including **{', '.join(yoga_highlights)}**, providing resilience in crucial junctures."
-            )
+        if yoga_highlights or active_rins:
+            combo_lines = []
+            if yoga_highlights:
+                combo_lines.append(f"**Prominent Yogas:** {', '.join(yoga_highlights)}.")
+            if active_rins:
+                combo_lines.append(f"**Active Karmic Rins:** {', '.join(active_rins)}.")
+            sections.append(("Yogas & Karmic Indicators", "\n".join(combo_lines)))
 
-        if top_remedy:
-            paragraphs.append(
-                f"### 5. Remedial Guidance & Precaution\n"
-                f"**Prescribed Action:** {top_remedy.get('action', 'Offer daily morning prayers to the Sun and respect mentors.')}\n"
-                f"**Strict Precaution:** {top_remedy.get('parhez', 'Avoid intoxicating substances and unfair conduct.')}"
-            )
+        if top_rem:
+            sections.append((
+                "Lal Kitab 43-Day Remedy & Precaution",
+                f"**Prescribed Action ({top_rem.get('planet')}, House {top_rem.get('house')}):** {top_rem['action']}\n"
+                f"**Strict Precaution:** {top_rem['parhez']}"
+            ))
 
-        paragraphs.append(
-            f"### 6. Guidance & Blessing\n"
-            f"Diligence and integrity shape destiny. Maintain a constructive outlook and trust in the wisdom of consistent action.\n\n"
-            f"*This consultation is presented for reflection, self-awareness, and cultural enrichment.*"
-        )
+        sections.append((
+            "Guidance & Blessing",
+            "Every figure above comes directly from deterministic chart calculations. Maintain clarity, integrity, and steady effort.\n\n"
+            "*This consultation is presented for reflection, self-awareness, and cultural enrichment.*"
+        ))
 
-    # Stream out paragraph by paragraph with natural typewriter pacing
+        for idx, (title, body) in enumerate(sections, start=1):
+            paragraphs.append(f"### {idx}. {title}\n{body}")
+
     for para in paragraphs:
-        # Split paragraph into small word chunks for smooth typing effect
         words = para.split(" ")
-        chunk = []
+        chunk: list[str] = []
         for w in words:
             chunk.append(w)
             if len(chunk) >= 4:
@@ -235,12 +485,27 @@ async def _generate_vedic_reading(
         yield f"data: {json.dumps({'text': '\n\n'})}\n\n"
         await asyncio.sleep(0.03)
 
-    yield f"data: {json.dumps({'done': True, 'total_tokens': 450})}\n\n"
+    yield f"data: {json.dumps({'done': True, 'total_tokens': 450, 'engine': 'shastric_deterministic'})}\n\n"
 
 
-# ---------------------------------------------------------------------------
-# Main SSE streaming generator
-# ---------------------------------------------------------------------------
+def _build_gemini_prompt(chart_data: dict[str, Any], focus: str, language: str) -> str:
+    """Serialize deterministic Python calculations into JSON and instruct Gemini to only narrate them."""
+    facts = build_deterministic_facts_payload(chart_data, focus, language)
+    lang_instruction = (
+        "Respond entirely in Hindi (Devanagari script) using respectful आप form."
+        if language == "hi"
+        else "Respond in warm, clear English."
+    )
+    facts_json = json.dumps(facts, ensure_ascii=False, indent=2)
+    return (
+        f"Narrate the following pre-computed deterministic astrology JSON into a clear, empathetic consultation.\n"
+        f"Do NOT calculate or alter any numbers, houses, dates, verdicts, or remedies.\n\n"
+        f"Focus instruction: {_FOCUS_INSTRUCTIONS.get(focus, _FOCUS_INSTRUCTIONS['overall'])}\n"
+        f"Language instruction: {lang_instruction}\n\n"
+        f"deterministic_chart_facts:\n```json\n{facts_json}\n```\n"
+    )
+
+
 async def _stream_interpretation(
     chart_data: dict[str, Any],
     focus: str,
@@ -248,49 +513,43 @@ async def _stream_interpretation(
 ) -> AsyncGenerator[str, None]:
     api_key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
 
-    # If no API key is provided, seamlessly stream the authentic Vedic reading!
     if not api_key:
         async for chunk in _generate_vedic_reading(chart_data, focus, language):
             yield chunk
         return
 
-    # If API key is present, attempt Gemini stream with graceful fallback
+    streamed_any = False
     try:
-        model_name = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
+        model_name = _resolve_model_name()
         client = genai.Client(api_key=api_key)
+        user_message = _build_gemini_prompt(chart_data, focus, language)
 
-        birth_details = chart_data.get("birth_details", {})
-        name = chart_data.get("name") or birth_details.get("name", "the native")
-        ascendant = chart_data.get("ascendant", "")
-        planets = chart_data.get("planetary_positions", {})
-        planets_text = "\n".join(
-            f"  {p}: {v.get('longitude', 0)}° · House {v.get('house', '?')}"
-            for p, v in planets.items() if isinstance(v, dict)
-        )
-
-        user_message = f"""Please give a deep Vedic Jyotish consultation for {name}.
-Ascendant: {ascendant}°
-Planets:
-{planets_text}
-Focus: {focus}
-Language: {language}
-"""
-        response_stream = client.models.generate_content_stream(
+        stream = await client.aio.interactions.create(
             model=model_name,
-            contents=user_message,
+            system_instruction=_SYSTEM_PROMPT,
+            input=user_message,
+            stream=True,
+            store=False,
         )
         total_tokens = 0
-        for chunk in response_stream:
-            if chunk.text:
-                yield f"data: {json.dumps({'text': chunk.text})}\n\n"
-            if hasattr(chunk, "usage_metadata") and chunk.usage_metadata:
-                total_tokens = getattr(chunk.usage_metadata, "total_token_count", total_tokens)
-        yield f"data: {json.dumps({'done': True, 'total_tokens': total_tokens})}\n\n"
+        async for event in stream:
+            if event.event_type == "step.delta":
+                delta = getattr(event, "delta", None)
+                if delta and getattr(delta, "type", None) == "text" and getattr(delta, "text", None):
+                    streamed_any = True
+                    yield f"data: {json.dumps({'text': delta.text})}\n\n"
+            elif event.event_type == "interaction.completed":
+                usage = getattr(getattr(event, "interaction", None), "usage", None)
+                if usage:
+                    total_tokens = getattr(usage, "total_tokens", 0) or 0
+        yield f"data: {json.dumps({'done': True, 'total_tokens': total_tokens, 'engine': model_name})}\n\n"
 
     except Exception:
-        # On any API error, seamlessly fall back to local Vedic engine
-        async for chunk in _generate_vedic_reading(chart_data, focus, language):
-            yield chunk
+        if not streamed_any:
+            async for chunk in _generate_vedic_reading(chart_data, focus, language):
+                yield chunk
+        else:
+            yield f"data: {json.dumps({'done': True})}\n\n"
 
 
 @ai_router.post("/api/ai-interpret")

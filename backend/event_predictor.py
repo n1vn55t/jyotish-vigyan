@@ -96,6 +96,26 @@ _GOALS = {
         "hi": ("विवाह और संबंध", "आपसी सहमति, संवाद और साझा प्राथमिकताओं को आधार बनाएं; कुंडली संबंध के तय होने का समय या परिणाम निर्धारित नहीं कर सकती।"),
     },
 }
+_EXTENDED_GOALS = {
+    "education": {
+        "houses": (4, 9, 11),
+        "planets": ("Mercury", "Jupiter"),
+        "trigger_houses": (4, 9),
+        "trigger_planets": ("Mercury", "Jupiter", "Moon"),
+        "rins": ("Pitru Rin", "Agyat Rin"),
+        "en": ("Education and academic exams", "Combine steady study planning with real preparation; symbolic indicators reflect focus and learning environments."),
+        "hi": ("उच्च शिक्षा और परीक्षा", "नियमित अध्ययन योजना और वास्तविक तैयारी को आधार बनाएं; प्रतीकात्मक संकेत एकाग्रता और सीखने के वातावरण को दर्शाते हैं।"),
+    },
+    "foreign_travel": {
+        "houses": (3, 9, 12),
+        "planets": ("Rahu", "Moon", "Jupiter"),
+        "trigger_houses": (9, 12),
+        "trigger_planets": ("Rahu", "Moon", "Jupiter"),
+        "rins": ("Agyat Rin", "Pitru Rin"),
+        "en": ("Foreign travel and relocation", "Verify passports, visas, budgets, and travel plans independently; symbolic chart factors cannot replace official clearance."),
+        "hi": ("विदेश यात्रा और प्रवास", "पासपोर्ट, वीज़ा, बजट और यात्रा योजना की स्वतंत्र जांच करें; कुंडली के संकेत आधिकारिक अनुमति का विकल्प नहीं हैं।"),
+    },
+}
 _PLANET_HI = {
     "Sun": "सूर्य", "Moon": "चंद्र", "Mars": "मंगल", "Mercury": "बुध",
     "Jupiter": "गुरु", "Venus": "शुक्र", "Saturn": "शनि",
@@ -766,9 +786,10 @@ def _career_suitability(
 
 
 def build_event_analysis(report: dict[str, Any], goal_key: str) -> dict[str, Any]:
-    if goal_key not in _GOALS:
+    all_goals = {**_GOALS, **_EXTENDED_GOALS}
+    if goal_key not in all_goals:
         raise ValueError(f"Unsupported event goal: {goal_key}")
-    goal = {**_GOALS[goal_key], "key": goal_key}
+    goal = {**all_goals[goal_key], "key": goal_key}
     natal = report["janam_kundali"]
     target = date.fromisoformat(report["vimshottari_dasha"]["target_date"])
     birth_date = date.fromisoformat(report["birth_details"]["date"])

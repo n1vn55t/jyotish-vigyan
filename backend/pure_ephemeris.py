@@ -1,8 +1,16 @@
 """Pure-Python Meeus-style sidereal ephemeris for the nine classical grahas."""
 
-from datetime import datetime, timedelta, timezone
-from math import atan2, cos, degrees, floor, radians, sin, sqrt, tan
+from datetime import date, datetime, time, timedelta, timezone
+from math import acos, asin, atan2, cos, degrees, floor, radians, sin, sqrt, tan
+from typing import Any
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+
+try:
+    import swisseph as _swe  # type: ignore[import-not-found]
+    _HAS_SWISSEPH = True
+except ImportError:  # pragma: no cover
+    _swe = None
+    _HAS_SWISSEPH = False
 
 
 _J2000 = 2451545.0
@@ -410,6 +418,31 @@ def planetary_longitudes(jd):
     return tropical, sidereal
 
 
+_RETROGRADE_PLANETS = ("Mars", "Mercury", "Jupiter", "Venus", "Saturn")
+
+
+def _wrapped_delta(after, before):
+    return (after - before + 180.0) % 360.0 - 180.0
+
+
+def planetary_speeds_and_retrograde(jd):
+    """Return daily sidereal speed (deg/day) and retrograde boolean for all 9 grahas."""
+    _, before = planetary_longitudes(jd - 0.5)
+    _, after = planetary_longitudes(jd + 0.5)
+    speeds = {}
+    retrograde = {}
+    for planet in ("Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn", "Rahu", "Ketu"):
+        speed = _wrapped_delta(after[planet], before[planet])
+        speeds[planet] = round(speed, 6)
+        if planet in ("Rahu", "Ketu"):
+            retrograde[planet] = True
+        elif planet in _RETROGRADE_PLANETS:
+            retrograde[planet] = speed < 0.0
+        else:
+            retrograde[planet] = False
+    return speeds, retrograde
+
+
 def _mean_obliquity(centuries):
     seconds = (
         21.448
@@ -469,6 +502,159 @@ def _angles(jd, latitude, longitude, ayanamsha):
     )
 
 
+def _swe_jd_ut(utc_dt: datetime) -> float:
+    utc_val = utc_dt.astimezone(timezone.utc)
+    if _HAS_SWISSEPH and _swe is not None:
+        ut_hour = (
+            utc_val.hour
+            + utc_val.minute / 60.0
+            + utc_val.second / 3600.0
+            + utc_val.microsecond / 3_600_000_000.0
+        )
+        return float(_swe.julday(utc_val.year, utc_val.month, utc_val.day, ut_hour))
+    return julian_day(utc_val)
+
+
+def _datetime_utc_from_jd(jd_ut: float) -> datetime:
+    if _HAS_SWISSEPH and _swe is not None:
+        year, month, day, hour_frac = _swe.revjul(jd_ut)
+        whole_sec = int(round(hour_frac * 3600.0))
+        return datetime(year, month, day, tzinfo=timezone.utc) + timedelta(seconds=whole_sec)
+    unix_days = jd_ut - 2440587.5
+    return (datetime(1970, 1, 1, tzinfo=timezone.utc) + timedelta(days=unix_days)).replace(microsecond=0)
+
+
+def _solar_rise_set_for_local_date(
+    local_date: date,
+    latitude: float,
+    longitude: float,
+) -> tuple[datetime | None, datetime | None, str]:
+    """Compute UTC sunrise and sunset for `local_date` at (latitude, longitude)."""
+    solar_offset = timedelta(hours=longitude / 15.0)
+    local_midnight_utc = datetime.combine(local_date, time(0, 0), tzinfo=timezone.utc) - solar_offset
+
+    if _HAS_SWISSEPH and _swe is not None:
+        try:
+            jd_start = _swe_jd_ut(local_midnight_utc)
+            res_rise, tret_rise = _swe.rise_trans(jd_start, _swe.SUN, _swe.CALC_RISE, (longitude, latitude, 0.0))
+            res_set, tret_set = _swe.rise_trans(jd_start, _swe.SUN, _swe.CALC_SET, (longitude, latitude, 0.0))
+            sunrise_utc = _datetime_utc_from_jd(float(tret_rise[0])) if res_rise == 0 else None
+            sunset_utc = _datetime_utc_from_jd(float(tret_set[0])) if res_set == 0 else None
+            return sunrise_utc, sunset_utc, "pyswisseph"
+        except Exception:
+            pass
+
+    # Pure-Python astronomical hour-angle fallback if swisseph is unavailable or polar
+    jd_noon = julian_day(local_midnight_utc + timedelta(hours=12))
+    centuries = julian_centuries(jd_noon)
+    mean_lon = (280.46646 + centuries * (36000.76983 + centuries * 0.0003032)) % 360.0
+    anom = radians(357.52911 + centuries * (35999.05029 - 0.0001537 * centuries))
+    ecl_lon = radians(
+        mean_lon
+        + (1.914602 - centuries * (0.004817 + 0.000014 * centuries)) * sin(anom)
+        + 0.019993 * sin(2.0 * anom)
+    )
+    obl = radians(23.439291 - 0.0130042 * centuries)
+    sin_decl = sin(obl) * sin(ecl_lon)
+    cos_decl = cos(asin(max(-1.0, min(1.0, sin_decl))))
+    lat_rad = radians(latitude)
+    cos_ha = (cos(radians(90.833)) - sin(lat_rad) * sin_decl) / max(1e-9, cos(lat_rad) * cos_decl)
+    if cos_ha < -1.0 or cos_ha > 1.0:
+        return None, None, "polar_fallback"
+    ha_deg = degrees(acos(max(-1.0, min(1.0, cos_ha))))
+    noon_utc = datetime.combine(local_date, time(12, 0), tzinfo=timezone.utc) - solar_offset
+    half_day = timedelta(hours=ha_deg / 15.0)
+    return (noon_utc - half_day), (noon_utc + half_day), "pure_python_solar"
+
+
+def compute_local_sunrise_sunset(
+    dt: datetime,
+    latitude: float,
+    longitude: float,
+    *,
+    tzinfo: Any = None,
+) -> dict[str, Any]:
+    """
+    Compute birthplace local sunrise, sunset, next sunrise, and sunrise-to-sunrise
+    Hindu Vedic date/weekday using pyswisseph swe.rise_trans() (with solar fallback).
+    """
+    if not -90.0 <= latitude <= 90.0:
+        raise ValueError("Latitude must be between -90 and 90 degrees.")
+    if not -180.0 <= longitude <= 180.0:
+        raise ValueError("Longitude must be between -180 and 180 degrees.")
+
+    local_tz = tzinfo or dt.tzinfo or timezone.utc
+    aware_dt = dt.replace(tzinfo=local_tz) if dt.tzinfo is None else dt
+    dt_utc = aware_dt.astimezone(timezone.utc)
+    dt_local = dt_utc.astimezone(local_tz)
+
+    solar_offset = timedelta(hours=longitude / 15.0)
+    solar_date = (dt_utc + solar_offset).date()
+
+    rise_prev, set_prev, engine = _solar_rise_set_for_local_date(solar_date - timedelta(days=1), latitude, longitude)
+    rise_curr, set_curr, _ = _solar_rise_set_for_local_date(solar_date, latitude, longitude)
+    rise_next, set_next, _ = _solar_rise_set_for_local_date(solar_date + timedelta(days=1), latitude, longitude)
+
+    if rise_curr is None:
+        return {
+            "engine": engine,
+            "query_utc": dt_utc,
+            "query_local": dt_local,
+            "local_tz": local_tz,
+            "calendar_date": dt_local.date(),
+            "vedic_date": dt_local.date(),
+            "vedic_weekday": dt_local.weekday(),
+            "vaar_basis": "local_solar_date_fallback",
+            "sunrise_utc": None,
+            "sunset_utc": None,
+            "next_sunrise_utc": None,
+            "sunrise_local": None,
+            "sunset_local": None,
+            "next_sunrise_local": None,
+            "is_daytime": None,
+            "calendar_sunrise_utc": None,
+            "calendar_sunset_utc": None,
+            "calendar_sunrise_local": None,
+            "calendar_sunset_local": None,
+        }
+
+    if rise_next is not None and dt_utc >= rise_next:
+        vedic_date = solar_date + timedelta(days=1)
+        day_sunrise, day_sunset = rise_next, set_next
+        after_sunrise, _, _ = _solar_rise_set_for_local_date(solar_date + timedelta(days=2), latitude, longitude)
+    elif dt_utc >= rise_curr:
+        vedic_date = solar_date
+        day_sunrise, day_sunset = rise_curr, set_curr
+        after_sunrise = rise_next
+    else:
+        vedic_date = solar_date - timedelta(days=1)
+        day_sunrise, day_sunset = rise_prev, set_prev
+        after_sunrise = rise_curr
+
+    is_daytime = bool(day_sunrise is not None and day_sunset is not None and day_sunrise <= dt_utc < day_sunset)
+    return {
+        "engine": engine,
+        "query_utc": dt_utc,
+        "query_local": dt_local,
+        "local_tz": local_tz,
+        "calendar_date": dt_local.date(),
+        "vedic_date": vedic_date,
+        "vedic_weekday": vedic_date.weekday(),
+        "vaar_basis": "local_sunrise" if day_sunrise is not None else "local_solar_date_fallback",
+        "sunrise_utc": day_sunrise,
+        "sunset_utc": day_sunset,
+        "next_sunrise_utc": after_sunrise,
+        "sunrise_local": day_sunrise.astimezone(local_tz) if day_sunrise else None,
+        "sunset_local": day_sunset.astimezone(local_tz) if day_sunset else None,
+        "next_sunrise_local": after_sunrise.astimezone(local_tz) if after_sunrise else None,
+        "is_daytime": is_daytime,
+        "calendar_sunrise_utc": rise_curr,
+        "calendar_sunset_utc": set_curr,
+        "calendar_sunrise_local": rise_curr.astimezone(local_tz) if rise_curr else None,
+        "calendar_sunset_local": set_curr.astimezone(local_tz) if set_curr else None,
+    }
+
+
 def calculate_chart(
     birth_date,
     birth_time,
@@ -517,6 +703,7 @@ def calculate_chart(
     delta_psi, delta_epsilon = nutation(jd)
     true_ayanamsha = ayanamsha + delta_psi
     tropical, sidereal = planetary_longitudes(jd)
+    speeds, retrograde = planetary_speeds_and_retrograde(jd)
     ascendant, midheaven, obliquity = _angles(
         jd, latitude, longitude, true_ayanamsha
     )
@@ -534,8 +721,14 @@ def calculate_chart(
         sidereal["Moon"] - sidereal["Sun"]
     )
     nakshatra_span = 360.0 / 27.0
+    solar_times = compute_local_sunrise_sunset(
+        local_datetime,
+        latitude,
+        longitude,
+        tzinfo=local_datetime.tzinfo,
+    )
     panchang = {
-        "weekday": birth_date.weekday(),
+        "weekday": solar_times["vedic_weekday"],
         "tithi": int(floor(lunar_elongation / 12.0)) + 1,
         "paksha": "Shukla" if lunar_elongation < 180.0 else "Krishna",
         "nakshatra": int(floor(sidereal["Moon"] / nakshatra_span)) + 1,
@@ -559,12 +752,19 @@ def calculate_chart(
         "nutation_obliquity": delta_epsilon,
         "tropical_longitudes": tropical,
         "sidereal_longitudes": sidereal,
+        "speeds": speeds,
+        "retrograde": retrograde,
         "houses": houses,
         "ascendant": ascendant,
         "ascendant_sign": ascendant_sign,
         "midheaven": midheaven,
         "obliquity": degrees(obliquity),
         "panchang": panchang,
+        "sunrise_utc": solar_times["calendar_sunrise_utc"].isoformat() if solar_times["calendar_sunrise_utc"] else None,
+        "sunset_utc": solar_times["calendar_sunset_utc"].isoformat() if solar_times["calendar_sunset_utc"] else None,
+        "sunrise_local": solar_times["calendar_sunrise_local"].isoformat() if solar_times["calendar_sunrise_local"] else None,
+        "sunset_local": solar_times["calendar_sunset_local"].isoformat() if solar_times["calendar_sunset_local"] else None,
+        "vaar_basis": solar_times["vaar_basis"],
         "timezone_name": timezone_name,
         "utc_offset_hours": local_datetime.utcoffset().total_seconds() / 3600.0,
         "birth_datetime_utc": local_datetime.astimezone(timezone.utc).isoformat(),

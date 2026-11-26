@@ -102,7 +102,54 @@ class TestProfessionalEngines(unittest.TestCase):
     def test_choghadiya_window(self):
         ch = calculate_choghadiya_window(datetime.now())
         self.assertEqual(len(ch["day_choghadiya_sequence"]), 8)
+        self.assertEqual(len(ch["night_choghadiya_sequence"]), 8)
         self.assertIn("rahu_kaal_slot", ch)
+
+    def test_choghadiya_window_birthplace_sunrise_sunset_and_ratri(self):
+        from zoneinfo import ZoneInfo
+
+        nyc_tz = ZoneInfo("America/New_York")
+        # Daytime in NYC on Wed 2026-11-25 at 11:00 EST
+        day_nyc = datetime(2026, 11, 25, 11, 0, tzinfo=nyc_tz)
+        ch_day = calculate_choghadiya_window(day_nyc, latitude=40.7128, longitude=-74.0060, tzinfo=nyc_tz)
+        self.assertEqual(ch_day["calculation_basis"], "pyswisseph")
+        self.assertEqual(ch_day["timezone_label"], "America/New_York")
+        self.assertTrue(ch_day["is_daytime"])
+        self.assertEqual(ch_day["active_period"], "DAY")
+        self.assertEqual(len(ch_day["day_choghadiya_sequence"]), 8)
+        self.assertEqual(len(ch_day["night_choghadiya_sequence"]), 8)
+        # Verify Rahu Kaal is NOT hardcoded 12:00-13:30 (varies by real ~06:54-16:31 daylight length)
+        self.assertNotEqual(ch_day["rahu_kaal_slot"], "12:00 – 13:30")
+        self.assertEqual(ch_day["night_choghadiya_sequence"][0]["start_time"], ch_day["day_choghadiya_sequence"][-1]["end_time"])
+
+        # Pre-sunrise at 04:00 IST in Delhi -> Ratri Choghadiya of previous Vedic Vaar (Tuesday -> Mars)
+        ist_tz = ZoneInfo("Asia/Kolkata")
+        night_delhi = datetime(2026, 11, 25, 4, 0, tzinfo=ist_tz)
+        ch_night = calculate_choghadiya_window(night_delhi, latitude=28.6139, longitude=77.2090, tzinfo=ist_tz)
+        self.assertFalse(ch_night["is_daytime"])
+        self.assertEqual(ch_night["active_period"], "NIGHT")
+        self.assertEqual(ch_night["vedic_weekday"], 1)  # Tuesday night before Wed sunrise
+        self.assertEqual(ch_night["night_choghadiya_sequence"][0]["name"], "Kaal")  # Tue night starts with Kaal
+
+    def test_main_report_wires_birthplace_timezone_to_choghadiya(self):
+        from datetime import date, time
+        import main as app_main
+
+        details = app_main.BirthDetails(
+            name="NYC Birth",
+            birth_date=date(1995, 10, 24),
+            birth_time=time(10, 30),
+            location="New York, USA",
+            latitude=40.7128,
+            longitude=-74.0060,
+            timezone_name="America/New_York",
+        )
+        report = app_main._calculate_birth_report(details)
+        ch = report["dosha_and_muhurta"]["choghadiya_muhurta"]
+        self.assertEqual(ch["calculation_basis"], "pyswisseph")
+        self.assertEqual(ch["timezone_label"], "America/New_York")
+        self.assertEqual(len(ch["day_choghadiya_sequence"]), 8)
+        self.assertEqual(len(ch["night_choghadiya_sequence"]), 8)
 
 
 if __name__ == "__main__":

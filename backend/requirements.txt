@@ -2,4 +2,6 @@ fastapi
 uvicorn[standard]
 httpx2
 tzdata
+python-dotenv
 google-genai>=3.2.0
+pyswisseph>=2.10.3.2

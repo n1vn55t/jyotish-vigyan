@@ -11,6 +11,9 @@ const initialForm = {
   longitude: "77.2090",
   timezone_name: "Asia/Kolkata",
   utc_offset: "",
+  cuspal_shift: true,
+  horizon_years: 7,
+  orb_deg: 4,
 };
 
 const ZODIAC_SIGNS = [
@@ -18,6 +21,130 @@ const ZODIAC_SIGNS = [
   "Leo (सिंह)", "Virgo (कन्या)", "Libra (तुला)", "Scorpio (वृश्चिक)",
   "Sagittarius (धनु)", "Capricorn (मकर)", "Aquarius (कुंभ)", "Pisces (मीन)"
 ];
+
+const WEEKDAY_NAMES = [
+  "सोमवार (Monday)",
+  "मंगलवार (Tuesday)",
+  "बुधवार (Wednesday)",
+  "गुरुवार (Thursday)",
+  "शुक्रवार (Friday)",
+  "शनिवार (Saturday)",
+  "रविवार (Sunday)",
+];
+
+const TITHI_NAMES = [
+  "प्रतिपदा (Pratipada)", "द्वितीया (Dwitiya)", "तृतीया (Tritiya)", "चतुर्थी (Chaturthi)",
+  "पंचमी (Panchami)", "षष्ठी (Shashthi)", "सप्तमी (Saptami)", "अष्टमी (Ashtami)",
+  "नवमी (Navami)", "दशमी (Dashami)", "एकादशी (Ekadashi)", "द्वादशी (Dwadashi)",
+  "त्रयोदशी (Trayodashi)", "चतुर्दशी (Chaturdashi)",
+];
+
+const NAKSHATRA_DATA = [
+  ["अश्विनी (Ashwini)", "Ketu"], ["भरणी (Bharani)", "Venus"], ["कृत्तिका (Krittika)", "Sun"],
+  ["रोहिणी (Rohini)", "Moon"], ["मृगशिरा (Mrigashira)", "Mars"], ["आर्द्रा (Ardra)", "Rahu"],
+  ["पुनर्वसु (Punarvasu)", "Jupiter"], ["पुष्य (Pushya)", "Saturn"], ["आश्लेषा (Ashlesha)", "Mercury"],
+  ["मघा (Magha)", "Ketu"], ["पूर्वा फाल्गुनी (Purva Phalguni)", "Venus"], ["उत्तरा फाल्गुनी (Uttara Phalguni)", "Sun"],
+  ["हस्त (Hasta)", "Moon"], ["चित्रा (Chitra)", "Mars"], ["स्वाति (Swati)", "Rahu"],
+  ["विशाखा (Vishakha)", "Jupiter"], ["अनुराधा (Anuradha)", "Saturn"], ["ज्येष्ठा (Jyeshtha)", "Mercury"],
+  ["मूल (Mula)", "Ketu"], ["पूर्वाषाढ़ा (Purva Ashadha)", "Venus"], ["उत्तराषाढ़ा (Uttara Ashadha)", "Sun"],
+  ["श्रवण (Shravana)", "Moon"], ["धनिष्ठा (Dhanishta)", "Mars"], ["शतभिषा (Shatabhisha)", "Rahu"],
+  ["पूर्वाभाद्रपद (Purva Bhadrapada)", "Jupiter"], ["उत्तराभाद्रपद (Uttara Bhadrapada)", "Saturn"], ["रेवती (Revati)", "Mercury"],
+];
+
+const YOGA_NAMES = [
+  "विष्कुंभ (Vishkumbha)", "प्रीति (Priti)", "आयुष्मान (Ayushman)", "सौभाग्य (Saubhagya)",
+  "शोभन (Shobhana)", "अतिगंड (Atiganda)", "सुकर्मा (Sukarma)", "धृति (Dhriti)",
+  "शूल (Shula)", "गंड (Ganda)", "वृद्धि (Vriddhi)", "ध्रुव (Dhruva)",
+  "व्याघात (Vyaghata)", "हर्षण (Harshana)", "वज्र (Vajra)", "सिद्धि (Siddhi)",
+  "व्यतीपात (Vyatipata)", "वरीयान (Variyana)", "परिघ (Parigha)", "शिव (Shiva)",
+  "सिद्ध (Siddha)", "साध्य (Sadhya)", "शुभ (Shubha)", "शुक्ल (Shukla)",
+  "ब्रह्म (Brahma)", "इंद्र (Indra)", "वैधृति (Vaidhriti)",
+];
+
+const MOVABLE_KARANAS = [
+  "बव (Bava)", "बालव (Balava)", "कौलव (Kaulava)", "तैतिल (Taitila)",
+  "गर (Gara)", "वणिज (Vanija)", "विष्टि / भद्रा (Vishti)",
+];
+
+function formatPanchang(panchang) {
+  if (!panchang) return null;
+  let tithiLabel = panchang.tithi?.name || "—";
+  if (typeof panchang.tithi === "number") {
+    const idx = panchang.tithi;
+    const pakshaLabel = panchang.paksha === "Krishna" ? "कृष्ण पक्ष" : "शुक्ल पक्ष";
+    if (idx === 15) {
+      tithiLabel = `${pakshaLabel} · पूर्णिमा (Purnima)`;
+    } else if (idx === 30) {
+      tithiLabel = `${pakshaLabel} · अमावस्या (Amavasya)`;
+    } else {
+      const pos = ((idx - 1) % 15);
+      tithiLabel = `${pakshaLabel} · ${TITHI_NAMES[pos] || `तिथि ${idx}`}`;
+    }
+  }
+
+  let nakshatraLabel = panchang.nakshatra?.name || "—";
+  let nakshatraLord = panchang.nakshatra?.lord || "";
+  if (typeof panchang.nakshatra === "number") {
+    const entry = NAKSHATRA_DATA[panchang.nakshatra - 1];
+    if (entry) {
+      nakshatraLabel = entry[0];
+      nakshatraLord = entry[1];
+      if (panchang.nakshatra_pada) {
+        nakshatraLabel = `${nakshatraLabel} (चरण ${panchang.nakshatra_pada})`;
+      }
+    }
+  }
+
+  let yogaLabel = panchang.yoga?.name || "—";
+  if (typeof panchang.yoga === "number") {
+    yogaLabel = YOGA_NAMES[panchang.yoga - 1] || `योग ${panchang.yoga}`;
+  }
+
+  let karanaLabel = panchang.karana?.name || "—";
+  if (typeof panchang.karana === "number") {
+    const k = panchang.karana;
+    if (k === 1) karanaLabel = "किंस्तुघ्न (Kimstughna)";
+    else if (k >= 2 && k <= 57) karanaLabel = MOVABLE_KARANAS[(k - 2) % 7];
+    else if (k === 58) karanaLabel = "शकुनि (Shakuni)";
+    else if (k === 59) karanaLabel = "चतुष्पाद (Chatushpada)";
+    else if (k === 60) karanaLabel = "नाग (Naga)";
+  }
+
+  const vaarLabel = panchang.vaar || (typeof panchang.weekday === "number" ? WEEKDAY_NAMES[panchang.weekday] : "—");
+  return { tithiLabel, nakshatraLabel, nakshatraLord, yogaLabel, karanaLabel, vaarLabel };
+}
+
+function renderInlineFormatting(line) {
+  const parts = line.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g);
+  return parts.map((part, idx) => {
+    if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
+      return <strong key={idx} style={{ color: "#1e1b4b" }}>{part.slice(2, -2)}</strong>;
+    }
+    if (part.startsWith("*") && part.endsWith("*") && part.length > 2) {
+      return <em key={idx} style={{ color: "#64748b" }}>{part.slice(1, -1)}</em>;
+    }
+    return part;
+  });
+}
+
+function renderFormattedReading(text) {
+  return text.split("\n").map((line, idx) => {
+    const trimmed = line.trim();
+    if (!trimmed) return <div key={idx} style={{ height: 8 }} />;
+    if (trimmed.startsWith("### ")) {
+      return (
+        <h4 key={idx} style={{ margin: "14px 0 6px", fontSize: 15.5, color: "#4338ca", fontWeight: 800 }}>
+          {renderInlineFormatting(trimmed.slice(4))}
+        </h4>
+      );
+    }
+    return (
+      <p key={idx} style={{ margin: "0 0 6px", lineHeight: 1.75 }}>
+        {renderInlineFormatting(line)}
+      </p>
+    );
+  });
+}
 
 // ── North Indian Kundali & Divisional Charts Visualizer (D1 to D24) ────────
 function KundaliChart({ chart }) {
@@ -144,21 +271,25 @@ function KundaliChart({ chart }) {
               </div>
               <div style={{ margin: "6px 0", display: "flex", flexWrap: "wrap", gap: 4 }}>
                 {planets.length > 0 ? (
-                  planets.map((p) => (
+                  planets.map((p) => {
+                    const isRetro = selectedVarga === "D1" && chart.planetary_positions?.[p]?.is_retrograde;
+                    return (
                     <span
                       key={p}
                       style={{
                         fontSize: 12,
                         fontWeight: 700,
-                        background: "#6366f1",
+                        background: isRetro ? "#7c3aed" : "#6366f1",
                         color: "#fff",
                         padding: "2px 6px",
                         borderRadius: 6
                       }}
+                      title={isRetro ? `${p} (वक्री / Retrograde)` : p}
                     >
-                      {p.slice(0, 3)}
+                      {p.slice(0, 3)}{isRetro ? "(R)" : ""}
                     </span>
-                  ))
+                    );
+                  })
                 ) : (
                   <span style={{ fontSize: 11, color: "#cbd5e1" }}>—</span>
                 )}
@@ -174,6 +305,171 @@ function KundaliChart({ chart }) {
   );
 }
 
+function resolveDbaTierMeta(w, threshold = 60) {
+  const numScore = Number(w.dba_score || 0);
+  const effectiveThreshold = Number(threshold || 60);
+  const isPassed = w.passed_dba_threshold !== false && numScore >= effectiveThreshold;
+  const rawTier = w.priority_tier;
+
+  const normalizedTier =
+    rawTier === "HIGH_PROBABILITY" || (!rawTier && isPassed && w.transit_confirmed && numScore >= 65)
+      ? "HIGH_PROBABILITY"
+      : rawTier === "MODERATE_SUPPORT" || (!rawTier && isPassed && w.transit_confirmed && numScore >= 60)
+        ? "MODERATE_SUPPORT"
+        : rawTier === "PARTIAL_TRANSIT" || rawTier === "FAVORABLE_DBA" || isPassed
+          ? "PARTIAL_TRANSIT"
+          : "LOW_CONFIDENCE_CANDIDATE";
+
+  if (normalizedTier === "HIGH_PROBABILITY") {
+    return {
+      tier: normalizedTier,
+      isConfirmedTier: true,
+      isBelowThreshold: false,
+      badgeBg: "#dcfce7",
+      badgeColor: "#15803d",
+      borderColor: "#22c55e",
+      badgeText: `${w.dba_score}% · उच्च संभावना • गोचर पुष्ट`,
+    };
+  }
+  if (normalizedTier === "MODERATE_SUPPORT") {
+    return {
+      tier: normalizedTier,
+      isConfirmedTier: true,
+      isBelowThreshold: false,
+      badgeBg: "#ccfbf1",
+      badgeColor: "#0f766e",
+      borderColor: "#14b8a6",
+      badgeText: `${w.dba_score}% · मध्यम सहयोग • गोचर पुष्ट`,
+    };
+  }
+
+  const isLow = normalizedTier === "LOW_CONFIDENCE_CANDIDATE" || !isPassed;
+  return {
+    tier: normalizedTier,
+    isConfirmedTier: false,
+    isBelowThreshold: isLow,
+    badgeBg: "#fef3c7",
+    badgeColor: "#92400e",
+    borderColor: "#f59e0b",
+    badgeText: isLow
+      ? `${w.dba_score}% · कमजोर DBA${w.transit_confirmed ? " (केवल गोचर सपोर्ट)" : ""}`
+      : `${w.dba_score}% · आंशिक गोचर (अपूर्ण पुष्टि)`,
+  };
+}
+
+function DbaWindowCard({ w, threshold = 60, compact = false }) {
+  const effectiveThreshold = Number(threshold || 60);
+  const meta = resolveDbaTierMeta(w, effectiveThreshold);
+
+  return (
+    <div style={{
+      padding: compact ? "10px 12px" : 12,
+      background: "#ffffff",
+      borderRadius: compact ? 8 : 10,
+      border: `1.5px solid ${meta.borderColor}`,
+    }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+        {compact ? (
+          <span style={{ fontWeight: 700, fontSize: 13.5, color: "#4f46e5" }}>
+            📅 {w.start_date} → {w.end_date}
+          </span>
+        ) : (
+          <strong style={{ fontSize: 13, color: "#1e293b" }}>{w.dba_label}</strong>
+        )}
+        <span style={{
+          fontSize: 11,
+          fontWeight: 700,
+          padding: compact ? "2px 7px" : "2px 8px",
+          borderRadius: compact ? 8 : 10,
+          background: meta.badgeBg,
+          color: meta.badgeColor,
+        }}>
+          {meta.badgeText}
+        </span>
+      </div>
+      {compact ? (
+        <div style={{ fontSize: 12, fontWeight: 600, color: "#334155", marginTop: 3 }}>
+          {w.dba_label_hi || w.dba_label}
+        </div>
+      ) : (
+        <>
+          <div style={{ fontSize: 12, color: "#4f46e5", fontWeight: 600, marginTop: 4 }}>
+            {w.start_date} → {w.end_date}
+          </div>
+          <div style={{ fontSize: 11, color: "#64748b", marginTop: 3 }}>
+            MD {w.md_score}% · AD {w.ad_score}% · PD {w.pd_score}%
+          </div>
+        </>
+      )}
+      {!meta.isConfirmedTier && (
+        <div style={{ fontSize: 11, color: "#92400e", marginTop: 4, background: "#fffbeb", padding: "3px 7px", borderRadius: 5 }}>
+          {meta.isBelowThreshold
+            ? `⚠️ DBA स्कोर ${effectiveThreshold}% थ्रेशोल्ड से कम — उपाय पूर्व आवश्यक`
+            : "⚠️ डबल ट्रांजिट (गुरु + शनि / नोडल अक्ष) पुष्टि अपूर्ण — केवल आंशिक सपोर्ट"}
+        </div>
+      )}
+      {w.retrograde_delay_alert && (
+        <div style={{ fontSize: 11, color: "#991b1b", marginTop: 4, background: "#fef2f2", padding: "3px 7px", borderRadius: 5 }}>
+          🔄 वक्री {compact ? "ग्रह" : "दशा/विलंब"} संकेत{w.retrograde_dba_lords?.length ? ` (${w.retrograde_dba_lords.join(", ")})` : ""}
+        </div>
+      )}
+      {w.slow_planet_confirmations?.length > 0 && (
+        <div style={{ fontSize: 11, color: "#166534", marginTop: compact ? 4 : 5, background: "#f0fdf4", padding: "4px 8px", borderRadius: 6 }}>
+          🪐 {w.slow_planet_confirmations.map((c) => `${c.transit_planet} [${(c.matched_checkpoints || ["mid"]).join("/")}]: ${c.reasons.join(", ")}`).join(" · ")}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function DbaTimingWindowGroups({ windows, threshold = 60, maxStrong = null, horizonYears = 7, compact = false }) {
+  const effectiveThreshold = Number(threshold || 60);
+  const confirmedAll = (windows || []).filter(
+    (w) => resolveDbaTierMeta(w, effectiveThreshold).isConfirmedTier
+  );
+  const weakOrPartialAll = (windows || []).filter(
+    (w) => !resolveDbaTierMeta(w, effectiveThreshold).isConfirmedTier
+  );
+  const visibleStrong = maxStrong ? confirmedAll.slice(0, maxStrong) : confirmedAll;
+
+  return (
+    <>
+      {visibleStrong.length > 0 ? (
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(250px, 1fr))", gap: 10 }}>
+          {visibleStrong.map((w, idx) => (
+            <DbaWindowCard key={idx} w={w} threshold={effectiveThreshold} compact={compact} />
+          ))}
+        </div>
+      ) : (
+        <div style={{
+          padding: "10px 12px",
+          background: "#fffbeb",
+          border: "1px solid #fde68a",
+          borderRadius: 8,
+          fontSize: 12,
+          color: "#92400e",
+          fontWeight: 600,
+        }}>
+          ⚠️ आगामी {horizonYears}-वर्षीय अवधि में कोई भी पूर्ण गोचर-पुष्ट DBA विंडो (≥ {effectiveThreshold}%) नहीं मिली। पहले 43-दिवसीय उपाय करें।
+        </div>
+      )}
+
+      {weakOrPartialAll.length > 0 && (
+        <details style={{ marginTop: 10, background: "#f1f5f9", border: "1px solid #cbd5e1", borderRadius: 8, padding: "8px 12px" }}>
+          <summary style={{ cursor: "pointer", fontSize: 12, fontWeight: 700, color: "#92400e" }}>
+            ⚠️ आंशिक गोचर / कमजोर DBA अवधियाँ देखें ({weakOrPartialAll.length} विंडो)
+          </summary>
+          <div style={{ marginTop: 10, display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(250px, 1fr))", gap: 10 }}>
+            {weakOrPartialAll.map((w, idx) => (
+              <DbaWindowCard key={`weak-${idx}`} w={w} threshold={effectiveThreshold} compact={compact} />
+            ))}
+          </div>
+        </details>
+      )}
+    </>
+  );
+}
+
 // ── MODULE 2: SAWAL - JAWAB (कार्य सिद्धि: "काम होगा या नहीं?") ──────────────
 function SawalJawabModule({ chart }) {
   const harmonized = chart.harmonized_event_predictions || {};
@@ -183,6 +479,7 @@ function SawalJawabModule({ chart }) {
     { key: "job_career", label: "💼 नौकरी व प्रमोशन (Job & Career)", icon: "💼" },
     { key: "business_startup", label: "🏢 नया व्यापार व पार्टनरशिप (Business)", icon: "🏢" },
     { key: "marriage", label: "💍 विवाह व जीवनसाथी (Marriage)", icon: "💍" },
+    { key: "education", label: "🎓 उच्च शिक्षा व परीक्षा (Education)", icon: "🎓" },
     { key: "house_property", label: "🏠 मकान व प्रॉपर्टी निर्माण (Property)", icon: "🏠" },
     { key: "child_birth", label: "👶 संतान सुख व समय (Progeny)", icon: "👶" },
     { key: "vehicle", label: "🚗 नया वाहन खरीद (Vehicle)", icon: "🚗" },
@@ -314,33 +611,58 @@ function SawalJawabModule({ chart }) {
             </div>
           </div>
 
-          {/* Timing & Exact Dates */}
-          {currentPrediction.exact_dates && currentPrediction.exact_dates.length > 0 && (
-            <div style={{ marginTop: 18, padding: "14px 16px", background: "#f8fafc", borderRadius: 12, border: "1px solid #e2e8f0" }}>
-              <strong style={{ fontSize: 14, color: "#1e293b", display: "flex", alignItems: "center", gap: 6 }}>
-                ⏳ सर्वोत्तम शुभ समय व दिनांक (Auspicious Time Window):
-              </strong>
-              <div style={{ marginTop: 8, display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 10 }}>
-                {currentPrediction.exact_dates.slice(0, 2).map((d, i) => (
-                  <div key={i} style={{ padding: "10px 12px", background: "#ffffff", borderRadius: 8, border: "1px solid #cbd5e1" }}>
-                    <div style={{ fontWeight: 700, fontSize: 13.5, color: "#4f46e5" }}>
-                      📅 {d.target_window}
-                    </div>
-                    {d.exact_hour_window && (
-                      <div style={{ fontSize: 11.5, color: "#64748b", marginTop: 2 }}>
-                        शुभ मुहूर्त काल: {d.exact_hour_window}
+          {/* Primary Timing Source: KP-Nadi DBA + 3-Point गोचर Windows (fallback to legacy exact_dates only if absent) */}
+          {(() => {
+            const nadiTiming = currentPrediction.kp_nadi?.timing || {};
+            const primaryNadiWindows = nadiTiming.windows || [];
+            const threshold = nadiTiming.dba_threshold || 60;
+            const horizonYrs = nadiTiming.horizon_years || 7;
+            if (primaryNadiWindows.length > 0) {
+              return (
+                <div style={{ marginTop: 18, padding: "14px 16px", background: "#f8fafc", borderRadius: 12, border: "1px solid #e2e8f0" }}>
+                  <strong style={{ fontSize: 14, color: "#1e293b", display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap", marginBottom: 8 }}>
+                    ⏳ सर्वोत्तम शुभ समय व दिनांक (KP-Nadi DBA + 3-Point गोचर पुष्ट समय):
+                  </strong>
+                  <DbaTimingWindowGroups
+                    windows={primaryNadiWindows}
+                    threshold={threshold}
+                    maxStrong={3}
+                    horizonYears={horizonYrs}
+                    compact
+                  />
+                </div>
+              );
+            }
+            if (currentPrediction.exact_dates && currentPrediction.exact_dates.length > 0) {
+              return (
+                <div style={{ marginTop: 18, padding: "14px 16px", background: "#f8fafc", borderRadius: 12, border: "1px solid #e2e8f0" }}>
+                  <strong style={{ fontSize: 14, color: "#1e293b", display: "flex", alignItems: "center", gap: 6 }}>
+                    ⏳ सर्वोत्तम शुभ समय व दिनांक (Auspicious Time Window):
+                  </strong>
+                  <div style={{ marginTop: 8, display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 10 }}>
+                    {currentPrediction.exact_dates.slice(0, 2).map((d, i) => (
+                      <div key={i} style={{ padding: "10px 12px", background: "#ffffff", borderRadius: 8, border: "1px solid #cbd5e1" }}>
+                        <div style={{ fontWeight: 700, fontSize: 13.5, color: "#4f46e5" }}>
+                          📅 {d.target_window}
+                        </div>
+                        {d.exact_hour_window && (
+                          <div style={{ fontSize: 11.5, color: "#64748b", marginTop: 2 }}>
+                            शुभ मुहूर्त काल: {d.exact_hour_window}
+                          </div>
+                        )}
+                        {d.remedy_unlock_hi && (
+                          <div style={{ fontSize: 11.5, color: "#166534", marginTop: 4, background: "#f0fdf4", padding: "4px 8px", borderRadius: 6 }}>
+                            💡 {d.remedy_unlock_hi}
+                          </div>
+                        )}
                       </div>
-                    )}
-                    {d.remedy_unlock_hi && (
-                      <div style={{ fontSize: 11.5, color: "#166534", marginTop: 4, background: "#f0fdf4", padding: "4px 8px", borderRadius: 6 }}>
-                        💡 {d.remedy_unlock_hi}
-                      </div>
-                    )}
+                    ))}
                   </div>
-                ))}
-              </div>
-            </div>
-          )}
+                </div>
+              );
+            }
+            return null;
+          })()}
 
           {/* Blockers & Formed Yogas */}
           {currentPrediction.vedic_karya_siddhi && (
@@ -372,6 +694,121 @@ function SawalJawabModule({ chart }) {
               )}
             </div>
           )}
+
+          {/* KP-Nadi 3-Step Script, Hit Theory & 5-10 Yr DBA + Transit Confirmation */}
+          {currentPrediction.kp_nadi && (() => {
+            const nadi = currentPrediction.kp_nadi;
+            const promise = nadi.promise || {};
+            const timing = nadi.timing || {};
+            const windows = timing.windows || [];
+            const planetScores = Object.values(nadi.planet_scores || {}).sort((a, b) => b.final_score - a.final_score);
+            const allHits = (nadi.hit_theory?.all_hits || []).slice(0, 8);
+            const scriptsMap = chart.kp_analysis?.nadi_analysis?.significator_matrix?.scripts || {};
+            const ephemMeta = chart.kp_analysis?.nadi_analysis?.ephemeris || {};
+
+            return (
+              <div style={{ marginTop: 20, padding: 18, background: "#f8fafc", borderRadius: 14, border: "1.5px solid #cbd5e1" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8, marginBottom: 12 }}>
+                  <strong style={{ fontSize: 14.5, color: "#1e1b4b" }}>
+                    🔬 KP-Nadi, Hit Theory & {timing.horizon_years || 7}-Year DBA + गोचर विश्लेषण
+                  </strong>
+                  <span style={{ fontSize: 11, background: "#e0e7ff", color: "#3730a3", padding: "3px 10px", borderRadius: 12, fontWeight: 700 }}>
+                    {ephemMeta.engine === "pyswisseph" ? "Swiss Ephemeris · KP New" : "KP Straight Line"} · Orb ±{nadi.hit_theory?.orb_deg || 4}°
+                  </span>
+                </div>
+
+                {/* CSL NL+SL Promise Banner */}
+                <div style={{
+                  padding: "10px 14px",
+                  borderRadius: 10,
+                  background: promise.status === "STRONG_PROMISE" ? "#ecfdf5" : promise.status === "DELAYED_STRUGGLE" ? "#fffbeb" : "#fef2f2",
+                  border: `1px solid ${promise.status === "STRONG_PROMISE" ? "#86efac" : promise.status === "DELAYED_STRUGGLE" ? "#fde68a" : "#fecaca"}`,
+                  marginBottom: 14
+                }}>
+                  <div style={{ fontWeight: 800, fontSize: 13, color: "#0f172a" }}>
+                    {promise.status_hi}
+                  </div>
+                  {promise.retrograde_delay_alert && (
+                    <div style={{ fontSize: 11.5, color: "#991b1b", marginTop: 4, fontWeight: 600 }}>
+                      🔄 {promise.retrograde_delay_note_hi || "वक्री उप-स्वामी (Retrograde CSL) विलंब संकेत सक्रिय"}
+                    </div>
+                  )}
+                  <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 6, fontSize: 12, color: "#334155" }}>
+                    {(promise.evaluations || []).map((ev) => (
+                      <span key={ev.cusp}>
+                        <strong>Cusp {ev.cusp} CSL ({ev.csl}{ev.csl_is_untenanted ? "★" : ""}{ev.csl_is_retrograde ? " [R]" : ""}):</strong> NL {ev.nl_lord} [{ev.nl_houses.join(",")}] · SL {ev.sl_lord} [{ev.sl_houses.join(",")}]
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                {/* 5-10 Year DBA + 3-Point Slow Planet Transit Windows */}
+                {windows.length > 0 && (
+                  <div style={{ marginBottom: 14 }}>
+                    <div style={{ fontSize: 12.5, fontWeight: 700, color: "#334155", marginBottom: 8 }}>
+                      📆 आगामी {timing.horizon_years}-वर्षीय DBA + 3-Point गोचर विश्लेषण ({timing.shortlisted_count} / {timing.total_pd_windows_scanned} PD windows ≥ {timing.dba_threshold || 60}%):
+                    </div>
+                    <DbaTimingWindowGroups
+                      windows={windows}
+                      threshold={timing.dba_threshold || 60}
+                      horizonYears={timing.horizon_years || 7}
+                    />
+                  </div>
+                )}
+
+                {/* Planet 3-Step Scores & Hit Theory */}
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 12 }}>
+                  <div style={{ background: "#fff", padding: 12, borderRadius: 10, border: "1px solid #e2e8f0" }}>
+                    <div style={{ fontSize: 12, fontWeight: 700, color: "#334155", marginBottom: 6 }}>
+                      ⚖️ ग्रह स्कोर (0.15·P + 0.50·NL + 0.35·SL + Hit)
+                    </div>
+                    <div style={{ display: "grid", gap: 5 }}>
+                      {planetScores.map((ps) => {
+                        const sc = scriptsMap[ps.planet];
+                        return (
+                          <div key={ps.planet} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 11.5, padding: "4px 6px", background: ps.sl_gatekeeper_blocked ? "#fef2f2" : "#f8fafc", borderRadius: 6 }}>
+                            <span>
+                              <strong>{ps.planet}</strong>
+                              {sc?.bhava_info?.cuspal_shifted ? " ↗" : ""}
+                              {ps.is_untenanted ? " ★" : ""}
+                              {ps.sl_gatekeeper_blocked ? " 🛑" : ""}
+                              {" "}({sc?.planet_level?.houses?.join(",")}/{sc?.nl_level?.lord}:{sc?.nl_level?.houses?.join(",")}/{sc?.sl_level?.lord}:{sc?.sl_level?.houses?.join(",")})
+                            </span>
+                            <strong style={{ color: ps.sl_gatekeeper_blocked ? "#dc2626" : ps.final_score >= 65 ? "#16a34a" : "#334155" }}>
+                              {ps.final_score}%
+                            </strong>
+                          </div>
+                        );
+                      })}
+                    </div>
+                    <div style={{ fontSize: 10.5, color: "#64748b", marginTop: 6 }}>
+                      ★ Untenanted Self-Significator · ↗ 3°20' Cusp Shifted · 🛑 SL Gatekeeper Block
+                    </div>
+                  </div>
+
+                  {allHits.length > 0 && (
+                    <div style={{ background: "#fff", padding: 12, borderRadius: 10, border: "1px solid #e2e8f0" }}>
+                      <div style={{ fontSize: 12, fontWeight: 700, color: "#334155", marginBottom: 6 }}>
+                        🎯 प्रमुख डिग्री हिट थ्योरी (Degree Hit Theory Aspects)
+                      </div>
+                      <div style={{ display: "grid", gap: 5 }}>
+                        {allHits.map((h, i) => (
+                          <div key={i} style={{ display: "flex", justifyContent: "space-between", fontSize: 11.5, padding: "4px 6px", background: h.polarity === "POSITIVE" ? "#f0fdf4" : "#fef2f2", borderRadius: 6 }}>
+                            <span>
+                              <strong>{h.source}</strong> ↔ <strong>{h.target}</strong> ({h.exact_angle}° · Δ{h.angular_diff}°)
+                            </span>
+                            <strong style={{ color: h.polarity === "POSITIVE" ? "#15803d" : "#b91c1c" }}>
+                              {h.polarity === "POSITIVE" ? "+" : ""}{h.score_delta ?? h.score_delta_source}
+                            </strong>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            );
+          })()}
         </div>
       ) : null}
 
@@ -438,6 +875,19 @@ function UpayModule({ chart }) {
   const remedies = chart.prioritized_remedies || [];
   const karmicRins = chart.karmic_rins || [];
   const activeDasha = chart.vimshottari_dasha?.active_period || {};
+
+  const domainFilterMap = {
+    health: { houses: [1, 6, 8, 12], planets: ["Sun", "Moon", "Mars", "Saturn"] },
+    wealth: { houses: [2, 5, 8, 11], planets: ["Jupiter", "Venus", "Mercury"] },
+    career: { houses: [1, 6, 10, 11], planets: ["Sun", "Saturn", "Mercury", "Mars"] },
+  };
+  const filteredRemedies = domainFilter === "all" || domainFilter === "karmic"
+    ? remedies
+    : remedies.filter((rem) => {
+        const cfg = domainFilterMap[domainFilter];
+        return cfg && (cfg.houses.includes(rem.house) || cfg.planets.includes(rem.planet));
+      });
+  const displayedRemedies = filteredRemedies.length > 0 ? filteredRemedies : remedies;
 
   const domains = [
     { id: "all", label: "🌟 सभी उपाय (All)" },
@@ -545,24 +995,39 @@ function UpayModule({ chart }) {
             ⚖️ पूर्वजन्म के ऋण व दोष मुक्ति (Karmic Debts Analysis)
           </h4>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 14 }}>
-            {karmicRins.map((rin, idx) => (
+            {karmicRins.map((rin, idx) => {
+              const rinTitle = rin.localized_name?.hi || rin.name;
+              const rinSymptom = rin.fal_and_symptoms?.hi || rin.localized?.symptoms?.hi || rin.explanation?.hi || rin.cause || rin.explanation?.en;
+              const rinRemedy = rin.localized?.family_remedy?.hi || rin.family_remedy || rin.remedy;
+              const easyList = rin.three_easy_remedies || [];
+              return (
               <div key={idx} style={{ padding: 16, background: "#fef2f2", borderRadius: 12, border: "1px solid #fecaca" }}>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                  <strong style={{ color: "#991b1b", fontSize: 14.5 }}>{rin.name}</strong>
-                  <span style={{ fontSize: 11, background: "#fee2e2", color: "#7f1d1d", padding: "2px 8px", borderRadius: 8, fontWeight: 700 }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+                  <strong style={{ color: "#991b1b", fontSize: 14.5 }}>{rinTitle}</strong>
+                  <span style={{ fontSize: 11, background: "#fee2e2", color: "#7f1d1d", padding: "2px 8px", borderRadius: 8, fontWeight: 700, whiteSpace: "nowrap" }}>
                     सक्रिय दोष
                   </span>
                 </div>
-                <p style={{ fontSize: 12.5, color: "#7f1d1d", margin: "8px 0" }}>
-                  {rin.explanation?.hi || rin.cause || rin.explanation?.en}
-                </p>
-                {rin.remedy && (
+                {rinSymptom && (
+                  <p style={{ fontSize: 12.5, color: "#7f1d1d", margin: "8px 0" }}>
+                    {rinSymptom}
+                  </p>
+                )}
+                {rinRemedy && (
                   <div style={{ marginTop: 8, padding: "8px 10px", background: "#ffffff", borderRadius: 8, borderLeft: "4px solid #dc2626", fontSize: 12, color: "#450a0a" }}>
-                    <strong>मुक्ति उपाय:</strong> {rin.remedy}
+                    <strong>मुक्ति उपाय:</strong> {rinRemedy}
                   </div>
                 )}
+                {easyList.length > 0 && (
+                  <ul style={{ margin: "8px 0 0", paddingLeft: 18, fontSize: 12, color: "#7f1d1d", lineHeight: 1.5 }}>
+                    {easyList.slice(0, 3).map((item, rIdx) => (
+                      <li key={rIdx}>{item.upay?.hi || item.upay?.en}</li>
+                    ))}
+                  </ul>
+                )}
               </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       )}
@@ -574,22 +1039,28 @@ function UpayModule({ chart }) {
             🌿 कुंडली अनुसार स्वतः अनुशंसित ४३-दिवसीय शास्त्रीय उपाय व सावधानियां
           </h4>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: 16 }}>
-            {remedies.map((rem, idx) => (
+            {displayedRemedies.map((rem, idx) => {
+              const actionText = rem.localized?.hi?.upay?.action || rem.upay?.action || rem.action || rem.remedy;
+              const rawParhez = rem.localized?.hi?.parhez || rem.localized?.hi?.upay?.parhez || rem.parhez || "";
+              const parhezText = rawParhez.replace("person?s", "person's");
+              return (
               <div key={idx} style={{ padding: 18, background: "#f0fdf4", borderRadius: 14, border: "1px solid #bbf7d0" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                   <strong style={{ color: "#166534", fontSize: 14.5 }}>
-                    {rem.planet} (भाव {rem.house} में स्थित)
+                    {rem.planet} (भाव {rem.house} में स्थित{rem.chart ? ` · ${rem.chart === "varshphal" ? "वर्षफल" : "जन्म"}` : ""})
                   </strong>
                   <span style={{ fontSize: 11, background: "#dcfce7", color: "#15803d", padding: "3px 10px", borderRadius: 12, fontWeight: 700 }}>
                     ४३ दिन लगातार
                   </span>
                 </div>
 
-                <div style={{ margin: "10px 0 6px", fontSize: 13, color: "#14532d", lineHeight: 1.5 }}>
-                  <strong style={{ color: "#065f46" }}>मुख्य शास्त्रीय उपाय:</strong> {rem.action || rem.remedy}
-                </div>
+                {actionText && (
+                  <div style={{ margin: "10px 0 6px", fontSize: 13, color: "#14532d", lineHeight: 1.5 }}>
+                    <strong style={{ color: "#065f46" }}>मुख्य शास्त्रीय उपाय:</strong> {actionText}
+                  </div>
+                )}
 
-                {rem.parhez && (
+                {parhezText && (
                   <div style={{
                     fontSize: 12,
                     color: "#92400e",
@@ -599,11 +1070,12 @@ function UpayModule({ chart }) {
                     marginTop: 8,
                     borderLeft: "4px solid #f59e0b"
                   }}>
-                    <strong>सख्त परहेज़ (क्या बिल्कुल न करें):</strong> {rem.parhez}
+                    <strong>सख्त परहेज़ (क्या बिल्कुल न करें):</strong> {parhezText}
                   </div>
                 )}
               </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       )}
@@ -702,11 +1174,11 @@ function GuruReadingPanel({ chart }) {
           ✨ ज्योतिष गुरु परामर्श (शास्त्रीय महाफलादेश)
         </h3>
         <span style={{ fontSize: 11, fontWeight: 700, color: "#4338ca", background: "#e0e7ff", padding: "3px 12px", borderRadius: 12 }}>
-          वैदिक ज्योतिष शास्त्र
+          Deterministic JSON → सरल व्याख्या
         </span>
       </div>
       <p style={{ margin: "0 0 16px", fontSize: 13.5, color: "#64748b" }}>
-        आपकी संपूर्ण कुंडली, ग्रह स्थिति एवं विंशोत्तरी दशाओं को पढ़कर गुरु द्वारा सीधा व्यक्तिगत ज्योतिषीय फलादेश।
+        सभी गणितीय गणनाएं Python (Swiss Ephemeris KP-Nadi व लाल किताब इंजन) द्वारा तय की जाती हैं — गुरु परामर्श केवल उसी सटीक JSON को सरल भाषा में समझाता है।
       </p>
 
       {/* Focus selector */}
@@ -818,11 +1290,10 @@ function GuruReadingPanel({ chart }) {
           lineHeight: 1.8,
           fontSize: 14.5,
           color: "#1e293b",
-          whiteSpace: "pre-wrap",
           maxHeight: 500,
           overflowY: "auto"
         }}>
-          {readingText}
+          {renderFormattedReading(readingText)}
           {readingLoading && (
             <span style={{
               display: "inline-block",
@@ -904,6 +1375,9 @@ export default function App() {
       location: form.location.trim() || cityQuery.trim(),
       latitude: parseFloat(form.latitude),
       longitude: parseFloat(form.longitude),
+      cuspal_shift: Boolean(form.cuspal_shift),
+      horizon_years: Number(form.horizon_years) || 7,
+      orb_deg: Number(form.orb_deg) || 4,
     };
 
     if (manualCoords && form.utc_offset !== "") {
@@ -1143,6 +1617,33 @@ export default function App() {
                 <label style={{ display: "block", fontSize: 12, color: "#64748b" }}>UTC Offset</label>
                 <input type="number" step="0.25" name="utc_offset" value={form.utc_offset} onChange={updateField} placeholder="5.5" style={{ width: "100%", padding: "8px", borderRadius: 8, border: "1px solid #cbd5e1" }} />
               </div>
+              <div>
+                <label style={{ display: "block", fontSize: 12, color: "#64748b" }}>DBA Scan (Years)</label>
+                <select name="horizon_years" value={form.horizon_years} onChange={updateField} style={{ width: "100%", padding: "8px", borderRadius: 8, border: "1px solid #cbd5e1" }}>
+                  <option value={5}>5 Years</option>
+                  <option value={7}>7 Years</option>
+                  <option value={10}>10 Years</option>
+                </select>
+              </div>
+              <div>
+                <label style={{ display: "block", fontSize: 12, color: "#64748b" }}>Hit Aspect Orb</label>
+                <select name="orb_deg" value={form.orb_deg} onChange={updateField} style={{ width: "100%", padding: "8px", borderRadius: 8, border: "1px solid #cbd5e1" }}>
+                  <option value={3}>±3° (Tight)</option>
+                  <option value={4}>±4° (Standard)</option>
+                  <option value={5}>±5° (Wide)</option>
+                </select>
+              </div>
+              <div style={{ display: "flex", alignItems: "center", gap: 8, paddingTop: 18 }}>
+                <input
+                  id="cuspal-shift-toggle"
+                  type="checkbox"
+                  checked={Boolean(form.cuspal_shift)}
+                  onChange={(e) => setForm((prev) => ({ ...prev, cuspal_shift: e.target.checked }))}
+                />
+                <label htmlFor="cuspal-shift-toggle" style={{ fontSize: 12.5, color: "#334155", cursor: "pointer" }}>
+                  3°20' Cuspal Sandhi Shift
+                </label>
+              </div>
             </>
           )}
 
@@ -1258,7 +1759,9 @@ export default function App() {
               <KundaliChart chart={chart} />
 
               {/* Panchang Summary */}
-              {chart.panchang && (
+              {chart.panchang && (() => {
+                const p = formatPanchang(chart.panchang);
+                return (
                 <div style={{ background: "#fff", borderRadius: 16, padding: 20, border: "1px solid #e2e8f0", marginBottom: 20 }}>
                   <h4 style={{ margin: "0 0 12px", fontSize: 15, color: "#334155" }}>
                     🗓️ जन्म समय का पंचांग विवरण (Birth Panchang)
@@ -1266,29 +1769,30 @@ export default function App() {
                   <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 12 }}>
                     <div style={{ padding: "10px 14px", background: "#f8fafc", borderRadius: 10 }}>
                       <div style={{ fontSize: 11, color: "#64748b" }}>तिथि</div>
-                      <strong style={{ fontSize: 14 }}>{chart.panchang.tithi?.name || "—"}</strong>
+                      <strong style={{ fontSize: 14 }}>{p.tithiLabel}</strong>
                     </div>
                     <div style={{ padding: "10px 14px", background: "#f8fafc", borderRadius: 10 }}>
                       <div style={{ fontSize: 11, color: "#64748b" }}>नक्षत्र व स्वामी</div>
                       <strong style={{ fontSize: 14 }}>
-                        {chart.panchang.nakshatra?.name || "—"} ({chart.panchang.nakshatra?.lord} स्वामी)
+                        {p.nakshatraLabel}{p.nakshatraLord ? ` (${p.nakshatraLord} स्वामी)` : ""}
                       </strong>
                     </div>
                     <div style={{ padding: "10px 14px", background: "#f8fafc", borderRadius: 10 }}>
                       <div style={{ fontSize: 11, color: "#64748b" }}>योग</div>
-                      <strong style={{ fontSize: 14 }}>{chart.panchang.yoga?.name || "—"}</strong>
+                      <strong style={{ fontSize: 14 }}>{p.yogaLabel}</strong>
                     </div>
                     <div style={{ padding: "10px 14px", background: "#f8fafc", borderRadius: 10 }}>
                       <div style={{ fontSize: 11, color: "#64748b" }}>करण</div>
-                      <strong style={{ fontSize: 14 }}>{chart.panchang.karana?.name || "—"}</strong>
+                      <strong style={{ fontSize: 14 }}>{p.karanaLabel}</strong>
                     </div>
                     <div style={{ padding: "10px 14px", background: "#f8fafc", borderRadius: 10 }}>
                       <div style={{ fontSize: 11, color: "#64748b" }}>वार (Day)</div>
-                      <strong style={{ fontSize: 14 }}>{chart.panchang.vaar || "—"}</strong>
+                      <strong style={{ fontSize: 14 }}>{p.vaarLabel}</strong>
                     </div>
                   </div>
                 </div>
-              )}
+                );
+              })()}
 
               {/* 120-Year Vimshottari Mahadasha Timeline */}
               {chart.vimshottari_dasha && (

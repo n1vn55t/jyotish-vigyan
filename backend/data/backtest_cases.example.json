@@ -1,0 +1,66 @@
+{
+  "schema_version": "1.0",
+  "note": "SAMPLE_REPLACE_WITH_VERIFIED_CHART — Copy this template to backend/data/backtest_cases.json and fill with real verified birth charts and event dates. backtest_cases.json is gitignored for privacy.",
+  "supported_event_types": [
+    "marriage",
+    "job_career",
+    "business_startup",
+    "education",
+    "house_property",
+    "vehicle",
+    "foreign_travel",
+    "child_birth",
+    "wealth_debt",
+    "health_recovery"
+  ],
+  "cases": [
+    {
+      "case_id": "SAMPLE_01",
+      "label": "SAMPLE_REPLACE_WITH_VERIFIED_CHART - Career Event Example",
+      "birth_date": "1990-01-15",
+      "birth_time": "09:30",
+      "latitude": 28.6139,
+      "longitude": 77.209,
+      "timezone_name": "Asia/Kolkata",
+      "event_type": "job_career",
+      "actual_event_date": "2014-06-10",
+      "expected_promise": "PROMISED"
+    },
+    {
+      "case_id": "SAMPLE_02",
+      "label": "SAMPLE_REPLACE_WITH_VERIFIED_CHART - Marriage Event Example",
+      "birth_date": "1992-08-20",
+      "birth_time": "16:45",
+      "latitude": 19.076,
+      "longitude": 72.8777,
+      "timezone_name": "Asia/Kolkata",
+      "event_type": "marriage",
+      "actual_event_date": "2019-11-25",
+      "expected_promise": "PROMISED"
+    },
+    {
+      "case_id": "SAMPLE_03",
+      "label": "SAMPLE_REPLACE_WITH_VERIFIED_CHART - Education Event Example",
+      "birth_date": "1996-04-10",
+      "birth_time": "06:15",
+      "latitude": 12.9716,
+      "longitude": 77.5946,
+      "timezone_name": "Asia/Kolkata",
+      "event_type": "education",
+      "actual_event_date": "2018-07-20",
+      "expected_promise": "PROMISED"
+    },
+    {
+      "case_id": "SAMPLE_04",
+      "label": "SAMPLE_REPLACE_WITH_VERIFIED_CHART - Denied Promise Control Example",
+      "birth_date": "1993-02-10",
+      "birth_time": "14:00",
+      "latitude": 51.5074,
+      "longitude": -0.1278,
+      "timezone_name": "Europe/London",
+      "event_type": "marriage",
+      "actual_event_date": "2020-03-01",
+      "expected_promise": "DENIED"
+    }
+  ]
+}
