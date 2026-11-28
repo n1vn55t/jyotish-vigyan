@@ -32,3 +32,11 @@ Every rule is tagged with how well it is supported:
 - **[Missing]**: no reliable source was found. The module is blocked until one is provided.
 
 The research behind these docs used practitioner sites, KP study material and the Swiss Ephemeris documentation. No primary text was available online for the Lal Kitab 1952 edition or the KP Readers. Those books are the final authority, and anything marked Conflict or Missing should be checked against them.
+
+## Build status
+Code lives in `v2/` (the v1 app in `backend/` and `frontend/` is kept for reference only). Run tests from the repo root: `backend/.venv/bin/python -m unittest discover -s v2/tests -t .`
+
+| Module | Status | Notes |
+|---|---|---|
+| M0 `core.time` | **Done** | 13 tests. Sunrise and sunset agree with an independent solver to within 5 s for 5 cities (acceptance was 1 min). Uses the Moshier ephemeris until `.se1` files are bundled |
+| M1 onward | Not started | |

@@ -1,0 +1,14 @@
+rule_id: parashari.weekday_lords
+system: parashari
+version: 1
+source: "Standard Vedic vara lords (docs/03-astronomy-core.md, Time)"
+support: Agreed
+# Python date.weekday(): Monday=0 ... Sunday=6
+data:
+  0: Moon
+  1: Mars
+  2: Mercury
+  3: Jupiter
+  4: Venus
+  5: Saturn
+  6: Sun

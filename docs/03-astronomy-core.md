@@ -40,5 +40,5 @@ The choice is open decision D1. Never compute KP ayanamsha as "Lahiri minus a co
 | Planet longitude (tropical) | 1″ | **JPL Horizons** (independent of Swiss Ephemeris). Comparing Swiss Ephemeris with itself proves nothing |
 | Sidereal longitude | 1″ after ayanamsha | Same, minus the ayanamsha from the formula in Swiss Ephemeris §2.8 |
 | Placidus cusp | 1′ | Same, plus one manual check against a KP software printout from the astrologer |
-| Sunrise | 1 min | Swiss Ephemeris `rise_trans` and a published panchang |
+| Sunrise / sunset | 1 min | Independent solver: Meeus ch.25 Sun position, bisect for centre altitude = −0.833°. Swiss Ephemeris `rise_trans` is the implementation, not the reference. Add a published-panchang check when the astrologer supplies one (D2) |
 | Dasha boundaries | 1 min | Derived; checked against a reference software |
