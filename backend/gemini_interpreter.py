@@ -20,7 +20,6 @@ from typing import Any, AsyncGenerator
 from fastapi import APIRouter
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
-from google import genai
 
 ai_router = APIRouter()
 
@@ -521,6 +520,8 @@ async def _stream_interpretation(
     streamed_any = False
     try:
         model_name = _resolve_model_name()
+        from google import genai  # lazy: offline mode must not require the SDK
+
         client = genai.Client(api_key=api_key)
         user_message = _build_gemini_prompt(chart_data, focus, language)
 

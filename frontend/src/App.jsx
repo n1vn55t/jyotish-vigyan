@@ -1312,6 +1312,78 @@ function GuruReadingPanel({ chart }) {
 }
 
 // ── Main Astro Pro Application ───────────────────────────────────────────────
+function MatchModule({ chart }) {
+  const [b, setB] = useState({ name: "", birth_date: "", birth_time: "", city: "" });
+  const [place, setPlace] = useState(null);
+  const [result, setResult] = useState(null);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const set = (k) => (e) => setB({ ...b, [k]: e.target.value });
+  const input = { padding: "10px 12px", borderRadius: 10, border: "1px solid #cbd5e1", fontSize: 14, flex: "1 1 160px", minWidth: 0 };
+
+  const run = async (e) => {
+    e.preventDefault();
+    setLoading(true); setError(""); setResult(null);
+    try {
+      const geo = await fetch(`${API_BASE}/api/geocode?q=${encodeURIComponent(b.city)}`).then((r) => r.json());
+      const pl = geo.places?.[0];
+      if (!pl) throw new Error("साथी का जन्म स्थान नहीं मिला / Partner's birth place not found");
+      setPlace(pl);
+      const a = chart.birth_details;
+      const tz = a.timezone_name ? { timezone_name: a.timezone_name } : { utc_offset: a.utc_offset };
+      const body = {
+        partner_a: { name: chart.name || "A", birth_date: a.date, birth_time: a.time.slice(0, 5), location: a.location, latitude: a.latitude, longitude: a.longitude, ...tz },
+        partner_b: { name: b.name || "B", birth_date: b.birth_date, birth_time: b.birth_time, location: pl.display_name, latitude: pl.latitude, longitude: pl.longitude, timezone_name: pl.timezone_name },
+      };
+      const res = await fetch(`${API_BASE}/api/match-kundali`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      const data = await res.json();
+      if (!res.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Matching failed");
+      setResult(data);
+    } catch (err) { setError(err.message); } finally { setLoading(false); }
+  };
+
+  const m = result?.ashtakoota;
+  const mg = result?.manglik_analysis;
+  return (
+    <div style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: 14, padding: 20 }}>
+      <h3 style={{ margin: "0 0 4px" }}>💑 कुंडली मिलान (अष्टकूट गुण मिलान)</h3>
+      <p style={{ margin: "0 0 14px", color: "#64748b", fontSize: 13 }}>
+        पक्ष A: {chart.name} ({chart.birth_details.date}). पक्ष B का विवरण भरें / Enter partner B's details.
+      </p>
+      <form onSubmit={run} style={{ display: "flex", flexWrap: "wrap", gap: 10, marginBottom: 14 }}>
+        <input style={input} placeholder="नाम / Name" value={b.name} onChange={set("name")} required />
+        <input style={input} type="date" value={b.birth_date} onChange={set("birth_date")} required />
+        <input style={input} type="time" value={b.birth_time} onChange={set("birth_time")} required />
+        <input style={input} placeholder="जन्म स्थान / Birth city" value={b.city} onChange={set("city")} required />
+        <button type="submit" disabled={loading} style={{ padding: "10px 18px", borderRadius: 10, border: 0, background: "#be185d", color: "#fff", fontWeight: 600, cursor: "pointer" }}>
+          {loading ? "गणना…" : "मिलान करें / Match"}
+        </button>
+      </form>
+      {place && <div style={{ fontSize: 12, color: "#64748b", marginBottom: 8 }}>Partner B place used: {place.display_name}</div>}
+      {error && <div style={{ color: "#b91c1c", marginBottom: 8 }}>{error}</div>}
+      {m && (
+        <>
+          <div style={{ fontSize: 28, fontWeight: 700 }}>{m.total_score} / {m.maximum_score} <span style={{ fontSize: 15, color: "#475569" }}>{m.verdict_tier}</span></div>
+          <div style={{ overflowX: "auto", margin: "12px 0" }}>
+            <table style={{ borderCollapse: "collapse", width: "100%", fontSize: 13 }}>
+              <thead><tr style={{ textAlign: "left", borderBottom: "2px solid #e2e8f0" }}><th>कूट</th><th>A</th><th>B</th><th>अंक</th></tr></thead>
+              <tbody>
+                {m.breakdown.map((r) => (
+                  <tr key={r.name} style={{ borderBottom: "1px solid #f1f5f9" }} title={r.note}>
+                    <td style={{ padding: "6px 8px 6px 0" }}>{r.name}</td><td>{String(r.partner_a_value)}</td><td>{String(r.partner_b_value)}</td><td>{r.obtained_points} / {r.max_points}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {mg && <div style={{ fontSize: 13 }}>मांगलिक / Manglik — A: {mg.partner_a.effective_manglik ? "हाँ" : "नहीं"}, B: {mg.partner_b.effective_manglik ? "हाँ" : "नहीं"}</div>}
+          <p style={{ fontSize: 12, color: "#94a3b8" }}>{result.notice}</p>
+        </>
+      )}
+    </div>
+  );
+}
+
 export default function App() {
   const [form, setForm] = useState(initialForm);
   const [manualCoords, setManualCoords] = useState(false);
@@ -1428,6 +1500,12 @@ export default function App() {
       title: "🌿 स्वतः उपाय व परहेज़",
       subtitle: "स्वास्थ्य, धन, ऋण मुक्ति के अचूक ४३-दिवसीय लाल किताब उपाय",
       color: "#059669"
+    },
+    {
+      id: "match",
+      title: "💑 कुंडली मिलान",
+      subtitle: "अष्टकूट गुण मिलान (36 में से), मांगलिक विश्लेषण",
+      color: "#be185d"
     },
     {
       id: "guru",
@@ -1829,6 +1907,10 @@ export default function App() {
           )}
 
           {/* ── PILLAR 4: JYOTISH GURU CONSULTATION ── */}
+          {activeModule === "match" && (
+            <MatchModule chart={chart} />
+          )}
+
           {activeModule === "guru" && (
             <GuruReadingPanel chart={chart} />
           )}
@@ -1836,6 +1918,9 @@ export default function App() {
           {/* Footer Notice */}
           <footer style={{ marginTop: 36, textAlign: "center", color: "#94a3b8", fontSize: 12 }}>
             {chart.notice || "ज्योतिषीय फलादेश सांस्कृतिक व जीवन चिंतन हेतु हैं, यह किसी चिकित्सीय, कानूनी अथवा वित्तीय सलाह का विकल्प नहीं हैं।"}
+            <div style={{ marginTop: 6 }}>
+              अस्वीकरण / Disclaimer: परिणाम गारंटीकृत नहीं हैं। Results are traditional-method indications, not guaranteed outcomes; the app's accuracy has not been independently validated.
+            </div>
           </footer>
         </section>
       )}

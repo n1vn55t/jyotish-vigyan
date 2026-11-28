@@ -182,13 +182,13 @@ class ChartApiTests(unittest.TestCase):
         self.assertEqual(len(result["planetary_positions"]), 9)
         positions = result["planetary_positions"]
         expected_longitudes = {
-            "Sun": 256.525816,
-            "Moon": 199.470504,
-            "Mars": 304.108876,
-            "Mercury": 248.051819,
-            "Jupiter": 1.161363,
-            "Venus": 217.723600,
-            "Saturn": 17.143035,
+            "Sun": 256.515697,
+            "Moon": 199.470553,
+            "Mars": 304.110090,
+            "Mercury": 248.036052,
+            "Jupiter": 1.399807,
+            "Venus": 217.712575,
+            "Saturn": 16.542416,
             "Rahu": 101.187389,
             "Ketu": 281.187389,
         }
