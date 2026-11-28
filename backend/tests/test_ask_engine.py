@@ -45,3 +45,23 @@ class AskEndpointTests(unittest.TestCase):
                     self.assertNotIn(word, text)
                 if lang == "en":
                     self.assertFalse(any("ऀ" <= ch <= "ॿ" for ch in text))
+
+
+class DecisionRemedyTests(unittest.TestCase):
+    def test_each_decision_carries_nadi_remedy_and_lal_kitab_when_a_planet_is_weak(self) -> None:
+        from fastapi.testclient import TestClient
+
+        import main
+
+        body = {"name": "T", "birth_date": "1990-01-01", "birth_time": "12:00", "location": "Delhi",
+                "latitude": 28.65, "longitude": 77.23, "timezone_name": "Asia/Kolkata"}
+        rows = TestClient(main.app).post("/api/chart", json=body, params={"slim": "true"}).json()["decision_matrix"]
+        self.assertEqual(len(rows), 6)
+        for row in rows:
+            with self.subTest(row=row["id"]):
+                for lang in ("en", "hi"):
+                    self.assertTrue(row["nadi"][lang]["upay"])
+                if "lal_kitab" in row:
+                    self.assertIn(row["lal_kitab"]["status"], ("MANDA", "SLEEPING"))
+                    self.assertTrue(row["lal_kitab"]["en"]["upay"] and row["lal_kitab"]["hi"]["upay"])
+        self.assertTrue(any("lal_kitab" in row for row in rows))

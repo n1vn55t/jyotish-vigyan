@@ -238,7 +238,7 @@ def _upcoming_periods(chart: dict[str, Any], houses: list[int], lang: str, limit
     return sorted(out[:limit], key=lambda w: w["from"])
 
 
-def _goal_windows(pred: dict[str, Any], lang: str, limit: int = 3) -> list[dict[str, Any]]:
+def goal_windows(pred: dict[str, Any], lang: str, limit: int = 3) -> list[dict[str, Any]]:
     wins = (pred.get("kp_nadi") or {}).get("timing", {}).get("windows", []) or []
     today = date.today().isoformat()
     wins = [w for w in wins if w.get("end_date", "") >= today]
@@ -293,7 +293,7 @@ def answer_question(chart: dict[str, Any], question: str, lang: str = "hi") -> d
         dp = _dasha_point(chart, houses, lang)
         if dp:
             points.append(dp)
-        windows = _goal_windows(pred, lang) or _upcoming_periods(chart, houses, lang)
+        windows = goal_windows(pred, lang) or _upcoming_periods(chart, houses, lang)
         if not windows:
             points.append(t(f"अगले {HORIZON_YEARS} वर्षों में इस विषय के लिए कोई स्पष्ट अनुकूल अवधि नहीं मिली।",
                             f"No clearly favourable period was found for this topic in the next {HORIZON_YEARS} years."))

@@ -15,7 +15,7 @@ from pydantic import BaseModel, Field, model_validator
 load_dotenv(Path(__file__).resolve().parent / ".env")
 load_dotenv()
 
-from ask_engine import answer_question
+from ask_engine import REMEDY_EN, answer_question, goal_windows
 from gemini_interpreter import ai_router
 from city_database import search_places
 from lalKitabEngine import build_lal_kitab_report
@@ -183,17 +183,52 @@ def _active_life_phase(report: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+_DECISION_RULES = [
+    ("loan_safety", (6, 8, 12), ("Saturn", "Rahu", "Mars", "Jupiter")),
+    ("job_switch", (6, 10), ("Sun", "Saturn", "Mercury")),
+    ("business_partnership", (7, 10, 11), ("Mercury", "Jupiter", "Rahu")),
+    ("property_construction", (4, 8), ("Mars", "Saturn", "Ketu", "Jupiter")),
+    ("vehicle_purchase", (4,), ("Venus", "Mars", "Saturn", "Rahu")),
+    ("major_investment", (2, 8, 11), ("Jupiter", "Mercury", "Moon")),
+]
+# decision -> life goal whose Nadi remedy and timing apply
+_DECISION_GOAL = {
+    "loan_safety": "wealth_debt", "job_switch": "job_career", "business_partnership": "business_startup",
+    "property_construction": "house_property", "vehicle_purchase": "vehicle", "major_investment": "wealth_debt",
+}
+
+
+def _enrich_decisions(result: dict[str, Any]) -> None:
+    """Attach a Lal Kitab remedy (weak planets of that decision) and a Nadi remedy + best period (matching goal)."""
+    remedies = result.get("prioritized_remedies", [])
+    harmonized = result.get("harmonized_event_predictions", {})
+    planets_by_decision = {key: planets for key, _, planets in _DECISION_RULES}
+    for row in result["decision_matrix"]:
+        planets = planets_by_decision[row["id"]]
+        weak = [r for r in remedies if r["planet"] in planets and r["status"] in ("MANDA", "SLEEPING")]
+        weak.sort(key=lambda r: (r["chart"] != "varshphal", r["priority"]))
+        if weak:
+            r = weak[0]
+            row["lal_kitab"] = {
+                "planet": r["planet"], "house": r["house"], "status": r["status"],
+                **{lang: {"upay": r["localized"][lang]["upay"]["action"], "parhez": r["localized"][lang].get("parhez", "")}
+                   for lang in ("en", "hi")},
+            }
+        goal = _DECISION_GOAL[row["id"]]
+        pred = harmonized.get(goal) or {}
+        remedy = pred.get("targeted_remedy") or {}
+        windows = {lang: goal_windows(pred, lang, limit=1) for lang in ("en", "hi")}
+        row["nadi"] = {
+            "en": {"upay": REMEDY_EN[goal][0], "parhez": REMEDY_EN[goal][1]},
+            "hi": {"upay": remedy.get("upay_hi", ""), "parhez": remedy.get("parhez_hi", "")},
+            "best_period": ({lang: windows[lang][0]["label"] for lang in ("en", "hi")} if windows["en"] else None),
+        }
+
+
 def _decision_matrix(report: dict[str, Any]) -> list[dict[str, Any]]:
     positions = report["varshphal_kundali"]["planetary_positions"]
     analysis = report["varshphal_kundali"]["planet_analysis"]
-    rules = [
-        ("loan_safety", (6, 8, 12), ("Saturn", "Rahu", "Mars", "Jupiter")),
-        ("job_switch", (6, 10), ("Sun", "Saturn", "Mercury")),
-        ("business_partnership", (7, 10, 11), ("Mercury", "Jupiter", "Rahu")),
-        ("property_construction", (4, 8), ("Mars", "Saturn", "Ketu", "Jupiter")),
-        ("vehicle_purchase", (4,), ("Venus", "Mars", "Saturn", "Rahu")),
-        ("major_investment", (2, 8, 11), ("Jupiter", "Mercury", "Moon")),
-    ]
+    rules = _DECISION_RULES
     questions = {
         "loan_safety": ("Is a new loan safe this year?", "क्या इस साल नया कर्ज / लोन लेना सुरक्षित है?"),
         "job_switch": ("Is a job change or new role advisable this year?", "क्या इस साल जॉब बदलना या नई नौकरी जॉइन करना सही रहेगा?"),
@@ -674,6 +709,7 @@ def _calculate_birth_report(details: BirthDetails) -> dict[str, Any]:
 
     result["kp_analysis"]["harmonized_predictions"] = harmonized
     result["harmonized_event_predictions"] = harmonized
+    _enrich_decisions(result)
 
     # Professional & Gyani Engines Integration
     natal_pos = result.get("planetary_positions", {})

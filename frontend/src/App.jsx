@@ -252,6 +252,23 @@ function DecisionMatrix({ items }) {
                 <span style={{ padding: "2px 10px", borderRadius: 12, fontSize: 11.5, fontWeight: 800, background: badgeBg, color: badgeColor, whiteSpace: "nowrap", height: "fit-content" }}>{item.verdict?.[lang]}</span>
               </div>
               <p style={{ margin: "6px 0 0", fontSize: 12, color: "#64748b", lineHeight: 1.5 }}>{item.reason?.[lang]}</p>
+              <div style={{ marginTop: 8, display: "grid", gap: 6, fontSize: 12, lineHeight: 1.5 }}>
+                {item.lal_kitab ? (
+                  <div style={{ background: "#fff", borderLeft: "4px solid #059669", borderRadius: 6, padding: "6px 10px", color: "#14532d" }}>
+                    📖 <strong>{t("लाल किताब उपाय", "Lal Kitab remedy")}</strong> ({pn(item.lal_kitab.planet, lang)}, {t(`भाव ${item.lal_kitab.house}`, `house ${item.lal_kitab.house}`)}): {item.lal_kitab[lang].upay}
+                    {item.lal_kitab[lang].parhez && <div style={{ color: "#92400e", marginTop: 2 }}>⚠️ {t("परहेज़", "Caution")}: {item.lal_kitab[lang].parhez}</div>}
+                  </div>
+                ) : (
+                  <div style={{ color: "#64748b" }}>📖 {t("लाल किताब: इस विषय के ग्रह सहायक हैं — विशेष उपाय आवश्यक नहीं।", "Lal Kitab: the planets for this topic are supportive — no special remedy needed.")}</div>
+                )}
+                {item.nadi?.[lang]?.upay && (
+                  <div style={{ background: "#fff", borderLeft: "4px solid #4f46e5", borderRadius: 6, padding: "6px 10px", color: "#1e1b4b" }}>
+                    🧭 <strong>{t("नाड़ी उपाय", "Nadi remedy")}</strong>: {item.nadi[lang].upay}
+                    {item.nadi[lang].parhez && <div style={{ color: "#92400e", marginTop: 2 }}>⚠️ {t("परहेज़", "Caution")}: {item.nadi[lang].parhez}</div>}
+                    {item.nadi.best_period && <div style={{ marginTop: 2 }}>⏳ {t("आगे बढ़ने का अनुकूल समय", "Best period to act")}: <strong>{item.nadi.best_period[lang]}</strong></div>}
+                  </div>
+                )}
+              </div>
             </div>
           );
         })}
