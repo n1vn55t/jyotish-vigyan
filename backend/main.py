@@ -8,6 +8,7 @@ from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.responses import HTMLResponse
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, model_validator
 
@@ -63,6 +64,7 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+app.add_middleware(GZipMiddleware, minimum_size=1000)  # JSON compresses ~10x
 app.include_router(ai_router)
 
 # Check if pre-built frontend exists (for single-container production deployment)
@@ -336,9 +338,20 @@ def geocode_location(q: str = Query(min_length=2, max_length=150)) -> dict[str, 
     }
 
 
+# Sections the web UI and /api/ai-interpret never read (~1.9 MB with the two below); full report: slim=false.
+_SLIM_DROP = ("life_predictions", "varshphal_kundali", "janam_kundali")
+
+
 @app.post("/api/chart")
-def create_chart(details: BirthDetails) -> dict[str, Any]:
-    return _calculate_birth_report(details)
+def create_chart(details: BirthDetails, slim: bool = False) -> dict[str, Any]:
+    report = _calculate_birth_report(details)
+    if slim:
+        for key in _SLIM_DROP:
+            report.pop(key, None)
+        report.get("vimshottari_dasha", {}).pop("planet_profiles", None)
+        # identical to report["harmonized_event_predictions"]
+        report.get("kp_analysis", {}).pop("harmonized_predictions", None)
+    return report
 
 
 def _gochar_for_report(

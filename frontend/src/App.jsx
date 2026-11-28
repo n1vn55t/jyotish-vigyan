@@ -1461,7 +1461,7 @@ export default function App() {
     }
 
     try {
-      const res = await fetch(`${API_BASE}/api/chart`, {
+      const res = await fetch(`${API_BASE}/api/chart?slim=true`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
