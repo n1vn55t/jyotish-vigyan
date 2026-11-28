@@ -15,6 +15,7 @@ from pydantic import BaseModel, Field, model_validator
 load_dotenv(Path(__file__).resolve().parent / ".env")
 load_dotenv()
 
+from ask_engine import answer_question
 from gemini_interpreter import ai_router
 from city_database import search_places
 from lalKitabEngine import build_lal_kitab_report
@@ -254,6 +255,11 @@ class BirthDetails(BaseModel):
         if (self.utc_offset is None) == (self.timezone_name is None):
             raise ValueError("Provide exactly one of utc_offset or timezone_name.")
         return self
+
+
+class AskRequest(BirthDetails):
+    question: str = Field(min_length=2, max_length=500)
+    language: Literal["hi", "en"] = "hi"
 
 
 class MatchingBirthProfile(BirthDetails):
@@ -719,6 +725,12 @@ def _matching_chart(report: dict[str, Any]) -> dict[str, Any]:
         "planet_analysis": report["janam_kundali"]["planet_analysis"],
         "ascendant_sign": report["ascendant_sign"],
     }
+
+
+@app.post("/api/ask")
+def ask(request: AskRequest) -> dict[str, Any]:
+    details = BirthDetails(**request.model_dump(exclude={"question", "language"}))
+    return answer_question(_calculate_birth_report(details), request.question, request.language)
 
 
 @app.post("/api/match-kundali")
