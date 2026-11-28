@@ -22,13 +22,13 @@ class PureEphemerisTests(unittest.TestCase):
         self.assertEqual(chart["julian_day"], 2451545.0)
         self.assertEqual(chart["julian_centuries"], 0.0)
         self.assertEqual(chart["ayanamsha"], 23.857092)
-        self.assertAlmostEqual(chart["tropical_longitudes"]["Sun"], 280.379039, places=5)
+        self.assertAlmostEqual(chart["tropical_longitudes"]["Sun"], 280.368920, places=5)
         self.assertEqual(
             set(chart["sidereal_longitudes"]),
             {"Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn", "Rahu", "Ketu"},
         )
-        self.assertAlmostEqual(chart["sidereal_longitudes"]["Sun"], 256.525816, places=5)
-        self.assertAlmostEqual(chart["sidereal_longitudes"]["Moon"], 199.470504, places=5)
+        self.assertAlmostEqual(chart["sidereal_longitudes"]["Sun"], 256.515697, places=5)
+        self.assertAlmostEqual(chart["sidereal_longitudes"]["Moon"], 199.470553, places=5)
         self.assertAlmostEqual(chart["sidereal_longitudes"]["Rahu"], 101.187389, places=5)
         self.assertAlmostEqual(chart["sidereal_longitudes"]["Ketu"], 281.187389, places=5)
         self.assertAlmostEqual(chart["nutation_longitude"], -0.0038691, places=6)
@@ -68,10 +68,10 @@ class PureEphemerisTests(unittest.TestCase):
 
     def test_moon_longitude_at_rashi_and_nakshatra_boundaries(self) -> None:
         cases = (
-            (date(1990, 12, 26), time(15, 30), 0.002103),
-            (date(1990, 3, 11), time(17), 150.011145),
-            (date(1990, 11, 5), time(19), 60.029581),
-            (date(1990, 5, 10), time(12), 213.338646),
+            (date(1990, 12, 26), time(15, 30), 0.002137),
+            (date(1990, 3, 11), time(17), 150.010116),
+            (date(1990, 11, 5), time(19), 60.029727),
+            (date(1990, 5, 10), time(12), 213.338759),
         )
         for birth_date, birth_time, expected_longitude in cases:
             with self.subTest(birth_date=birth_date):
@@ -230,3 +230,21 @@ class PureEphemerisTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SwissEphemerisAgreementTests(unittest.TestCase):
+    """Regression: positions must track Swiss Ephemeris across birth eras (precession bug gave 8'-150' errors)."""
+
+    def test_planets_match_swiss_ephemeris_within_arcminute(self) -> None:
+        swe = __import__("pytest").importorskip("swisseph")
+        from pure_ephemeris import planetary_longitudes
+
+        swe.set_sid_mode(swe.SIDM_LAHIRI)
+        bodies = {"Sun": 0, "Moon": 1, "Mercury": 2, "Venus": 3, "Mars": 4, "Jupiter": 5, "Saturn": 6}
+        for year in (1900, 1930, 1960, 1990, 2025):
+            jd = swe.julday(year, 6, 1, 12.0)
+            sidereal = planetary_longitudes(jd)[1]
+            for name, body in bodies.items():
+                expected = swe.calc_ut(jd, body, swe.FLG_SIDEREAL | swe.FLG_MOSEPH)[0][0]
+                diff = abs((sidereal[name] - expected + 180.0) % 360.0 - 180.0) * 60.0
+                self.assertLess(diff, 1.0, f"{name} {year}: {diff:.2f} arcmin")

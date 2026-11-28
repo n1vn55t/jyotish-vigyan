@@ -26,8 +26,8 @@ class FastTestClient:
     def __init__(self, app):
         self.app = app
 
-    def post(self, path: str, json: dict = None, data: object = None, headers: dict = None) -> FastResponse:
-        return self._request("POST", path, json=json, data=data, headers=headers)
+    def post(self, path: str, json: dict = None, data: object = None, headers: dict = None, params: dict = None) -> FastResponse:
+        return self._request("POST", path, json=json, data=data, params=params, headers=headers)
 
     def get(self, path: str, params: dict = None, headers: dict = None) -> FastResponse:
         return self._request("GET", path, params=params, headers=headers)
@@ -182,13 +182,13 @@ class ChartApiTests(unittest.TestCase):
         self.assertEqual(len(result["planetary_positions"]), 9)
         positions = result["planetary_positions"]
         expected_longitudes = {
-            "Sun": 256.525816,
-            "Moon": 199.470504,
-            "Mars": 304.108876,
-            "Mercury": 248.051819,
-            "Jupiter": 1.161363,
-            "Venus": 217.723600,
-            "Saturn": 17.143035,
+            "Sun": 256.515697,
+            "Moon": 199.470553,
+            "Mars": 304.110090,
+            "Mercury": 248.036052,
+            "Jupiter": 1.399807,
+            "Venus": 217.712575,
+            "Saturn": 16.542416,
             "Rahu": 101.187389,
             "Ketu": 281.187389,
         }
@@ -630,3 +630,22 @@ class ChartApiTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SlimChartTests(unittest.TestCase):
+    def test_slim_chart_drops_unused_sections_but_keeps_ui_keys(self) -> None:
+        body = {
+            "name": "T", "birth_date": "1990-01-01", "birth_time": "12:00",
+            "location": "Delhi", "latitude": 28.65, "longitude": 77.23,
+            "timezone_name": "Asia/Kolkata",
+        }
+        client = FastTestClient(importlib.import_module("main").app)
+        full = client.post("/api/chart", json=body)
+        slim = client.post("/api/chart", json=body, params={"slim": "true"})
+        self.assertEqual(slim.status_code, 200, slim.text)
+        self.assertLess(len(slim.content), len(full.content) * 0.6)
+        data = slim.json()
+        for key in ("planetary_positions", "vimshottari_dasha", "harmonized_event_predictions", "prioritized_remedies", "divisional_charts"):
+            self.assertIn(key, data)
+        self.assertNotIn("janam_kundali", data)
+        self.assertNotIn("planet_profiles", data["vimshottari_dasha"])

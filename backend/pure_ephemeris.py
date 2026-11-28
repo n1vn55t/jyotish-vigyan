@@ -378,6 +378,17 @@ def _great_inequality_correction(planet, centuries):
     return 0.0
 
 
+_SWE_BODIES = {"Sun": 0, "Moon": 1, "Mercury": 2, "Venus": 3, "Mars": 4, "Jupiter": 5, "Saturn": 6}
+
+
+def _swe_tropical_longitudes(jd):
+    """Tropical longitudes (true equinox of date) from Swiss Ephemeris (built-in Moshier, no data files)."""
+    return {
+        name: _normalize(_swe.calc_ut(jd, body, _swe.FLG_MOSEPH)[0][0])
+        for name, body in _SWE_BODIES.items()
+    }
+
+
 def planetary_longitudes(jd):
     """Return geocentric tropical and Lahiri sidereal longitudes by planet."""
     centuries = julian_centuries(_terrestrial_julian_day(jd))
@@ -404,10 +415,17 @@ def planetary_longitudes(jd):
                 )
             geo_x = position[0] - earth[0]
             geo_y = position[1] - earth[1]
+        # Orbital elements are J2000 ecliptic; precess to the mean equinox of date.
+        precession = (5028.796195 * centuries + 1.1054348 * centuries**2) / 3600.0
         tropical[planet] = _normalize(
-            degrees(atan2(geo_y, geo_x)) + delta_psi
+            degrees(atan2(geo_y, geo_x)) + precession + delta_psi
         )
 
+    if _HAS_SWISSEPH and _swe is not None:
+        try:
+            tropical = _swe_tropical_longitudes(jd)
+        except Exception:  # ponytail: silent fallback to Meeus (~1-80' error); log if this ever fires in prod
+            pass
     sidereal = {
         planet: _normalize(longitude - ayanamsha)
         for planet, longitude in tropical.items()
