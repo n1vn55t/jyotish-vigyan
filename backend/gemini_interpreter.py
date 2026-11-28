@@ -29,8 +29,8 @@ _DEPRECATED_PREFIXES = ("gemini-2.5-", "gemini-2.0-", "gemini-1.5-")
 _SYSTEM_PROMPT = """You are Jyotish Guru, a warm, articulate Vedic astrology narrator.
 
 STRICT GROUNDING RULES (MUST ALWAYS FOLLOW):
-1. You will receive a `deterministic_chart_facts` JSON computed by deterministic Python astrophysics & KP-Nadi engines.
-2. NEVER calculate, recalculate, modify, extrapolate, or invent ANY planetary degree, house, retrograde status, Dasha date, DBA window, probability score, CSL verdict, Yoga, Dosha, or remedy.
+1. You will receive a `deterministic_chart_facts` JSON computed by the app from the native's birth chart.
+2. NEVER calculate, recalculate, modify, extrapolate, or invent ANY planetary degree, house, retrograde status, Dasha date, timing window, score, verdict, Yoga, Dosha, or remedy.
 3. ONLY translate and explain the exact values present inside `deterministic_chart_facts` into warm, clear, readable natural language.
 4. When quoting scores, dates, planetary placements, or verdicts, copy the exact numbers and labels from `deterministic_chart_facts`. If a timing window is marked `transit_confirmed: false` or a promise is `DELAYED_STRUGGLE` / `DENIED`, state that honestly without inventing optimistic dates.
 
@@ -38,10 +38,12 @@ Structure your explanation clearly with numbered headings (### 1. ... or ### १
 1. Warm greeting to the native by name.
 2. Lagna (Ascendant), key planetary placements & retrograde planets from JSON.
 3. Active Vimshottari Dasha cycle & exact dates from JSON.
-4. Focused KP-Nadi & Hit Theory findings (CSL promise, unified score, and top DBA + slow-planet transit windows from JSON).
+4. Focused life-area findings (overall verdict, score and the best favourable periods from JSON).
 5. Notable Yogas, Doshas / Karmic Rins from JSON.
 6. Practical Lal Kitab 43-day remedy & Parhez verbatim from JSON.
-7. Encouraging closing blessing and reflective disclaimer."""
+7. Encouraging closing blessing and reflective disclaimer.
+
+NEVER mention internal method or tool names (for example KP, Nadi, Hit Theory, DBA, CSL, Swiss Ephemeris, Python, JSON, engine, algorithm). Speak only as a traditional astrologer would: houses, planets, dashas, transits, yogas and remedies."""
 
 _FOCUS_GOALS = {
     "overall": ("job_career", "wealth_debt", "marriage", "health_recovery"),
@@ -52,8 +54,8 @@ _FOCUS_GOALS = {
 
 _FOCUS_INSTRUCTIONS = {
     "overall": "Explain the holistic deterministic findings across career, finances, relationships, and health.",
-    "career": "Emphasize the pre-computed career, business, and wealth verdicts & DBA windows.",
-    "relationships": "Emphasize the pre-computed marriage, partnership, and family verdicts & DBA windows.",
+    "career": "Emphasize the pre-computed career, business, and wealth verdicts and favourable periods.",
+    "relationships": "Emphasize the pre-computed marriage, partnership, and family verdicts and favourable periods.",
     "health": "Emphasize the pre-computed health, vitality, and Lal Kitab balance findings.",
 }
 
@@ -345,7 +347,7 @@ async def _generate_vedic_reading(
     if language == "hi":
         paragraphs.append(
             f"ॐ श्री गणेशाय नमः।\n\n"
-            f"आदरणीय **{name}** जी, आपकी जन्म कुंडली की **गणितीय (Deterministic Python + Swiss Ephemeris KP-Nadi)** गणनाओं के आधार पर विस्तृत व्यक्तिगत फलादेश प्रस्तुत है:"
+            f"आदरणीय **{name}** जी, आपकी जन्म कुंडली की गणनाओं के आधार पर विस्तृत व्यक्तिगत फलादेश प्रस्तुत है:"
         )
 
         retro_note = (
@@ -353,7 +355,7 @@ async def _generate_vedic_reading(
             if retro_list else ""
         )
         sections.append((
-            "लग्न एवं ग्रह स्थिति (Deterministic Chart Facts)",
+            "लग्न एवं ग्रह स्थिति",
             f"आपकी जन्म कुंडली का लग्न **{asc_name_hi} ({asc_name_en} - {round(float(asc_deg), 2)}°)** है। "
             f"आपके केंद्र भावों (1, 4, 7, 10) में **{', '.join(kendra_planets) if kendra_planets else 'कोई ग्रह नहीं'}** स्थित हैं "
             f"तथा त्रिकोण भावों (5, 9) में **{', '.join(trikona_planets) if trikona_planets else 'शुभ दृष्टि प्रभाव'}** सक्रिय हैं।{retro_note}"
@@ -368,20 +370,15 @@ async def _generate_vedic_reading(
         if primary_ev:
             ev_lines = [
                 f"**{primary_ev.get('title_hi')}** हेतु समग्र स्कोर **{primary_ev.get('unified_score')}%** है ({primary_ev.get('verdict_hi')})।",
-                f"**KP-Nadi CSL प्रॉमिस:** {primary_ev.get('csl_promise_hi')}",
             ]
             wins = primary_ev.get("top_dba_windows") or []
             if wins:
                 w0 = wins[0]
                 transits_txt = ", ".join(w0["confirming_transits"]) if w0.get("confirming_transits") else "गोचर समीक्षाधीन"
                 ev_lines.append(
-                    f"**प्रमुख DBA + गोचर अवधि:** {w0['dba_label']} (**{w0['start_date']} से {w0['end_date']}**, DBA स्कोर **{w0['dba_score']}%**, पुष्टि: {transits_txt})।"
+                    f"**प्रमुख अनुकूल अवधि:** {w0['dba_label']} (**{w0['start_date']} से {w0['end_date']}**, गोचर पुष्टि: {transits_txt})।"
                 )
-            hits = primary_ev.get("top_degree_hits") or []
-            if hits:
-                h0 = hits[0]
-                ev_lines.append(f"**प्रमुख डिग्री हिट थ्योरी:** {h0['pair']} ({h0['angle']}°, {h0['polarity']}, प्रभाव {h0['score_delta']})।")
-            sections.append(("KP-Nadi कार्य सिद्धि, Hit Theory व समय विश्लेषण", "\n".join(ev_lines)))
+            sections.append(("कार्य सिद्धि संकेत व अनुकूल समय", "\n".join(ev_lines)))
 
         if yoga_highlights or active_rins:
             combo_lines = []
@@ -412,7 +409,7 @@ async def _generate_vedic_reading(
     else:
         paragraphs.append(
             f"Warm blessings and greetings, **{name}**!\n\n"
-            "Here is your personalized Vedic consultation narrated directly from your deterministic Swiss Ephemeris, KP-Nadi & Lal Kitab chart calculations:"
+            "Here is your personalized Vedic consultation based on the calculations of your birth chart:"
         )
 
         retro_note = f" Retrograde planets in chart: **{', '.join(retro_list)}**." if retro_list else ""
@@ -430,21 +427,16 @@ async def _generate_vedic_reading(
 
         if primary_ev:
             ev_lines = [
-                f"**{primary_ev.get('title_en') or primary_ev.get('goal')}** — Unified Score: **{primary_ev.get('unified_score')}%** ({primary_ev.get('verdict_en')}).",
-                f"**KP-Nadi CSL Promise:** {primary_ev.get('csl_promise_status')}.",
+                f"**{primary_ev.get('title_en') or primary_ev.get('goal')}** — Favourability: **{primary_ev.get('unified_score')}%** ({primary_ev.get('verdict_en')}).",
             ]
             wins = primary_ev.get("top_dba_windows") or []
             if wins:
                 w0 = wins[0]
                 transits_txt = ", ".join(w0["confirming_transits"]) if w0.get("confirming_transits") else "pending transit alignment"
                 ev_lines.append(
-                    f"**Top DBA + Transit Window:** {w0['dba_label']} (**{w0['start_date']} to {w0['end_date']}**, DBA Score **{w0['dba_score']}%**, Transit: {transits_txt})."
+                    f"**Best favourable period:** {w0['dba_label']} (**{w0['start_date']} to {w0['end_date']}**, transit support: {transits_txt})."
                 )
-            hits = primary_ev.get("top_degree_hits") or []
-            if hits:
-                h0 = hits[0]
-                ev_lines.append(f"**Key Degree Hit Aspect:** {h0['pair']} ({h0['angle']}°, {h0['polarity']}, delta {h0['score_delta']}).")
-            sections.append(("KP-Nadi Promise, Hit Theory & Timing", "\n".join(ev_lines)))
+            sections.append(("Outlook & Favourable Timing", "\n".join(ev_lines)))
 
         if yoga_highlights or active_rins:
             combo_lines = []

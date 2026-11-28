@@ -21,7 +21,8 @@ PLANET_HI = {"Sun": "सूर्य", "Moon": "चंद्र", "Mars": "म�
              "Venus": "शुक्र", "Saturn": "शनि", "Rahu": "राहु", "Ketu": "केतु"}
 BENEFICS = {"Jupiter", "Venus", "Mercury", "Moon"}
 MONTHS_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
-MONTHS_HI = ["जन", "फ़र", "मार्च", "अप्रै", "मई", "जून", "जुला", "अग", "सित", "अक्टू", "नव", "दिस"]
+MONTHS_HI = ["जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"]
+HORIZON_YEARS = 12
 
 # goal key -> (title en, title hi, houses that matter, keywords). ASCII keywords are regexes (prefix match).
 GOALS: dict[str, tuple[str, str, list[int], list[str]]] = {
@@ -167,9 +168,12 @@ def _house_info(chart: dict[str, Any], h: int) -> dict[str, Any]:
 
 def _house_point(info: dict[str, Any], title: str, lang: str) -> str:
     h, lh = info["house"], info["lord_house"]
+    natural = h in HOUSE_STRAINED and lh in HOUSE_STRAINED  # a 6/8/12 lord in 6/8/12 is normal for those houses
     tone_en = ("a supportive placement" if lh in HOUSE_STRONG
+               else "a natural placement for this house" if natural
                else "a strained placement (6th/8th/12th)" if lh in HOUSE_STRAINED else "a neutral placement")
     tone_hi = ("सहायक स्थिति" if lh in HOUSE_STRONG
+               else "इस भाव के लिए स्वाभाविक स्थिति" if natural
                else "कमज़ोर स्थिति (6/8/12 भाव)" if lh in HOUSE_STRAINED else "सामान्य स्थिति")
     occ = info["occupants"]
     if lang == "hi":
@@ -212,11 +216,12 @@ def _dasha_point(chart: dict[str, Any], houses: list[int], lang: str) -> str | N
 
 def _upcoming_periods(chart: dict[str, Any], houses: list[int], lang: str, limit: int = 3) -> list[dict[str, Any]]:
     today = date.today().isoformat()
+    horizon = date.today().replace(year=date.today().year + HORIZON_YEARS).isoformat()
     out: list[dict[str, Any]] = []
     for md in (chart.get("vimshottari_dasha") or {}).get("mahadashas", []):
         for ad in md.get("antardashas", []):
             start, end = ad.get("start_date", ""), ad.get("end_date", "")
-            if not start or not end or end <= start or end < today:
+            if not start or not end or end <= start or end < today or start > horizon:
                 continue
             if _signifies(chart, ad["lord"], houses) and _signifies(chart, md["lord"], houses):
                 strength = "strong"
@@ -289,6 +294,9 @@ def answer_question(chart: dict[str, Any], question: str, lang: str = "hi") -> d
         if dp:
             points.append(dp)
         windows = _goal_windows(pred, lang) or _upcoming_periods(chart, houses, lang)
+        if not windows:
+            points.append(t(f"अगले {HORIZON_YEARS} वर्षों में इस विषय के लिए कोई स्पष्ट अनुकूल अवधि नहीं मिली।",
+                            f"No clearly favourable period was found for this topic in the next {HORIZON_YEARS} years."))
         rem_hi = (pred.get("targeted_remedy") or {})
         remedy = (f"{rem_hi.get('upay_hi', '')} {rem_hi.get('parhez_hi', '')}".strip() if lang == "hi"
                   else " ".join(REMEDY_EN[goal]))
@@ -305,9 +313,13 @@ def answer_question(chart: dict[str, Any], question: str, lang: str = "hi") -> d
         dp = _dasha_point(chart, [house], lang)
         if dp:
             points.append(dp)
+        windows = _upcoming_periods(chart, [house], lang)
+        if not windows:
+            points.append(t(f"अगले {HORIZON_YEARS} वर्षों में इस विषय की कोई स्पष्ट अनुकूल अवधि नहीं मिली।",
+                            f"No clearly favourable period was found for this topic in the next {HORIZON_YEARS} years."))
         return {"intent": "house", "topic": title, "verdict": None, "score": None,
                 "headline": t(f"आपकी कुंडली में «{title}» की स्थिति:", f"What your chart shows about {title.lower()}:"),
-                "points": points, "windows": _upcoming_periods(chart, [house], lang), "remedy": None, "followups": followups}
+                "points": points, "windows": windows, "remedy": None, "followups": followups}
 
     asc = int(chart["ascendant_sign"])
     moon_sign = ((int(chart["planetary_positions"]["Moon"]["longitude"]) // 30) % 12) + 1
