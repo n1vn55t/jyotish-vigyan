@@ -1,0 +1,43 @@
+# 6. Open decisions
+
+Sources disagree on each point below. Each is built as a config option with the listed default. **Status:**
+- **Open:** waiting for the astrologer.
+- **Resolved:** settled by derivation or by consistency between sources (see `08-rule-review.md`). The astrologer may still override it.
+- **Blocking:** the module cannot be built without it.
+
+A module may not ship to clients while one of its decisions is Open or Blocking.
+
+| ID | Module | Question | Default | Status | Basis |
+|---|---|---|---|---|---|
+| D1 | M1, M6 | KP ayanamsha: `KRISHNAMURTI` or `KRISHNAMURTI_VP291` | `KRISHNAMURTI` | Open | Swiss Ephemeris docs: closer to KSK's table; VP291 is about 1′ higher |
+| D2 | M0 | Sunrise: upper limb + refraction, or disc centre | upper limb + refraction | Open | Match the astrologer's panchang |
+| D3 | M9 | RP place | judgment place, required input | Resolved | KP: RPs of the judgment moment; `01` forbids a silent fallback |
+| D4 | M9 | RP set and order: `ksk5` / `ext7` | `ksk5` | Open | Chapter 2 and the blog vs KP Astro |
+| D5 | M9 | Node inclusion rule and rank in RPs | any of sign / conjunction / aspect; ranked after the represented RP | Open | Rank is an engineering choice, unsourced |
+| D6 | M7, M9 | Aspect set and conjunction orb (level E; node rule) | Vedic full-sign aspects; same-sign conjunction | Open | Only Four-Step gives an orb (3°20′) |
+| D7 | M7 | Sub lord used in finding significators | no (KSK) | Open | Standard text |
+| D8 | M8 | CSL signifies both the group and negating houses | mixed, both shown | Open | Chapter 2 vs RVA |
+| D9 | M8 | Single-source house groups | not served until approved | Open | RVA only |
+| D10 | M10 | Jupiter transit for multi-year timing | off | Open | Blog only |
+| D11 | M11 | Chandrashtama softening in Krishna paksha | off | Open | Weakly sourced |
+| D12 | M10 | Deprioritise DBA periods of retrograde lords (nodes excluded) | off | Open | Single worked example |
+| D13 | M1 | Rahu: true or mean node | mean | Open | Confirm with reference software |
+| D14 | M9 | Retrograde rejection scope | `star_or_sub`, nodes excluded | Resolved | Chapter 2 (B source); node exclusion follows from nodes always being retrograde |
+| D15 | M8 | Negating houses | 12th from each group house, minus group houses | Resolved | Reproduces Chapter 2's job negation 1, 5, 9 |
+| L1 | M12 | Teva house = house from ascendant | house from ascendant | Open (confirm) | Standard practice |
+| L2 | M12 | Pakka ghar of Mercury, Jupiter, Saturn | Paramarsh table | Resolved | Corroborated by the rin pattern |
+| L3 | M12 | Rahu and Ketu exalted and debilitated houses | none until sourced | Open | Sources vary |
+| L4 | M13 | Aspects from houses 2 and 8; v1's extra aspects | Agreed rows only | Open | Avoid unsourced aspects |
+| L5 | M13 | Full masnui list; 3+ planets in a house | 5 possible pairs; pairwise, no chaining | Open | Book needed |
+| L6 | M14 | Rin triggers | 9-row table in `05` §5.7 | Resolved (sign-off) | All 9 fit one structural pattern |
+| L7 | M14 | Mercury maturity age | 34 | Resolved | Derived from the 35-year cycle |
+| L8 | M14 | 35-year cycle start | Saturn at age 1 | Resolved | Same cycle as Nakshtratak's; maturity ages match |
+| L9 | M16 | Order of remedies when several fire | astrologer to decide | Open | No source |
+| L10 | M15 | 120-year varshphal table and its orientation | digitise from the book | **Blocking** | No reliable online copy |
+| L11 | M13 | Aspect direction | one-way, as listed | Open | Majority teaching; affects sleeping planets |
+
+## Inputs needed from the client or astrologer
+1. Access to the 1952 Lal Kitab, or a trusted scan, for L3–L5, L10 and L11.
+2. Printouts from KP software for 3 test charts, to fix D1, D4–D8 and D13.
+3. The panchang they follow, for D2.
+4. A Swiss Ephemeris licensing decision (see `02`).

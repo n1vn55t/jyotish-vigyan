@@ -1,0 +1,34 @@
+# Jyotish Vigyan v2: build docs
+
+Branch: `rebuild/modular`. The app is rebuilt module by module. Each module is specified here first. A module is built only when its spec exists and its open decisions are closed.
+
+## What we are building
+A web app that produces a **full kundli** for any person, computed entirely from their birth data (date, time, place). It combines three rule systems:
+
+| System | Used for |
+|---|---|
+| Parashari core | Birth chart (D1), divisional charts, panchang, Vimshottari dasha, Chandra gochar |
+| Krishnamurti Paddhati (KP) | Placidus cusps, sign-star-sub lords, significators, cuspal sub lord promise, **Ruling Planets**, **Moon transit timing** |
+| Lal Kitab | Teva (fixed-house chart), pakka ghar, aspects, sleeping planets and houses, rin, masnui planets, varshphal, remedies |
+
+## Documents
+| # | File | What it covers |
+|---|---|---|
+| 1 | [01-data-policy.md](01-data-policy.md) | The "no static or dummy predictions" rule, stated as testable requirements |
+| 2 | [02-architecture.md](02-architecture.md) | Modules, dependency order, input/output contracts, build sequence |
+| 3 | [03-astronomy-core.md](03-astronomy-core.md) | Ephemeris, ayanamsha, houses, time, sunrise |
+| 4 | [04-kp-system.md](04-kp-system.md) | KP rules: sub table, significators, CSL promise, Ruling Planets, Moon transit, timing |
+| 5 | [05-lal-kitab.md](05-lal-kitab.md) | Lal Kitab rules and the data each rule needs |
+| 6 | [06-open-decisions.md](06-open-decisions.md) | Points where sources disagree. The project astrologer must decide these before the module is built |
+| 7 | [07-v1-gaps.md](07-v1-gaps.md) | What the old code got wrong and should not be copied |
+| 8 | [08-rule-review.md](08-rule-review.md) | Problems found in the rules and how each was resolved |
+| 9 | [sources.md](sources.md) | Every source used, and how reliable it is |
+
+## How to read the rule docs
+Every rule is tagged with how well it is supported:
+- **[Agreed]**: all sources consulted state the same rule.
+- **[Majority]**: most sources agree; dissent is noted.
+- **[Conflict]**: sources disagree. The rule goes to `06-open-decisions.md` and is built as a config option, never hardcoded.
+- **[Missing]**: no reliable source was found. The module is blocked until one is provided.
+
+The research behind these docs used practitioner sites, KP study material and the Swiss Ephemeris documentation. No primary text was available online for the Lal Kitab 1952 edition or the KP Readers. Those books are the final authority, and anything marked Conflict or Missing should be checked against them.

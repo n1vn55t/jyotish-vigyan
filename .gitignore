@@ -23,3 +23,7 @@ backend/data/backtest_cases.json
 .idea/
 .DS_Store
 Thumbs.db
+
+# graphify: keep only the report
+graphify-out/*
+!graphify-out/GRAPH_REPORT.md
