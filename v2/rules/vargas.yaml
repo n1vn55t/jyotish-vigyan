@@ -1,0 +1,33 @@
+rule_id: parashari.vargas
+system: parashari
+version: 1
+source: "BPHS ch.6 (Shodashavarga). Formulas carried over from v1 and re-checked against the standard BPHS rules from memory; NOT yet checked against the book itself"
+support: Majority
+# Each varga splits a sign into `parts` equal spans. Part k (0-based) lands in sign
+#   start + k*step, where `start` is an absolute sign (1-12) or an offset from the natal sign.
+# `by` selects the key: all | parity (odd/even natal sign) | modality (movable/fixed/dual) | element.
+data:
+  D1:  {parts: 1,  step: 1, by: all,      mode: from_sign, values: {all: 0}}
+  D3:  {parts: 3,  step: 4, by: all,      mode: from_sign, values: {all: 0}}
+  D4:  {parts: 4,  step: 3, by: all,      mode: from_sign, values: {all: 0}}
+  D7:  {parts: 7,  step: 1, by: parity,   mode: from_sign, values: {odd: 0, even: 6}}
+  D9:  {parts: 9,  step: 1, by: element,  mode: absolute,  values: {fire: 1, earth: 10, air: 7, water: 4}}
+  D10: {parts: 10, step: 1, by: parity,   mode: from_sign, values: {odd: 0, even: 8}}
+  D12: {parts: 12, step: 1, by: all,      mode: from_sign, values: {all: 0}}
+  D16: {parts: 16, step: 1, by: modality, mode: absolute,  values: {movable: 1, fixed: 5, dual: 9}}
+  D20: {parts: 20, step: 1, by: modality, mode: absolute,  values: {movable: 1, fixed: 9, dual: 5}}
+  D24: {parts: 24, step: 1, by: parity,   mode: absolute,  values: {odd: 5, even: 4}}
+  # Hora is not an even split sequence: odd signs Sun then Moon, even signs Moon then Sun (Leo=5, Cancer=4).
+  D2:  {parts: 2,  by: parity, mode: table, values: {odd: [5, 4], even: [4, 5]}}
+names:
+  D1: Rashi
+  D2: Hora
+  D3: Drekkana
+  D4: Chaturthamsha
+  D7: Saptamsha
+  D9: Navamsha
+  D10: Dashamsha
+  D12: Dwadashamsha
+  D16: Shodashamsha
+  D20: Vimshamsha
+  D24: Chaturvimshamsha

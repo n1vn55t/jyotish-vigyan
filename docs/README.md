@@ -45,4 +45,5 @@ Code lives in `v2/` (the v1 app in `backend/` and `frontend/` is kept for refere
 | M0 `core.time` | **Done** | 13 tests. Sunrise and sunset agree with an independent solver to within 5 s for 5 cities (acceptance was 1 min). Uses the Moshier ephemeris until `.se1` files are bundled |
 | M1 `core.ephemeris` | **Done** | 8 tests. 9 grahas, Lahiri / KP ayanamshas, mean or true node. Planets within 0.5″ of JPL Horizons on 5 dates, Moon 1.42″ with Moshier (spec 1″, open until `.se1` bundled). D1 and D13 still Open, so defaults are used |
 | M2 `core.houses` | **Done** | 8 tests. Whole-sign and Placidus (KP ayanamsha applied to cusps). Cusps within 0.31′ of an independent semi-arc solver on 5 charts (spec 1′). Polar latitudes raise `PlacidusUndefinedError` |
-| M3 onward | Not started | Order and v1 sources in `09-v1-audit.md` §5. KP, gochar and Lal Kitab modules need their v1 audit first |
+| M3 `parashari.chart` | **Done** | 15 tests. D1 with sign, nakshatra, pada, whole-sign house; 11 vargas from `rules/vargas.yaml`. Tests use hand-derived expectations, boundary checks and agreement with M1. Fixed a float bug that put 120.0° in the wrong nakshatra. Varga rules unverified against the book (D16) |
+| M4 onward | Not started | Order and v1 sources in `09-v1-audit.md` §5. KP, gochar and Lal Kitab modules need their v1 audit first |

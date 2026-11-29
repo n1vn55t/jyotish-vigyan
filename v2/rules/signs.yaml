@@ -1,0 +1,9 @@
+rule_id: parashari.signs
+system: parashari
+version: 1
+source: "BPHS ch.3-4 (sign names and lordship); universally agreed"
+support: Agreed
+data:
+  names_en: [Aries, Taurus, Gemini, Cancer, Leo, Virgo, Libra, Scorpio, Sagittarius, Capricorn, Aquarius, Pisces]
+  names_hi: [मेष, वृषभ, मिथुन, कर्क, सिंह, कन्या, तुला, वृश्चिक, धनु, मकर, कुंभ, मीन]
+  lords: [Mars, Venus, Mercury, Moon, Sun, Mercury, Venus, Mars, Jupiter, Saturn, Saturn, Jupiter]

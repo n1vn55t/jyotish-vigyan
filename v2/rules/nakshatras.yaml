@@ -1,0 +1,9 @@
+rule_id: parashari.nakshatras
+system: parashari
+version: 1
+source: "BPHS ch.3; 27 nakshatras of 13d20m from sidereal 0 Aries, 4 padas of 3d20m; lords by Vimshottari order (docs/04 section 1)"
+support: Agreed
+data:
+  names_en: [Ashwini, Bharani, Krittika, Rohini, Mrigashira, Ardra, Punarvasu, Pushya, Ashlesha, Magha, Purva Phalguni, Uttara Phalguni, Hasta, Chitra, Swati, Vishakha, Anuradha, Jyeshtha, Mula, Purva Ashadha, Uttara Ashadha, Shravana, Dhanishta, Shatabhisha, Purva Bhadrapada, Uttara Bhadrapada, Revati]
+  names_hi: [अश्विनी, भरणी, कृत्तिका, रोहिणी, मृगशिरा, आर्द्रा, पुनर्वसु, पुष्य, आश्लेषा, मघा, पूर्वाफाल्गुनी, उत्तराफाल्गुनी, हस्त, चित्रा, स्वाति, विशाखा, अनुराधा, ज्येष्ठा, मूल, पूर्वाषाढ़ा, उत्तराषाढ़ा, श्रवण, धनिष्ठा, शतभिषा, पूर्वभाद्रपद, उत्तरभाद्रपद, रेवती]
+  lord_cycle: [Ketu, Venus, Sun, Moon, Mars, Rahu, Jupiter, Saturn, Mercury]

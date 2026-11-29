@@ -59,3 +59,17 @@ def cusp_house(longitude: float, cusps: list[float]) -> int:
         if (lon - start) % 360 < (end - start) % 360:
             return n + 1
     raise HouseError(f"longitude {longitude} fell in no house; cusps not increasing")
+
+
+def ascendant(dt_utc: datetime, lat: float, lon: float, ayanamsha_name: str = "LAHIRI") -> float:
+    """Sidereal ascendant longitude. Uses the whole-sign system, so it works at any latitude."""
+    if dt_utc.tzinfo is None:
+        raise HouseError("dt_utc must be timezone-aware")
+    if ayanamsha_name not in AYANAMSHAS:
+        raise EphemerisError(f"unknown ayanamsha {ayanamsha_name!r}; choose from {sorted(AYANAMSHAS)}")
+    swe.set_sid_mode(AYANAMSHAS[ayanamsha_name])
+    try:
+        _, ascmc = swe.houses_ex(julian_day(dt_utc), lat, lon, b"W", swe.FLG_SIDEREAL | _FLAGS)
+    except swe.Error as e:
+        raise HouseError(f"ascendant undefined at latitude {lat}: {e}") from e
+    return ascmc[0]

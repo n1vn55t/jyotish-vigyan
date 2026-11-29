@@ -42,7 +42,7 @@ Each module ships with its tests and a rule file before the next one starts.
 | M0 | `core.time` | none | UTC instant, local sunrise and sunset, Hindu weekday (sunrise to sunrise) | Sunrise matches a reference within 1 minute for 5 cities |
 | M1 | `core.ephemeris` | M0 | Tropical and sidereal longitude, latitude and speed for 9 grahas; retrograde flag; true or mean node (config) | Within 1 arcsec of JPL Horizons (see `03`) |
 | M2 | `core.houses` | M1 | Whole-sign houses (Parashari, Lal Kitab) and Placidus cusps (KP) | Cusps match a reference within 1 arcmin; error above the Placidus latitude limit |
-| M3 | `parashari.chart` | M1, M2 | D1, nakshatra and pada, the divisional charts in scope | Positions agree with M1; varga formulas unit-tested |
+| M3 | `parashari.chart` | M1, M2 | D1, nakshatra and pada, and the divisional charts in scope (D1, D2, D3, D4, D7, D9, D10, D12, D16, D20, D24; decision D16) | Positions agree with M1; varga formulas unit-tested |
 | M4 | `parashari.panchang` | M0, M1 | Tithi, vara, nakshatra, yoga, karana at the query time | 3 reference dates |
 | M5 | `parashari.vimshottari` | M1 | MD, AD, PD, SD and PrD with start and end instants | Balance at birth correct to the minute vs reference |
 | M6 | `kp.coordinates` | M1, M2 | Sign, star, sub and sub-sub lord for any longitude; the 249-row table **derived in code**, not hardcoded | Table has exactly 249 rows; boundaries sum to 360° |
