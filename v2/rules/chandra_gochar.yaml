@@ -1,0 +1,10 @@
+rule_id: parashari.chandra_gochar
+system: parashari
+version: 1
+source: "docs/04 section 4.7: Vedha in gochara (adityaarsharma.com), Moon transit through houses (vedicmarga.com); both C-rated, to be confirmed against a classical text. Chandra bala (muhurta) is a different system and is not used"
+support: Majority
+data:
+  favourable_houses: [1, 3, 6, 7, 10, 11]
+  vedha: {1: 5, 3: 9, 6: 12, 7: 2, 10: 4, 11: 8}
+  vedha_exempt: [Mercury]   # Mercury does not cause vedha to the Moon
+  chandrashtama_house: 8
