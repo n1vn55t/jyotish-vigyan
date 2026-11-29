@@ -67,10 +67,10 @@ Matching, doshas (Kaalsarp, Manglik, Sade Sati), horary (1–249), muhurta (Chog
 {"birth": {"date": "1990-01-15", "time": "10:30:00", "tz": "Asia/Kolkata",
            "lat": 25.4358, "lon": 81.8463},
  "query_time": "2026-11-28T10:00:00+05:30",
- "judgment_place": {"lat": 28.6139, "lon": 77.2090},
+ "judgment_place": {"lat": 28.6139, "lon": 77.2090, "tz": "Asia/Kolkata"},
  "options": {"ayanamsha_kp": "KRISHNAMURTI", "node": "mean", "rp_profile": "ksk5"}}
 ```
-`judgment_place` is required for Ruling Planets and timing (`04` §4.5). The frontend gets it from browser geolocation or a city search. `tz` is an IANA name. Historical offsets come from the tz database, never from a fixed +5:30. Every option has a default from `06-open-decisions.md`.
+`judgment_place` (lat, lon and an IANA `tz`) is required for Ruling Planets and timing (`04` §4.5). The `tz` is needed because the Hindu weekday runs sunrise to sunrise and is named by the civil date at that place. The frontend gets it from browser geolocation or a city search. `tz` is an IANA name. Historical offsets come from the tz database, never from a fixed +5:30. Every option has a default from `06-open-decisions.md`.
 
 ## Licensing note
 Swiss Ephemeris is dual-licensed: AGPL, or a paid Swiss Ephemeris Professional License. A closed-source commercial web app needs the professional license, or the app's source must be published under AGPL. This has to be decided before launch.

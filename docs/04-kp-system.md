@@ -63,7 +63,7 @@ For an event with house group G, the **deciding cusp** is stored explicitly per 
 Rows marked "single source" must be signed off by the astrologer (decision D9) before M8 serves them.
 
 ## 4.5 Ruling Planets (M9)
-Ruling Planets (RP) are computed for **a moment and a place**: the judgment time (KP Astro, blog), at the place where the judgment is made (decision D3). The place is a **required input**. If it is missing, the endpoint returns an error and never silently uses the birthplace (`01`). They come from the ascendant and the Moon at that moment, plus the day lord.
+Ruling Planets (RP) are computed for **a moment and a place**: the judgment time (KP Astro, blog), at the place where the judgment is made (decision D3). The place is a **required input** with `lat`, `lon` and an IANA `tz` (the day lord needs the civil date at that place). If it is missing, the endpoint returns an error and never silently uses the birthplace (`01`). They come from the ascendant and the Moon at that moment, plus the day lord.
 
 **Components:**
 

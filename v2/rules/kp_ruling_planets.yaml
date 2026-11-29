@@ -1,0 +1,12 @@
+rule_id: kp.ruling_planets
+system: kp
+version: 1
+source: "docs/04 section 4.5: AstroSage KP Chapter 2 (B) for the 5-component order and retrograde rule; KP Astro and RVA (C) for the extended 7. Node-agency inclusion and rank are decision D5 (engineering choice)"
+support: Conflict
+data:
+  default_profile: ksk5
+  default_retro_rule: star_or_sub
+  profiles:
+    ksk5: [asc_star, asc_sign, moon_star, moon_sign, day]
+    ext7: [asc_sub, asc_star, moon_star, asc_sign, moon_sign, moon_sub, day]
+  retro_rules: [star, star_or_sub, "off"]
