@@ -32,6 +32,7 @@ Source: the standard KSK order (AstroSage KP Chapter 2; RVA agrees).
 Additional rules:
 - **Self-strength:** if no planet is in P's star, P gives the results of its own occupation and ownership strongly (Chapter 2; RVA tip).
 - **Nodes:** Rahu and Ketu act as agents. They signify, in addition to their own placement, the planets that conjoin them, the planets that aspect them, and the lord of the sign they occupy (Chapter 2; RVA). [Majority] The Four-Step text instead says nodes represent the lord of the house where they reside.
+- **Node agents exclude the opposite node.** Rahu and Ketu are always 7th from each other, so each would otherwise be the other's aspecting agent in every chart. This is an engineering choice, not a sourced rule (part of D6).
 - **Sub lords** are not used to *find* significators (Chapter 2). The Four-Step method uses them, so this is decision D7. The default follows KSK.
 
 ## 4.4 Cuspal sub lord promise (M8) [Majority]

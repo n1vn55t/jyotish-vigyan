@@ -1,0 +1,18 @@
+rule_id: kp.aspects
+system: kp
+version: 1
+source: "Parashari graha drishti: every planet aspects the 7th sign; Mars also 4th and 8th, Jupiter 5th and 9th, Saturn 3rd and 10th. Decision D6: aspect set and conjunction orb are open; Rahu and Ketu aspects differ between sources, so nodes use the 7th only until decided"
+support: Conflict
+data:
+  # Signs counted from the planet's own sign (1 = same sign).
+  aspects:
+    Sun: [7]
+    Moon: [7]
+    Mercury: [7]
+    Venus: [7]
+    Mars: [4, 7, 8]
+    Jupiter: [5, 7, 9]
+    Saturn: [3, 7, 10]
+    Rahu: [7]
+    Ketu: [7]
+  conjunction: same_sign
