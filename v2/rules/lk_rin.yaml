@@ -1,0 +1,15 @@
+rule_id: lal_kitab.rin
+system: lal_kitab
+version: 1
+source: "docs/05 section 5.7: mahadasha.com, astrologyrays.com, astroshastra.com, rin table PDF, MyGuru (C). Every row has one shape: enemies of the significator placed in its own houses; where sources conflict the variant that fits the shape is used (decision L6, sign-off pending). Replaces v1's home-made conditions"
+support: Majority
+data:
+  pitru:   {name: "Pitru rin",          significator: Jupiter, houses: [2, 5, 9, 12], planets: [Venus, Mercury, Rahu],        support: Majority}
+  matru:   {name: "Matru rin",          significator: Moon,    houses: [4],           planets: [Ketu],                       support: Majority}
+  stri:    {name: "Stri rin",           significator: Venus,   houses: [2, 7],        planets: [Sun, Moon, Rahu],            support: Majority}
+  swa:     {name: "Swa rin",            significator: Sun,     houses: [5],           planets: [Venus, Saturn, Rahu, Ketu],  support: Majority}
+  bhai:    {name: "Bhai / bandhu rin",  significator: Mars,    houses: [1, 8],        planets: [Mercury, Ketu],              support: Missing}
+  behen:   {name: "Behen / beti rin",   significator: Mercury, houses: [3, 6],        planets: [Moon],                       support: Missing}
+  nirdayi: {name: "Nirdayi / zalimana rin", significator: Saturn, houses: [10, 11],   planets: [Sun, Moon, Mars],            support: Conflict}
+  ajanma:  {name: "Ajanma rin",         significator: Rahu,    houses: [12],          planets: [Sun, Venus, Mars],           support: Missing}
+  kudrati: {name: "Kudrati / daivik rin", significator: Ketu,  houses: [6],           planets: [Moon, Mars],                 support: Missing}
