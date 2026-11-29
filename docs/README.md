@@ -22,7 +22,8 @@ A web app that produces a **full kundli** for any person, computed entirely from
 | 6 | [06-open-decisions.md](06-open-decisions.md) | Points where sources disagree. The project astrologer must decide these before the module is built |
 | 7 | [07-v1-gaps.md](07-v1-gaps.md) | What the old code got wrong and should not be copied |
 | 8 | [08-rule-review.md](08-rule-review.md) | Problems found in the rules and how each was resolved |
-| 9 | [sources.md](sources.md) | Every source used, and how reliable it is |
+| 9 | [09-v1-audit.md](09-v1-audit.md) | File-by-file audit of v1 against these docs: what to retire, refactor or defer; live v1 bugs; migration roadmap |
+| 10 | [sources.md](sources.md) | Every source used, and how reliable it is |
 
 ## How to read the rule docs
 Every rule is tagged with how well it is supported:
@@ -40,4 +41,4 @@ Code lives in `v2/` (the v1 app in `backend/` and `frontend/` is kept for refere
 |---|---|---|
 | M0 `core.time` | **Done** | 13 tests. Sunrise and sunset agree with an independent solver to within 5 s for 5 cities (acceptance was 1 min). Uses the Moshier ephemeris until `.se1` files are bundled |
 | M1 `core.ephemeris` | **Done** | 8 tests. 9 grahas, Lahiri / KP ayanamshas, mean or true node. Planets within 0.5″ of JPL Horizons on 5 dates, Moon 1.42″ with Moshier (spec 1″, open until `.se1` bundled). D1 and D13 still Open, so defaults are used |
-| M2 onward | Not started | |
+| M2 onward | Not started | Order and v1 sources in `09-v1-audit.md` §5. KP, gochar and Lal Kitab modules need their v1 audit first |

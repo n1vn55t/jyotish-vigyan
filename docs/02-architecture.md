@@ -44,7 +44,7 @@ Each module ships with its tests and a rule file before the next one starts.
 | M17 | `api` | all | `/chart`, `/kp`, `/lal-kitab`, `/ask`, `/timing` | Contract tests and `01` CI checks |
 | M18 | `frontend` | M17 | Kundli UI, chat, bilingual | Renders API output only |
 
-Matching, horary (1–249), muhurta and an LLM narrator come after M18. An LLM, if used, may only rephrase API evidence and must never add claims.
+Matching, doshas (Kaalsarp, Manglik, Sade Sati), horary (1–249), muhurta (Choghadiya) and an LLM narrator come after M18; each needs its own spec first. Which v1 file feeds which module is in `09-v1-audit.md` §5. A module whose v1 source is not yet audited (KP, gochar, Lal Kitab, ask) is audited before it is built. An LLM, if used, may only rephrase API evidence and must never add claims.
 
 ## Input contract (all endpoints)
 ```json

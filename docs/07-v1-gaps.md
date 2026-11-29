@@ -18,5 +18,19 @@ Found by reading the v1 code on `main` (graphify map: `graphify-out/GRAPH_REPORT
 | Q&A "favourability %" | Heuristic percentage | Looks like a probability; it is not | Show matched rules and periods, not a percentage, unless a formula is documented |
 | Remedy text | Some English remedies contain Hindi words; some remedies keyed to topic | Not tied to a firing rule | Remedy per (planet, house, condition) |
 | Mixed systems | KP, Nadi and Lal Kitab blended in single engines | Hard to verify | One package per system (`02`) |
+| Judgment place | `predict_event` passes the birthplace as the KP judgment place; query time defaults to 12:00 UTC | Silent fallback (K13) | `judgment_place` and `query_time` required |
+| Remedy place | Choghadiya and sunrise for remedies computed at the birthplace | Wrong place (LK9) | User's current location (`05` §5.10) |
+| Sunrise fallback | Pure-Python hour angle, or a fixed 06:00–18:00 day, when sunrise fails | Silent fallback | Raise (`core.time`) |
+| Planet record shape | No `sign` key; consumers default to Aries | Manglik and Sade Sati wrong for everyone (`09` §4 B1) | One typed record per graha from M1/M3; missing fields raise |
+| Ascendant type | Integer in one module, sign name in another; mismatch caught and replaced by Aries | Progeny houses wrong for everyone (`09` §4 B2) | One representation; no `except ValueError` default |
+| Rahu ayanamsha | Planets use true Lahiri, Rahu uses mean Lahiri and a linear node | Rahu offset up to about 17″ (`09` §4 B3) | All 9 grahas from one Swiss call path (M1) |
+| Dasha depth and instant | 4 levels; target date truncated to 00:00 UTC | No PrD; sub-day lookups wrong | 5 levels at an aware instant (M5) |
+| Dasha coupling | Vimshottari module reads Lal Kitab statuses | Cross-system import | No imports between systems |
+| Progeny engine | Fertility score, gender percentages, guessed child count, same remedies for all | Static and heuristic output (`01`) | Retired; not ported |
+| Duplicate D9 | Two separate navamsha implementations plus generated prose | Can disagree; orphan text | One varga implementation (M3) |
+| Generic remedy | Matching emits a `maintenance` remedy when nothing fired | Remedy without a condition | Remedies only from a fired rule |
+| LLM router | `ai_router` mounted in the main app | LLM before M18 | LLM after M18, rephrasing evidence only |
 
-Reusable from v1, after review: Swiss Ephemeris wrapper, Vimshottari engine, city geocoder and SQLite database, `NorthChart.jsx`, bilingual `i18n.jsx`, chat UI shell.
+The file-by-file audit, with what to retire, refactor or defer, is in `09-v1-audit.md`.
+
+Reusable from v1, after review: Vimshottari balance and subperiod arithmetic, BPHS varga formulas and Pushkar navamsha logic, city geocoder and SQLite database, `NorthChart.jsx`, bilingual `i18n.jsx`, chat UI shell.

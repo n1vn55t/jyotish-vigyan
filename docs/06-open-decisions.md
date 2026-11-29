@@ -41,3 +41,4 @@ A module may not ship to clients while one of its decisions is Open or Blocking.
 2. Printouts from KP software for 3 test charts, to fix D1, D4–D8 and D13.
 3. The panchang they follow, for D2.
 4. A Swiss Ephemeris licensing decision (see `02`).
+5. Whether v1 is live for clients. If it is, the three bugs in `09` §4 need a hotfix or v1 should be taken offline. This does not affect v2.
