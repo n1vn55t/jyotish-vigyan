@@ -50,3 +50,19 @@ def positions(dt_utc: datetime, ayanamsha_name: str = "LAHIRI", node: str = "mea
                      "speed": speed, "retrograde": speed < 0}
     return {"grahas": grahas, "ayanamsha": {"name": ayanamsha_name, "value": ayan},
             "node": node, "ephemeris": EPHEMERIS, "jd_ut": jd}
+
+
+def longitude(dt_utc: datetime, body: str, ayanamsha_name: str = "LAHIRI", node: str = "mean") -> float:
+    """Sidereal longitude of one graha. Cheaper than `positions` for transit scans; same numbers."""
+    if body not in GRAHAS:
+        raise EphemerisError(f"unknown graha {body!r}")
+    if dt_utc.tzinfo is None:
+        raise EphemerisError("dt_utc must be timezone-aware")
+    jd = julian_day(dt_utc)
+    if body in ("Rahu", "Ketu"):
+        if node not in _NODES:
+            raise EphemerisError(f"node must be 'mean' or 'true', got {node!r}")
+        lon = swe.calc_ut(jd, _NODES[node], _FLAGS)[0][0] + (180 if body == "Ketu" else 0)
+    else:
+        lon = swe.calc_ut(jd, _IDS[body], _FLAGS)[0][0]
+    return (lon - ayanamsha(dt_utc, ayanamsha_name)) % 360

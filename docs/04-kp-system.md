@@ -149,6 +149,8 @@ This is reported alongside KP, not mixed into it. The Moon's transit house is co
 - Chandra bala (a muhurta table) uses a different house set and is not the same thing. Do not merge the two.
 
 ## 4.8 Timing output (M10)
+Layering: `kp.timing` takes the dasha timeline (nested `{lord, start, end, sub}` to at least 3 levels) as an argument. The API layer builds it from `parashari.vimshottari` and passes it in, because systems must not import each other (`02`).
+
 ```json
 {"event": "marriage", "promise": "promised",
  "fruitful_significators": ["Venus", "Moon", "Mercury"],
