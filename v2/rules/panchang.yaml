@@ -1,0 +1,12 @@
+rule_id: parashari.panchang
+system: parashari
+version: 1
+source: "BPHS and standard panchang texts: tithi = 12 deg of Moon-Sun elongation (30 per month), nakshatra = Moon's 13d20m, yoga = (Sun+Moon sidereal) per 13d20m, karana = 6 deg of elongation (60 per month: Kimstughna fixed at the start, 7 movable repeated 8 times, then Shakuni, Chatushpada, Naga)"
+support: Agreed
+data:
+  tithi_names: [Pratipada, Dwitiya, Tritiya, Chaturthi, Panchami, Shashthi, Saptami, Ashtami, Navami, Dashami, Ekadashi, Dwadashi, Trayodashi, Chaturdashi, Purnima]
+  amavasya_name: Amavasya
+  yoga_names: [Vishkambha, Priti, Ayushman, Saubhagya, Shobhana, Atiganda, Sukarma, Dhriti, Shula, Ganda, Vriddhi, Dhruva, Vyaghata, Harshana, Vajra, Siddhi, Vyatipata, Variyana, Parigha, Shiva, Siddha, Sadhya, Shubha, Shukla, Brahma, Indra, Vaidhriti]
+  karana_first: Kimstughna
+  karana_movable: [Bava, Balava, Kaulava, Taitila, Gara, Vanija, Vishti]
+  karana_last: [Shakuni, Chatushpada, Naga]
