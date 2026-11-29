@@ -1,9 +1,24 @@
 # 2. Architecture and modules
 
 ## Stack
-- **Backend:** Python 3.12, FastAPI, `pyswisseph`. Every calculation lives here.
-- **Frontend:** React and Vite, bilingual (hi/en). It renders only what the API returns and contains no astrology logic.
-- **Rule data:** `backend/rules/*.yaml`, versioned and with sources (see `01-data-policy.md`).
+Three technologies, each with one job (decision of 2026-11-29):
+
+| Tier | Technology | Owns | Must not |
+|---|---|---|---|
+| Customer-facing | **React** (Vite), bilingual hi/en | Kundli UI, forms, charts, chat shell | Contain astrology logic or invent text; it renders API output only |
+| Basic services | **Node.js** | Public HTTP entry point (gateway), request validation of shape, auth and sessions, saved profiles, city search, rate limiting, serving the React build, calling the Python service | Compute any astrological value, hold rule data, or fall back to its own calculation when Python fails (it returns the Python error) |
+| Compute | **Python 3.12**, FastAPI, `pyswisseph` | Every calculation and rule: `core/`, `systems/*`, `rules/*.yaml`, evidence envelope, CI policy checks | Handle users, sessions or storage |
+
+```
+Browser (React)  ->  Node.js gateway  ->  Python compute service (FastAPI, internal only)
+                      auth, profiles,       /chart /kp /lal-kitab /ask /timing
+                      city search           (the `api/` layer below)
+```
+- The Python service is not exposed to the internet. Only Node calls it.
+- Node passes the input contract (below) through unchanged after a shape check. It adds the caller's identity for saved profiles, never astrological fields. `judgment_place` and `query_time` come from the browser and are forwarded as given.
+- The API contract between Node and Python is the `api/` module (M17) and is covered by contract tests. Node has no copy of the rules, so a rule change needs no Node release.
+- Rule data lives in `v2/rules/*.yaml`, read by Python only.
+- Licensing: only the Python service links Swiss Ephemeris, so AGPL scope (see Licensing note) is the Python service and what it is combined with.
 
 ## Layering
 Layers only depend downward.
@@ -41,8 +56,9 @@ Each module ships with its tests and a rule file before the next one starts.
 | M14 | `lal_kitab.rin` | M12, rules | Debts present, with the triggering planets and houses | One test per rin |
 | M15 | `lal_kitab.varshphal` | M12, **120-year table** | Annual chart for running year 1–120 | **Blocked** until the table is digitised from source (see `05`) |
 | M16 | `lal_kitab.remedies` | M12–M15 | Remedies tied to the condition that fired, with timing rules | Every remedy references a rule_id |
-| M17 | `api` | all | `/chart`, `/kp`, `/lal-kitab`, `/ask`, `/timing` | Contract tests and `01` CI checks |
-| M18 | `frontend` | M17 | Kundli UI, chat, bilingual | Renders API output only |
+| M17 | `api` (Python, FastAPI, internal) | all | `/chart`, `/kp`, `/lal-kitab`, `/ask`, `/timing` | Contract tests and `01` CI checks |
+| M17b | `gateway` (Node.js) | M17 | Public entry point, auth, saved profiles, city search, rate limiting, proxy to M17 | Proxy returns Python errors unchanged; contract test against M17; no astrological field produced in Node |
+| M18 | `frontend` (React) | M17b | Kundli UI, chat, bilingual | Renders API output only |
 
 Matching, doshas (Kaalsarp, Manglik, Sade Sati), horary (1–249), muhurta (Choghadiya) and an LLM narrator come after M18; each needs its own spec first. Which v1 file feeds which module is in `09-v1-audit.md` §5. A module whose v1 source is not yet audited (KP, gochar, Lal Kitab, ask) is audited before it is built. An LLM, if used, may only rephrase API evidence and must never add claims.
 

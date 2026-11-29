@@ -34,6 +34,9 @@ Every rule is tagged with how well it is supported:
 
 The research behind these docs used practitioner sites, KP study material and the Swiss Ephemeris documentation. No primary text was available online for the Lal Kitab 1952 edition or the KP Readers. Those books are the final authority, and anything marked Conflict or Missing should be checked against them.
 
+## Stack
+React (customer-facing UI), Node.js (gateway, auth, profiles, basic services), Python (all computation). See `02-architecture.md`.
+
 ## Build status
 Code lives in `v2/` (the v1 app in `backend/` and `frontend/` is kept for reference only). Run tests from the repo root: `backend/.venv/bin/python -m unittest discover -s v2/tests -t .`
 
@@ -41,4 +44,5 @@ Code lives in `v2/` (the v1 app in `backend/` and `frontend/` is kept for refere
 |---|---|---|
 | M0 `core.time` | **Done** | 13 tests. Sunrise and sunset agree with an independent solver to within 5 s for 5 cities (acceptance was 1 min). Uses the Moshier ephemeris until `.se1` files are bundled |
 | M1 `core.ephemeris` | **Done** | 8 tests. 9 grahas, Lahiri / KP ayanamshas, mean or true node. Planets within 0.5″ of JPL Horizons on 5 dates, Moon 1.42″ with Moshier (spec 1″, open until `.se1` bundled). D1 and D13 still Open, so defaults are used |
-| M2 onward | Not started | Order and v1 sources in `09-v1-audit.md` §5. KP, gochar and Lal Kitab modules need their v1 audit first |
+| M2 `core.houses` | **Done** | 8 tests. Whole-sign and Placidus (KP ayanamsha applied to cusps). Cusps within 0.31′ of an independent semi-arc solver on 5 charts (spec 1′). Polar latitudes raise `PlacidusUndefinedError` |
+| M3 onward | Not started | Order and v1 sources in `09-v1-audit.md` §5. KP, gochar and Lal Kitab modules need their v1 audit first |

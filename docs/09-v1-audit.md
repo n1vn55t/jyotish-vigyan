@@ -120,7 +120,8 @@ Three root causes, four wrong outputs. They matter only if v1 is serving users; 
 | M12–M14 | `systems/lal_kitab/*` | Audit first | `lalKitabEngine/` | L1, L3–L6, L11 | Teva mapping; one-way aspect and sleeping tests; 9 rins |
 | M15 | `systems/lal_kitab/varshphal.py` | **Blocked** | do not port the rotation | **L10** | Each year a permutation of 1–12; worked example from the book |
 | M16 | `systems/lal_kitab/remedies.py` | Audit first | condition-bound remedies only, to YAML | L9 | Every remedy has a `rule_id`; daytime at the user's current location |
-| M17 | `api/*` | To build | rebuild; retire `main.py` heuristics | all of the above | Contract tests and the 5 CI checks in `01` |
+| M17 | `api/*` (Python, internal) | To build | rebuild; retire `main.py` heuristics | all of the above | Contract tests and the 5 CI checks in `01` |
+| M17b | `gateway/` (Node.js) | To build | new; v1 has no Node tier | none | Proxy contract test; no computed astrology field |
 | M18 | `frontend/` | After M17 | reuse `NorthChart.jsx`, `i18n.jsx`, chat shell | none | No astrology logic; renders API evidence only |
 | After M18 | matching, doshas and muhurta, horary, LLM | Deferred | `matching_engine`, `dosha_muhurta_engine`, `gemini_interpreter` | to be specified | LLM only rephrases API evidence |
 
