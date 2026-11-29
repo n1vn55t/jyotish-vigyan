@@ -96,7 +96,9 @@ class Masnui(unittest.TestCase):
         # Sun+Venus -> Jupiter, Sun+Jupiter -> Moon, Venus+Jupiter -> Saturn; none combine again with a third
         self.assertEqual(pairs, sorted([("Sun", "Jupiter", "Moon"), ("Sun", "Venus", "Jupiter"),
                                         ("Jupiter", "Venus", "Saturn")]))
-        self.assertEqual(len(r["masnui"]), 3)
+        self.assertEqual(len([m for m in r["masnui"] if m["house"] == 5]), 3)
+        # the parked Rahu + Ketu pair (impossible in a real chart) is reported but flagged
+        self.assertEqual([m["possible"] for m in r["masnui"] if m["house"] == 2], [False])
 
     def test_different_houses_form_nothing(self):
         self.assertEqual([m for m in analyse(hs(Sun=5, Venus=6))["masnui"] if {"Sun", "Venus"} == set(m["planets"])], [])
