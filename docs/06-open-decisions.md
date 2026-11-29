@@ -25,6 +25,7 @@ A module may not ship to clients while one of its decisions is Open or Blocking.
 | D14 | M9 | Retrograde rejection scope | `star_or_sub`, nodes excluded | Resolved | Chapter 2 (B source); node exclusion follows from nodes always being retrograde |
 | D15 | M8 | Negating houses | 12th from each group house, minus group houses | Resolved | Reproduces Chapter 2's job negation 1, 5, 9 |
 | D16 | M3 | Divisional charts in scope: D1, D2, D3, D4, D7, D9, D10, D12, D16, D20, D24 (the v1 set); formulas checked against BPHS ch.6 itself; D30, D40, D45, D60 left out | v1 set | Open | No source text read; formulas match standard BPHS from memory only (`rules/vargas.yaml` is tagged Majority) |
+| D17 | M5 | Dasha year length: 365.25 days (default), 360, or 365.2422 | 365.25 | Open | A convention; software differs by days over a life. Set in `rules/vimshottari.yaml` |
 | L1 | M12 | Teva house = house from ascendant | house from ascendant | Open (confirm) | Standard practice |
 | L2 | M12 | Pakka ghar of Mercury, Jupiter, Saturn | Paramarsh table | Resolved | Corroborated by the rin pattern |
 | L3 | M12 | Rahu and Ketu exalted and debilitated houses | none until sourced | Open | Sources vary |

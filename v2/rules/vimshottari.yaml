@@ -1,0 +1,10 @@
+rule_id: parashari.vimshottari
+system: parashari
+version: 1
+source: "BPHS ch.46 (Vimshottari, 120 years, Ketu-Venus-Sun-Moon-Mars-Rahu-Jupiter-Saturn-Mercury). Year length is a convention: 365.25 days is the common choice (decision D17)"
+support: Majority
+data:
+  order: [Ketu, Venus, Sun, Moon, Mars, Rahu, Jupiter, Saturn, Mercury]
+  years: {Ketu: 7, Venus: 20, Sun: 6, Moon: 10, Mars: 7, Rahu: 18, Jupiter: 16, Saturn: 19, Mercury: 17}
+  year_days: 365.25
+  levels: [mahadasha, antardasha, pratyantardasha, sookshma, prana]
