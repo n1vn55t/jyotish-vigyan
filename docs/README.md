@@ -39,4 +39,5 @@ Code lives in `v2/` (the v1 app in `backend/` and `frontend/` is kept for refere
 | Module | Status | Notes |
 |---|---|---|
 | M0 `core.time` | **Done** | 13 tests. Sunrise and sunset agree with an independent solver to within 5 s for 5 cities (acceptance was 1 min). Uses the Moshier ephemeris until `.se1` files are bundled |
-| M1 onward | Not started | |
+| M1 `core.ephemeris` | **Done** | 8 tests. 9 grahas, Lahiri / KP ayanamshas, mean or true node. Planets within 0.5″ of JPL Horizons on 5 dates, Moon 1.42″ with Moshier (spec 1″, open until `.se1` bundled). D1 and D13 still Open, so defaults are used |
+| M2 onward | Not started | |
