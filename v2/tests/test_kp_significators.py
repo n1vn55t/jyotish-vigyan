@@ -48,7 +48,7 @@ class PlanetLevels(unittest.TestCase):
         # Aspectors of Virgo: Saturn 7th from Pisces = Virgo.
         self.assertEqual(rahu["agency"]["agents"], ["Mercury", "Saturn"])
         own = houses_signified(rahu, include_agency=False)
-        self.assertEqual(own, [1, 6])  # star lord Moon in house 1, Rahu in 6, owns none
+        self.assertEqual(own, [1, 6, 4])  # star lord Moon sits in 1; Rahu in 6; Moon owns Cancer = 4; Rahu owns none
         self.assertGreater(len(houses_signified(rahu)), len(own))
         self.assertNotIn("agency", R["planets"]["Moon"])
 
