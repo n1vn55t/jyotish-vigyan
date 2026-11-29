@@ -1,0 +1,14 @@
+rule_id: lal_kitab.masnui
+system: lal_kitab
+version: 1
+source: "docs/05 section 5.6: lalkitab1952.blogspot.com (C). The list is known to be incomplete; the full list must come from the book (decision L5)"
+support: Majority
+data:
+  # unordered pair in one house -> the artificial planet it acts as
+  - {pair: [Sun, Venus],     acts_as: Jupiter}
+  - {pair: [Mercury, Venus], acts_as: Sun}
+  - {pair: [Sun, Jupiter],   acts_as: Moon}
+  - {pair: [Jupiter, Rahu],  acts_as: Mercury}
+  - {pair: [Venus, Jupiter], acts_as: Saturn, note: "Ketu-like"}
+  # Listed by sources but impossible in a natal chart: Rahu and Ketu are always 180 degrees apart.
+  - {pair: [Rahu, Ketu],     acts_as: Venus, possible: false}

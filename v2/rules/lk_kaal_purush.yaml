@@ -1,0 +1,8 @@
+rule_id: lal_kitab.kaal_purush
+system: lal_kitab
+version: 1
+source: "docs/05 section 5.1: Paramarsh and Nakshtratak (C). House n is treated as the n-th sign from Aries; its lord is that sign's lord. Reading 'house from ascendant' awaits sign-off (decision L1)"
+support: Majority
+data:
+  house_lords: {1: Mars, 2: Venus, 3: Mercury, 4: Moon, 5: Sun, 6: Mercury, 7: Venus, 8: Mars, 9: Jupiter, 10: Saturn, 11: Saturn, 12: Jupiter}
+  house_signs: [Aries, Taurus, Gemini, Cancer, Leo, Virgo, Libra, Scorpio, Sagittarius, Capricorn, Aquarius, Pisces]

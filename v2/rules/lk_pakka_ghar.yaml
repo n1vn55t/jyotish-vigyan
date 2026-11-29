@@ -1,0 +1,15 @@
+rule_id: lal_kitab.pakka_ghar
+system: lal_kitab
+version: 1
+source: "docs/05 section 5.2: Paramarsh table, corroborated for Jupiter (2,5,9,12) and Saturn (10,11) by the rin pattern. Variants not used: Mercury 7 only, Jupiter 2,5,9,11, Saturn 10 only. v1's Mercury = 1 has no source (decision L2)"
+support: Resolved
+data:
+  Sun: [1]
+  Moon: [4]
+  Mars: [3, 8]
+  Mercury: [6, 7]
+  Jupiter: [2, 5, 9, 12]
+  Venus: [7]
+  Saturn: [8, 10, 11]
+  Rahu: [12]
+  Ketu: [6]

@@ -1,0 +1,15 @@
+rule_id: lal_kitab.aspects
+system: lal_kitab
+version: 1
+source: "docs/05 section 5.4: Himalaya Vedic World and Sushmajee (C). Only rows marked Agreed are served by default. v1's extra aspects (5->11, 9->3/5, 11->3/5, 12->6/8) are not in any source found and are not included. One-way from the listed house (decision L11)"
+support: Majority
+data:
+  # from_house: {to: [houses], strength: percent, support}
+  1: {to: [7],      strength: 100, support: Agreed}
+  4: {to: [10],     strength: 100, support: Agreed}
+  3: {to: [9, 11],  strength: 50,  support: Agreed}
+  5: {to: [9],      strength: 50,  support: Agreed}
+  6: {to: [12],     strength: 25,  support: Agreed}
+  # Conflict rows: not served unless include_conflict is set (decision L4)
+  2: {to: [6],      strength: 25,  support: Conflict}   # some sources: 6 and 12
+  8: {to: [2],      strength: 100, support: Conflict}   # "ulti" aspect; some sources say 25
