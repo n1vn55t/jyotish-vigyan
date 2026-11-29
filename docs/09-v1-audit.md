@@ -93,6 +93,9 @@ This is the requirement supplied on 2026-11-29: an audit of the v1 backend again
 - `google-genai` is not needed until the LLM narrator, after M18.
 - `httpx2` is listed; `httpx` (used by FastAPI's `TestClient`) was probably intended. Check before v1 is reinstalled anywhere.
 
+### 3.10 `kp_engine.get_kp_coordinate` (partial audit of `kp_engine.py`)
+Checked during M6: sign lord, star lord, sub lord and sub-sub lord agree with the v2 derived table on 200,000 random longitudes (0 differences). The rest of `kp_engine.py` (significators, Ruling Planets, CSL, timing, `calculate_kp_ayanamsha` = Lahiri − 6′) is still to be audited before M7–M10.
+
 ## 4. Live bugs in v1 (verified)
 
 Three root causes, four wrong outputs. They matter only if v1 is serving users; v2 does not inherit them because none of this code is ported.
