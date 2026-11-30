@@ -83,6 +83,24 @@ class Shape(unittest.TestCase):
                     checked += 1
         self.assertGreater(checked, 10)
 
+    def test_guide_names_the_deciding_planet_and_the_period_lords(self):
+        upcoming = [self.R["present"]] + self.R["future"]
+        for ev, e in self.R["events"].items():
+            g = e["guide"]
+            self.assertEqual(g["decider"], e["csl"], ev)
+            want_sup, want_obs = [], []
+            for per in upcoming:
+                for m in per["matters"]:
+                    if m["event"] == ev:
+                        if m["activates"]:
+                            want_sup += [per["mahadasha"]["lord"], per["antardasha"]["lord"]]
+                        want_obs += m["negated_by"]
+            self.assertEqual(g["supporting"], list(dict.fromkeys(want_sup)), ev)
+            self.assertEqual(g["obstructing"], list(dict.fromkeys(want_obs)), ev)
+            self.assertTrue(set(g["supporting"] + g["obstructing"] + [g["decider"]]) <= set(self.R["lal_kitab"]["placements"]))
+            if e["promise"] not in ("promised", "mixed"):  # no periods are read for an unsupported matter
+                self.assertEqual((g["supporting"], g["obstructing"]), ([], []), ev)
+
     def test_remedy_planets_are_exactly_the_negating_lords(self):
         for per in self.R["future"] + [self.R["present"]]:
             self.assertEqual(per["remedy_planets"], sorted({l for m in per["matters"] for l in m["negated_by"]}))

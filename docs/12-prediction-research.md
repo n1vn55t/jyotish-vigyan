@@ -213,3 +213,34 @@ The owner asked: for the good and bad that is coming, which Lal Kitab remedy app
 - varshphal (L10);
 - the other 6 events (D9);
 - Jupiter and Saturn transit timing (D10).
+
+---
+
+## 12.7 Practices for good and bad outcomes, and why they are tied to KP planets, not Lal Kitab houses
+Reported on 2026-11-30: a promised, a mixed and an unsupported matter all ended in the same short line, with nothing to do or avoid.
+
+**What changed.** Every area now shows a verdict-specific heading and practices split into "What to do" and "What to avoid and keep in mind": *keep it strong* (promised), *tilt it your way* (mixed), *ease it* (denied) or *keep things steady* (not clear). The Timing tab gives a different message for each case: no support (no date given), supported but no matching period in range (with the reason: ruling planets change daily), or no fruitful planet.
+
+**Which planets the practices are for** (`/predict` `events[ev].guide`):
+- the **decider**: the cuspal sub lord, which decides the matter in KP;
+- the **supporting** planets: lords of coming periods where every lord signifies the matter;
+- the **obstructing** planets: lords of coming periods that signify a negating house.
+Their Lal Kitab remedies come from `rules/lk_house_<Planet>.yaml` by the planet's teva house (L12 provisional). An unsupported matter shows only the decider.
+
+**Why not "the Lal Kitab house for marriage, job, …".** Three sources were compared (AstroSage twelve-houses page, astroavastha, astrobix):
+
+| Area | AstroSage | astroavastha | Verdict |
+|---|---|---|---|
+| Children | 5th | 5th | agree |
+| Money | 2nd, 11th | 2nd, 11th (also 6th, 8th, 12th) | agree on 2nd and 11th |
+| Marriage | not stated for any house (7th is "family affairs") | 7th | conflict |
+| Job | not stated (10th is "foundation of luck") | 10th, 6th | partly |
+| Home and property | not stated | 4th | conflict |
+| Foreign travel | not covered | 9th, 12th | one source |
+| Education | 1st, 2nd | 5th, 9th | conflict |
+| Court cases | 8th ("death and justice") | 6th | conflict |
+| Health | 3rd | 6th, 1st | partly |
+
+The AstroSage text reads differently from textbook house meanings, so no area-to-house mapping was built. It would be invented. If the astrologer supplies one from the 1952 book it becomes a rules file and `guide` can add the planets in that house (new decision L15). astrobix gave only planet associations, not life areas.
+
+**Decision D20 (extended).** Linking KP planets to Lal Kitab practices is a product decision with no source behind it; it is labelled provisional in the page and needs the astrologer's confirmation.

@@ -3,7 +3,7 @@ import NorthChart from './NorthChart.jsx'
 import { BirthForm } from './Form.jsx'
 import { LanguageToggle } from './i18n.jsx'
 import { SIGNS } from './labels.js'
-import { Prediction } from './Predict.jsx'
+import { Guidance, Prediction } from './Predict.jsx'
 import { Chip, Logo, TONE, Table, api, day, useT, when } from './ui.jsx'
 
 const dms = (x) => { const d = x % 30, m = (d % 1) * 60; return `${Math.floor(d)}° ${String(Math.floor(m)).padStart(2, '0')}′ ${String(Math.floor((m % 1) * 60)).padStart(2, '0')}″` }
@@ -175,11 +175,11 @@ export function Remedies({ rem }) {
   )
 }
 
-export function Timing({ request, events }) {
+export function Timing({ request, events, pred, initialEvent = 'marriage', initialOut = null }) {  // initial*: tests only
   const { T, P, lang } = useT()
-  const [event, setEvent] = useState('marriage')
+  const [event, setEvent] = useState(initialEvent)
   const [days, setDays] = useState(365)
-  const [out, setOut] = useState(null)
+  const [out, setOut] = useState(initialOut)
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
   const run = async () => {
@@ -202,18 +202,26 @@ export function Timing({ request, events }) {
       {err && <p className="warn err">{T('error')}: {err}</p>}
       {out && (
         <>
-          <p><b>{T(out.event)}</b> <Chip tone={TONE[out.promise]}>{T(out.promise)}</Chip> · {T('fruitful')}: {out.fruitful_significators.map(P).join(', ') || '–'}</p>
-          {out.reason && <p>{T(out.reason === 'not_promised' ? 'no_date_not_promised' : out.reason)}</p>}
-          {out.windows.length === 0 && !out.reason && <p>{T('no_windows')}</p>}
+          <p><b>{T(out.event)}</b> <Chip tone={TONE[out.promise]}>{T(`status_${out.promise}`)}</Chip> · {T('fruitful')}: {out.fruitful_significators.map(P).join(', ') || '–'}</p>
+          <p className="cap">{T(`plain_${out.promise}`)}</p>
+          {out.reason === 'not_promised' && <p className="note">{T('no_date_denied')}</p>}
+          {out.reason === 'no_fruitful_significator' && <p className="note">{T('no_fruitful_significator')}. {T('rp_hint')}</p>}
+          {!out.reason && out.windows.length === 0 && <p className="note">{T('no_window_in_range', { days })} {T('rp_hint')}</p>}
           {out.windows.map((w, i) => (
             <div key={i} className="kp-row">
-              <b>{T('dba')}: {P(w.dasha)} – {P(w.bhukti)} – {P(w.antara)}</b> · {day(w.from, lang)} → {day(w.to, lang)} · {T('narrowed_to')}: {w.narrowed_to}
+              <b>{T('dba')}: {P(w.dasha)} – {P(w.bhukti)} – {P(w.antara)}</b> · {day(w.from, lang)} → {day(w.to, lang)} · {T('narrowed_to')}: {T(`narrow_${w.narrowed_to}`)}
               {w.moon_transits.length > 0 && (
                 <Table head={[T('moon_transits'), '', T('sign_lord'), T('star_lord'), T('sub_lord')]}
                   rows={w.moon_transits.slice(0, 5).map((m) => [when(m.from, lang), when(m.to, lang), P(m.sign_lord), P(m.star_lord), P(m.sub_lord)])} />
               )}
             </div>
           ))}
+        </>
+      )}
+      {pred?.events[event] && (
+        <>
+          <h3 style={{ marginTop: 20 }}>{T(`step_do_${pred.events[event].promise}`)}</h3>
+          <Guidance ev={event} r={pred} />
         </>
       )}
     </div>
@@ -284,7 +292,7 @@ export default function App({ preload = null }) {  // preload: ready-made data f
                 {tab === 'varga' && <Vargas chart={data.chart} />}
                 {tab === 'kp' && <KP kp={data.kp} />}
                 {tab === 'lk' && <LalKitab lk={data.lk} />}
-                {tab === 'timing' && <Timing request={request} events={Object.keys(data.kp.result.promise)} />}
+                {tab === 'timing' && <Timing request={request} events={Object.keys(data.kp.result.promise)} pred={data.pred.result} />}
               </>
             )}
             <footer className="sub">

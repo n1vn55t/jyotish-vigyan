@@ -17,7 +17,7 @@ const merged = (pers) => {
   return out.map(([a, b]) => [new Date(a).toISOString(), new Date(b).toISOString()])
 }
 
-function Remedy({ pl }) {
+export function Remedy({ pl }) {
   const { T, P, lang } = useT()
   const line = (r, i) => (
     <li key={i}>{r[lang]}{' '}
@@ -58,6 +58,37 @@ function Fine({ ev, request }) {
   )
 }
 
+// Practices for an area: the planet that decides it in KP, the planets that support it and the ones that work against it.
+export function Guidance({ ev, r }) {
+  const { T, P, lang } = useT()
+  const e = r.events[ev]
+  const g = e.guide
+  const upcoming = [r.present, ...r.future]
+  const when = (p) => merged(upcoming.filter((per) => per.matters.some((m) => m.event === ev && m.negated_by.includes(p))))
+    .map(([a, b]) => `${month(a, lang)} – ${month(b, lang)}`).join(', ')
+  // one card per planet; a planet that is both decider and obstacle shows once under the strongest role
+  const roles = []
+  const add = (p, role) => { if (!roles.some((x) => x.p === p)) roles.push({ p, role }) }
+  add(g.decider, 'decider'); g.obstructing.forEach((p) => add(p, 'obstruct')); g.supporting.forEach((p) => add(p, 'support'))
+  return (
+    <div>
+      <p className="note">{T(`guide_head_${e.promise}`)}</p>
+      {roles.map(({ p, role }) => (
+        <div key={p}>
+          <p className="sub" style={{ marginBottom: 0 }}>
+            <Chip tone={role === 'obstruct' ? 'mixed' : role === 'support' ? 'good' : 'gold'}>
+              {role === 'obstruct' ? T('role_obstruct', { when: when(p) }) : T(`role_${role}`)}
+            </Chip>
+          </p>
+          <Remedy pl={r.lal_kitab.placements[p]} />
+        </div>
+      ))}
+      <p className="sub">{T('one_at_a_time')}</p>
+      <p className="sub">{T('guide_basis')}</p>
+    </div>
+  )
+}
+
 const Step = ({ n, title, children }) => (
   <section className="step"><h3><i>{n}</i>{title}</h3>{children}</section>
 )
@@ -70,12 +101,6 @@ export function Detail({ ev, r, request }) {
   const t = e.timing
   const upcoming = [r.present, ...r.future]
   const past = [...r.past].filter((p) => p.matters.some((m) => m.event === ev && m.activates)).reverse().slice(0, 6)
-  // planets whose period works against this area, with when they run (remedies follow these planets)
-  const blockers = {}
-  upcoming.forEach((per) => per.matters.filter((m) => m.event === ev).forEach((m) => m.negated_by.forEach((p) => {
-    (blockers[p] ??= []).push(per)
-  })))
-  const planets = Object.keys(blockers)
   return (
     <div className={`card detail a-${ev}`}>
       <div className="detail-head">
@@ -91,8 +116,8 @@ export function Detail({ ev, r, request }) {
       </Step>
 
       <Step n="2" title={T('step_when')}>
-        {!t && <p className="note">{T(e.timing_reason === 'not_promised' ? 'no_date_not_promised' : e.timing_reason)}</p>}
-        {t && t.windows.length === 0 && <p className="note">{T(t.reason ?? 'no_window')}</p>}
+        {!t && <p className="note">{T(e.timing_reason === 'not_promised' ? 'no_date_denied' : e.timing_reason)}</p>}
+        {t && t.windows.length === 0 && <p className="note">{t.reason ? T(t.reason) : T('no_window_years', { n: r.years_ahead })} {T('rp_hint')}</p>}
         {t && t.windows.slice(0, 3).map((w, i) => (
           <Win key={i} sub={<><PlanetTag planet={w.dasha} /> › <PlanetTag planet={w.bhukti} /> › <PlanetTag planet={w.antara} /></>}>
             {day(w.from, lang)} – {day(w.to, lang)}
@@ -117,15 +142,8 @@ export function Detail({ ev, r, request }) {
         })}
       </Step>
 
-      <Step n="4" title={T('step_do')}>
-        {planets.length === 0 && <p className="note">{T('no_obstacle')}</p>}
-        {planets.map((p) => (
-          <div key={p}>
-            <p className="sub" style={{ marginBottom: 0 }}>{T('remedy_because', { planet: P(p), when: merged(blockers[p]).map(([a, b]) => `${month(a, lang)} – ${month(b, lang)}`).join(', ') })}</p>
-            <Remedy pl={r.lal_kitab.placements[p]} />
-          </div>
-        ))}
-        {planets.length > 0 && <p className="note">{T('one_at_a_time')}</p>}
+      <Step n="4" title={T(`step_do_${e.promise}`)}>
+        <Guidance ev={ev} r={r} />
       </Step>
     </div>
   )

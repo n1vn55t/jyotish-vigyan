@@ -65,6 +65,23 @@ def _dba(pr: dict, base: dict, rp: dict, tl: list, start, end) -> dict:
             "windows": [{**w, "narrowed_to": "dba", "moon_transits": []} for w in wins]}
 
 
+def _guide(ev: str, csl: str, upcoming: list[dict]) -> dict:
+    """Which planets the practices are for: the CSL decides the matter; period lords that support or work against it time it.
+
+    No source gives a safe Lal Kitab house for each area of life (docs/12 section 12.7), so the link is through KP.
+    """
+    sup, obs = [], []
+    for per in upcoming:
+        lords = [per["mahadasha"]["lord"], per["antardasha"]["lord"]]
+        for m in per["matters"]:
+            if m["event"] != ev:
+                continue
+            sup += lords if m["activates"] else []
+            obs += m["negated_by"]
+    uniq = lambda xs: list(dict.fromkeys(xs))
+    return {"decider": csl, "supporting": uniq(sup), "obstructing": uniq(obs)}
+
+
 def _predict(req: dict) -> dict:
     o = S._opts(req.get("options"))
     b, place = req["birth"], req.get("judgment_place")
@@ -107,6 +124,8 @@ def _predict(req: dict) -> dict:
                 pd = next(x for x in ad["sub"] if x["start"] <= q < x["end"])
                 present = {**per, "pratyantar": _lords(pd)}
     rule_ids = ["parashari.vimshottari", "kp.significators", "kp.house_groups", "kp.nadi_promise"]
+    for ev, e in events.items():
+        e["guide"] = _guide(ev, e["csl"], ([present] if present else []) + future)
 
     timing_note = None
     if place is None:

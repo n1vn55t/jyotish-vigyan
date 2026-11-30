@@ -42,6 +42,7 @@ A module may not ship to clients while one of its decisions is Open or Blocking.
 | L12 | M16 | Remedy text for the demo comes from web sources (AstroSage; instaastro and astrologyrays), tagged provisional | web-sourced, provisional | Open | Owner decision 2026-11-30; replace with 1952 book text |
 | L13 | M15b | Lal Kitab 35-year planet cycle (Saturn 6, Rahu 6, Ketu 3, Jupiter 6, Sun 2, Moon 1, Venus 3, Mars 6, Mercury 2) | not built | Open | One source (astromitra); needs the book |
 | L14 | M15b | Convention for "Nth year of life": the year from age N-1 to age N | N-1 to N | Open | Sources say "22nd year" without defining it |
+| L15 | M16c | Lal Kitab house for each area of life (marriage, job, property, travel, education, court, health) | none; practices follow the KP deciding and period planets | Open | Three sources conflict (`12` section 12.7); needs the 1952 book |
 | L11 | M13 | Aspect direction | one-way, as listed | Open | Majority teaching; affects sleeping planets |
 
 ## Inputs needed from the client or astrologer
