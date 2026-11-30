@@ -40,6 +40,7 @@ class TimingRequest(Request):
 class AskRequest(Request):
     question: str = Field(min_length=1, max_length=500)
     lang: str = "hi"
+    context_topics: list[str] = Field(default_factory=list, max_length=8)
 
 
 app = FastAPI(title="jyotish-vigyan-compute", version="2.0.0")

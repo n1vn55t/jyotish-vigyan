@@ -2,6 +2,8 @@
 
 Written 2026-11-30, after the first demo build (`10`). Each gap has an ID, the change, the files touched, and the test that proves it. The `01` data policy applies to everything here: every sentence is a template filled with computed values; nothing is invented.
 
+**Status (2026-11-30):** Phase 1 (G1–G7) and G24 (browser-saved details) are built and tested. Phases 2–4 are not built: each waits on an input listed in its table (astrologer, 1952 book, KP printouts or a printed panchang, hosting and licence decisions). No placeholder or invented content was added for them.
+
 Phases:
 - **Phase 1:** can be built now, with no outside input. It should be done before the demo is sent.
 - **Phase 2:** needs the astrologer or the 1952 book.

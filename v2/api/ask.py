@@ -19,23 +19,34 @@ from v2.systems.lal_kitab import rin as lk_rin
 from v2.systems.lal_kitab import teva as lk_teva
 from v2.systems.parashari import chart as p_chart
 from v2.systems.parashari import gochar as p_gochar
+from v2.systems.parashari import panchang as p_pan
 from v2.systems.parashari import vimshottari as p_dasha
 
 _A = load_rule("ask")["data"]
+_SIGNS = load_rule("signs")["data"]
 EVENTS = ("marriage", "job", "child_birth")
 TIMING_DAYS = 730
+POSITIVE = ("promised", "mixed")
+FOLLOWABLE = [t for t in _A["order"] if t != "help"]
+
+
+def _has(q: str, keywords) -> bool:
+    return any((kw in q) if re.search(r"[^\x00-\x7f]", kw) else re.search(rf"\b{re.escape(kw)}\b", q) for kw in keywords)
 
 
 def topics(question: str) -> list[str]:
     q = question.lower()
-    found = []
-    for t in _A["order"]:
-        for kw in _A["keywords"][t]:
-            hit = (kw in q) if re.search(r"[^\x00-\x7f]", kw) else re.search(rf"\b{re.escape(kw)}\b", q)
-            if hit:
-                found.append(t)
-                break
+    found = [t for t in _A["order"] if _has(q, _A["keywords"][t])]
+    if not found:  # weak words (samay, waqt) only count when nothing else matched
+        found = [t for t, kws in _A["weak"].items() if _has(q, kws)]
+    if len(found) > 1 and "help" in found:
+        found.remove("help")
     return found
+
+
+def uncovered(question: str) -> list[str]:
+    q = question.lower()
+    return [t for t, kws in _A["uncovered"].items() if _has(q, kws)]
 
 
 class _Say:
@@ -51,6 +62,9 @@ class _Say:
 
     def word(self, key: str) -> str:
         return self.w.get(key, key)
+
+    def plain(self, verdict: str) -> str:
+        return self.w["plain"][verdict]
 
     def day(self, dt: datetime) -> str:
         return dt.astimezone(self.tz).strftime(_A["date_format"])
@@ -72,14 +86,22 @@ def _ask(req: dict) -> dict:
     lang = req.get("lang", "hi")
     if lang not in ("hi", "en"):
         raise S.ApiError("lang must be 'hi' or 'en'")
+    ctx = req.get("context_topics") or []
+    if any(t not in FOLLOWABLE for t in ctx):
+        raise S.ApiError(f"context_topics must be from {FOLLOWABLE}")
     b, place = req["birth"], req.get("judgment_place")
     dt, q = S.birth_utc(b), S._query(req.get("query_time"))
     say = _Say(lang, (place or b)["tz"])
-    found = topics(req.get("question", ""))
+    question = req.get("question", "")
+    found, unc, followup = topics(question), uncovered(question), False
+    if "matching" in unc and "kundli" in found:
+        found.remove("kundli")  # "kundli milan" is matching, not a chart summary
+    if not found and not unc and ctx and _has(question.lower(), _A["followup"]):
+        found, followup = [t for t in _A["order"] if t in ctx], True
     answers = []
-    if not found:
-        answers.append({"topic": "help", "lines": [say("no_match"), say("help"), say("not_covered")]})
-        return S.envelope("ask", req, {"topics": [], "answers": answers}, ["ask.templates"])
+    if not found and not unc:
+        answers.append({"topic": "help", "summary": [say("no_match"), say("help")], "details": [say("not_covered")]})
+        return S.envelope("ask", req, {"topics": [], "followup": False, "answers": answers}, ["ask.templates"])
 
     cache: dict = {}
 
@@ -99,95 +121,150 @@ def _ask(req: dict) -> dict:
         cache.setdefault("chart", p_chart.build_chart(dt, b["lat"], b["lon"], o["node"], vargas=("D1",)))
         return cache["chart"]
 
-    def remedy_lines() -> list[str]:
+    def name_of(rec) -> str:
+        return rec["name" if lang == "en" else "name_hi"]
+
+    def remedy_parts():
+        """(summary lines, detail lines) for the personal and family remedies that fired."""
         _, _, rem = lk()
-        lines = [say("remedy_line", planet=say.p(r["planet"]), house=r["house"], days=r["days"],
-                     items="; ".join(r[lang])) for r in rem["personal"]]
-        lines += [say("rin_remedy", rin=r["name" if lang == "en" else "name_hi"], text=r[lang]) for r in rem["family"]]
-        if not lines:
-            return [say("remedy_none")]
-        if rem["daytime"]:
-            lines.append(say("remedy_daytime", **{"from": say.when(rem["daytime"]["from"]), "to": say.when(rem["daytime"]["to"])}))
-        else:
-            lines.append(say("need_place"))
-        return lines + [say("remedy_rules"), say("disclaimer")]
+        if not (rem["personal"] or rem["family"]):
+            return [say("remedy_none")], []
+        n = len(rem["personal"]) + len(rem["family"])
+        summ = [say("headline_remedy_list", n=n)]
+        summ += [say("remedy_do", planet=say.p(r["planet"]), days=r["days"], items="; ".join(r[lang])) for r in rem["personal"]]
+        summ += [say("rin_remedy", rin=name_of(r), text=r[lang]) for r in rem["family"]]
+        summ.append(say("remedy_daytime", **{"from": say.when(rem["daytime"]["from"]), "to": say.when(rem["daytime"]["to"])})
+                    if rem["daytime"] else say("need_place"))
+        summ += [say("remedy_rules"), say("disclaimer")]
+        det = [say("remedy_line", planet=say.p(r["planet"]), house=r["house"], days=r["days"], items="; ".join(r[lang]))
+               for r in rem["personal"]]
+        return summ, det
 
     rule_ids = ["ask.templates"]
     for t in found:
-        lines: list[str] = []
+        s: list[str] = []   # plain sentences, shown first
+        d: list[str] = []   # the technical lines behind them
+        extra: dict = {}
         if t in EVENTS:
             base = kp_base()
             ev = say.word(t)
             ksk = kp_promise.promise(t, base["lon"], base["cusps"]["cusps"])
             nadi = kp_nadi.nadi_promise(t, base["lon"], base["cusps"]["cusps"])
-            lines.append(say("event_ksk", event=ev, verdict=say.word(ksk["verdict"]), cusp=ksk["deciding_cusp"],
-                             csl=say.p(ksk["csl"]), houses=_hs(ksk["csl_houses"])))
+            s.append(say("headline_event", event=ev, plain=say.plain(ksk["verdict"])))
+            d.append(say("event_ksk", event=ev, verdict=say.word(ksk["verdict"]), cusp=ksk["deciding_cusp"],
+                         csl=say.p(ksk["csl"]), houses=_hs(ksk["csl_houses"])))
             sc = nadi["script"]
             if nadi["reason"]:
-                lines.append(say("event_nadi_not_indicated", csl=say.p(nadi["csl"]), nl=say.p(sc["star_lord"]),
-                                 nl_houses=_hs(sc["NL"]), event=ev))
+                d.append(say("event_nadi_not_indicated", csl=say.p(nadi["csl"]), nl=say.p(sc["star_lord"]),
+                             nl_houses=_hs(sc["NL"]), event=ev))
             else:
-                lines.append(say("event_nadi", verdict=say.word(nadi["verdict"]), csl=say.p(nadi["csl"]),
-                                 nl=say.p(sc["star_lord"]), nl_houses=_hs(sc["NL"]), sl=say.p(sc["sub_lord"]),
-                                 sl_houses=_hs(sc["SL"])))
+                d.append(say("event_nadi", verdict=say.word(nadi["verdict"]), csl=say.p(nadi["csl"]),
+                             nl=say.p(sc["star_lord"]), nl_houses=_hs(sc["NL"]), sl=say.p(sc["sub_lord"]),
+                             sl_houses=_hs(sc["SL"])))
             rule_ids += ksk["rule_ids"] + nadi["rule_ids"]
-            if ksk["verdict"] not in ("promised", "mixed"):
-                lines.append(say("event_no_timing"))
+            extra["agreement"] = "agree" if (ksk["verdict"] in POSITIVE) == (nadi["verdict"] in POSITIVE) else "differ"
+            if ksk["verdict"] not in POSITIVE:
+                d.append(say("event_no_timing"))
             elif not place:
-                lines.append(say("need_place"))
+                s.append(say("need_place"))
             else:
                 rp = kp_rp.ruling_planets(q, place, o["rp_profile"], o["node"], None, o["ayanamsha_kp"])
                 tl = p_dasha.timeline(dt, base["lon"]["Moon"], 3)["mahadashas"]
                 tm = kp_timing.timing(ksk, base["sig"]["houses"], ksk["group"], rp, tl, q,
                                       q + timedelta(days=TIMING_DAYS), o["ayanamsha_kp"], o["node"])
                 rule_ids += tm["rule_ids"]
-                if not tm["fruitful_significators"]:
-                    lines.append(say("event_no_fruitful", event=ev))
-                elif not tm["windows"]:
-                    lines.append(say("event_no_window", days=TIMING_DAYS))
+                if not tm["fruitful_significators"] or not tm["windows"]:
+                    s.append(say("headline_no_when", days=TIMING_DAYS))
+                    d.append(say("event_no_fruitful", event=ev) if not tm["fruitful_significators"]
+                             else say("event_no_window", days=TIMING_DAYS))
                 else:
                     w = tm["windows"][0]
-                    lines.append(say("event_window", dasha=say.p(w["dasha"]), bhukti=say.p(w["bhukti"]),
-                                     antara=say.p(w["antara"]), **{"from": say.day(w["from"]), "to": say.day(w["to"])}))
+                    s.append(say("headline_when", **{"from": say.day(w["from"]), "to": say.day(w["to"])}))
+                    d.append(say("event_window", dasha=say.p(w["dasha"]), bhukti=say.p(w["bhukti"]),
+                                 antara=say.p(w["antara"]), **{"from": say.day(w["from"]), "to": say.day(w["to"])}))
                     if w["moon_transits"]:
                         m = w["moon_transits"][0]
-                        lines.append(say("event_moon", mfrom=say.when(m["from"]), mto=say.when(m["to"]),
-                                         star=say.p(m["star_lord"]), sub=say.p(m["sub_lord"])))
+                        d.append(say("event_moon", mfrom=say.when(m["from"]), mto=say.when(m["to"]),
+                                     star=say.p(m["star_lord"]), sub=say.p(m["sub_lord"])))
+            if extra["agreement"] == "differ":
+                s.append(say("methods_differ"))
             _, _, rem = lk()
             n = len(rem["personal"]) + len(rem["family"])
             if n:
-                lines.append(say("remedy_hint", n=n))
+                s.append(say("headline_remedy", n=n))
         elif t == "health":
             base = kp_base()
+            tv, _, _ = lk()
             hc = kp_promise.health_caution(base["lon"], base["cusps"]["cusps"])
-            lines += [say("health_caution", cusp=e["cusp"], csl=say.p(e["csl"]), houses=_hs(e["houses"]))
-                      for e in hc["evidence"]] or [say("health_ok")]
-            rule_ids += hc["rule_ids"]
+            weak = [(p, v["house"]) for p, v in tv["planets"].items() if v["status"] == "debilitated"]
+            s.append(say("headline_health_caution" if hc["caution"] else "headline_health_ok"))
+            if weak:
+                s.append(say("headline_health_weak", n=len(weak)))
+            d += [say("health_caution", cusp=e["cusp"], csl=say.p(e["csl"]), houses=_hs(e["houses"]))
+                  for e in hc["evidence"]] or [say("health_ok")]
+            d += [say("health_debilitated", planet=say.p(p), house=h) for p, h in weak]
+            rule_ids += hc["rule_ids"] + ["lal_kitab.exaltation"]
         elif t == "period":
             moon = chart()["grahas"]["Moon"]["longitude"]
             md, ad, pd = p_dasha.active(dt, moon, q, 3)
-            lines.append(say("period", md=say.p(md["lord"]), md_end=say.day(md["end"]), ad=say.p(ad["lord"]),
-                             ad_end=say.day(ad["end"]), pd=say.p(pd["lord"]), pd_end=say.day(pd["end"])))
+            s.append(say("headline_period", md=say.p(md["lord"]), md_end=say.day(md["end"]), ad=say.p(ad["lord"]),
+                         ad_end=say.day(ad["end"])))
+            d.append(say("period", md=say.p(md["lord"]), md_end=say.day(md["end"]), ad=say.p(ad["lord"]),
+                         ad_end=say.day(ad["end"]), pd=say.p(pd["lord"]), pd_end=say.day(pd["end"])))
             rule_ids.append("parashari.vimshottari")
         elif t == "today":
             g = p_gochar.chandra_gochar(chart()["grahas"]["Moon"]["longitude"], q, o["node"])
-            lines.append(say("today", house=g["moon_house"], result=say.word(g["result"]), until=say.when(g["moon_in_sign_to"])))
+            s.append(say("headline_today", result=say.word(g["result"]), until=say.when(g["moon_in_sign_to"])))
+            d.append(say("today", house=g["moon_house"], result=say.word(g["result"]), until=say.when(g["moon_in_sign_to"])))
             if g["vedha"] and g["vedha"]["cancelled"]:
-                lines.append(say("today_vedha", planets=", ".join(say.p(x) for x in g["vedha"]["blocked_by"])))
+                d.append(say("today_vedha", planets=", ".join(say.p(x) for x in g["vedha"]["blocked_by"])))
             rule_ids.append("parashari.chandra_gochar")
         elif t == "rin":
             _, rn, rem = lk()
             if not rn["rins"]:
-                lines.append(say("rin_none"))
-            for r in rn["rins"]:
-                lines.append(say("rin_line", rin=r["name" if lang == "en" else "name_hi"],
-                                 triggers=", ".join(say("in_house", planet=say.p(x["planet"]), house=x["house"]) for x in r["triggers"])))
-            lines += [say("rin_remedy", rin=r["name" if lang == "en" else "name_hi"], text=r[lang]) for r in rem["family"]]
+                s.append(say("rin_none"))
+            else:
+                s.append(say("headline_rin", n=len(rn["rins"]), names=", ".join(name_of(r) for r in rn["rins"])))
+                s += [say("rin_remedy", rin=name_of(r), text=r[lang]) for r in rem["family"]]
+                s.append(say("disclaimer"))
+            d += [say("rin_line", rin=name_of(r), triggers=", ".join(say("in_house", planet=say.p(x["planet"]), house=x["house"])
+                                                                for x in r["triggers"])) for r in rn["rins"]]
             rule_ids += [r["rule_id"] for r in rn["rins"]]
         elif t == "remedy":
-            lines += remedy_lines()
+            s, d = remedy_parts()
             rule_ids.append("lal_kitab.remedies")
-        answers.append({"topic": t, "lines": lines})
+        elif t == "kundli":
+            c = chart()
+            asc, moon = c["ascendant"], c["grahas"]["Moon"]
+            names = _SIGNS["names_hi" if lang == "hi" else "names_en"]
+            nak = moon["nakshatra"]["name_hi" if lang == "hi" else "name_en"]
+            md = p_dasha.active(dt, moon["longitude"], q, 3)[0]
+            s += [say("kundli", lagna=names[asc["sign"] - 1], moon=names[moon["sign"] - 1], nak=nak,
+                      md=say.p(md["lord"]), md_end=say.day(md["end"])), say("see_advanced")]
+            d.append(say("kundli_detail", lagna=names[asc["sign"] - 1], lagna_deg=round(asc["degree_in_sign"], 2),
+                         moon=names[moon["sign"] - 1], moon_deg=round(moon["degree_in_sign"], 2), nak=nak,
+                         pada=moon["nakshatra"]["pada"], nl=say.p(moon["nakshatra"]["lord"])))
+            rule_ids += ["parashari.signs", "parashari.nakshatras", "parashari.vimshottari"]
+        elif t == "panchang":
+            at = place or b
+            pn = p_pan.panchang(q, at["lat"], at["lon"], at["tz"])
+            s.append(say("panchang", tithi=pn["tithi"]["name"], paksha=say.word(pn["tithi"]["paksha"]),
+                         nak=pn["nakshatra"]["name_hi" if lang == "hi" else "name_en"], yoga=pn["yoga"]["name"],
+                         vara=say.p(pn["vara"]["lord"])))
+            if not place:
+                s.append(say("need_place"))
+            d += [say("panchang_detail", tithi_end=say.when(pn["tithi"]["ends"]), nak_end=say.when(pn["nakshatra"]["ends"]),
+                      yoga_end=say.when(pn["yoga"]["ends"]), karana=pn["karana"]["name"],
+                      sunrise=say.when(pn["vara"]["sunrise"]), sunset=say.when(pn["vara"]["sunset"])),
+                  say("panchang_caveat")]
+            rule_ids.append("parashari.panchang")
+        elif t == "help":
+            s.append(say("help"))
+            d.append(say("not_covered"))
+        answers.append({"topic": t, "summary": s, "details": d, **extra})
+    for u in unc:
+        answers.append({"topic": "not_covered", "summary": [say("not_covered_topic", topic=say.w["uncovered"][u])],
+                        "details": [say("help")]})
     if req.get("name"):
-        answers[0]["lines"].insert(0, say("greeting", name=req["name"]))
-    return S.envelope("ask", req, {"topics": found, "answers": answers}, sorted(set(rule_ids)))
+        answers[0]["summary"].insert(0, say("greeting", name=req["name"]))
+    return S.envelope("ask", req, {"topics": found, "followup": followup, "answers": answers}, sorted(set(rule_ids)))

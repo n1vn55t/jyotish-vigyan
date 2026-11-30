@@ -21,6 +21,9 @@ export function checkShape(endpoint, body) {
   if (endpoint === 'ask') {
     if (typeof body?.question !== 'string' || !body.question.trim() || body.question.length > 500) errs.push('question is required (up to 500 characters)');
     if (body?.lang !== undefined && !['hi', 'en'].includes(body.lang)) errs.push("lang must be 'hi' or 'en'");
+    const c = body?.context_topics;  // shape only; the compute service checks the topic names
+    if (c !== undefined && (!Array.isArray(c) || c.length > 8 || c.some((t) => typeof t !== 'string' || !/^[a-z_]{1,20}$/.test(t))))
+      errs.push('context_topics must be up to 8 topic names');
   }
   if (endpoint === 'timing') {
     if (typeof body?.event !== 'string') errs.push('event is required');

@@ -58,6 +58,8 @@ export const L = {
   q_marriage: ['मेरी शादी कब होगी?', 'When will I get married?'], q_job: ['नौकरी कब मिलेगी?', 'When will I get a job?'],
   q_child: ['संतान का योग?', 'Will I have children?'], q_health: ['मेरा स्वास्थ्य कैसा है?', 'How is my health?'],
   q_period: ['मेरी अभी कौन सी दशा है?', 'Which dasha am I in?'], q_today: ['आज का दिन कैसा है?', 'How is today?'],
+  details: ['विवरण (तकनीकी)', 'Details (technical)'], forget_saved: ['सहेजा विवरण हटाएँ', 'Forget saved details'],
+  q_kundli: ['मेरी कुंडली का सार', 'Summary of my kundli'], q_panchang: ['पंचांग बताइए', 'Show the panchang'],
   q_rin: ['क्या मुझ पर कोई ऋण है?', 'Do I have any rin (debt)?'], q_remedy: ['मेरे उपाय बताइए', 'What are my remedies?'],
   nadi: ['केपी-नाड़ी', 'KP-Nadi'], ksk: ['केपी (केएसके)', 'KP (KSK)'],
   star_lord_does_not_indicate: ['नक्षत्र स्वामी विषय नहीं दिखाता', 'star lord does not show the matter'],

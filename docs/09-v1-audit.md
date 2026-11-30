@@ -114,24 +114,24 @@ Three root causes, four wrong outputs. They matter only if v1 is serving users; 
 |---|---|---|---|---|---|
 | M0 | `core/time.py` | **Done** | none | D2 | Sunrise within 1 min for 5 cities |
 | M1 | `core/ephemeris.py` | **Done** | replaces `pure_ephemeris.py` | D1, D13 | Within 1″ of JPL Horizons (Moon 1.42″ on Moshier, see `03`) |
-| M2 | `core/houses.py` | To build | replaces `_angles()` | none | Placidus within 1′; error at polar latitudes |
-| M3 | `systems/parashari/chart.py` | To build | merge `varga_engine` + `navamsha_engine` | none | D1 agrees with M1; every varga boundary unit-tested; nakshatra and pada |
-| M4 | `systems/parashari/panchang.py` | To build | extract from `pure_ephemeris.py` | D2 | 3 reference dates, plus a pre-sunrise vara case |
-| M5 | `systems/parashari/vimshottari.py` | To build | refactor `dasha_engine` (add PrD, exact instant) | none | Birth balance within 1 min; 5 contiguous levels |
-| M6–M10 | `systems/kp/*` | Audit first | `kp_engine.py` | D1, D4–D10, D12 | Derived 249-row table; hand-worked charts; Moon ingress within 1 min |
-| M11 | `systems/parashari/gochar.py` | Audit first | `gochar_engine.py` | D11 | Lahiri Moon-sign gochar, vedha, Chandrashtama |
-| M12–M14 | `systems/lal_kitab/*` | Audit first | `lalKitabEngine/` | L1, L3–L6, L11 | Teva mapping; one-way aspect and sleeping tests; 9 rins |
+| M2 | `core/houses.py` | **Done** | replaces `_angles()` | none | Placidus within 1′; error at polar latitudes |
+| M3 | `systems/parashari/chart.py` | **Done** | merge `varga_engine` + `navamsha_engine` | none | D1 agrees with M1; every varga boundary unit-tested; nakshatra and pada |
+| M4 | `systems/parashari/panchang.py` | **Done** | extract from `pure_ephemeris.py` | D2 | 3 reference dates, plus a pre-sunrise vara case |
+| M5 | `systems/parashari/vimshottari.py` | **Done** | refactor `dasha_engine` (add PrD, exact instant) | none | Birth balance within 1 min; 5 contiguous levels |
+| M6–M10 | `systems/kp/*` | **Done** (v1 not ported) | `kp_engine.py` | D1, D4–D10, D12 | Derived 249-row table; hand-worked charts; Moon ingress within 1 min |
+| M11 | `systems/parashari/gochar.py` | **Done** (v1 not ported) | `gochar_engine.py` | D11 | Lahiri Moon-sign gochar, vedha, Chandrashtama |
+| M12–M14 | `systems/lal_kitab/*` | **Done** (v1 not ported) | `lalKitabEngine/` | L1, L3–L6, L11 | Teva mapping; one-way aspect and sleeping tests; 9 rins |
 | M15 | `systems/lal_kitab/varshphal.py` | **Blocked** | do not port the rotation | **L10** | Each year a permutation of 1–12; worked example from the book |
-| M16 | `systems/lal_kitab/remedies.py` | Audit first | condition-bound remedies only, to YAML | L9 | Every remedy has a `rule_id`; daytime at the user's current location |
-| M17 | `api/*` (Python, internal) | To build | rebuild; retire `main.py` heuristics | all of the above | Contract tests and the 5 CI checks in `01` |
-| M17b | `gateway/` (Node.js) | To build | new; v1 has no Node tier | none | Proxy contract test; no computed astrology field |
-| M18 | `frontend/` | After M17 | reuse `NorthChart.jsx`, `i18n.jsx`, chat shell | none | No astrology logic; renders API evidence only |
+| M16 | `systems/lal_kitab/remedies.py` | **Done (provisional, L12)** | condition-bound remedies only, to YAML | L9 | Every remedy has a `rule_id`; daytime at the user's current location |
+| M17 | `api/*` (Python, internal) | **Done** | rebuild; retire `main.py` heuristics | all of the above | Contract tests and the 5 CI checks in `01` |
+| M17b | `gateway/` (Node.js) | **Done** | new; v1 has no Node tier | none | Proxy contract test; no computed astrology field |
+| M18 | `frontend/` | **Done** | reuse `NorthChart.jsx`, `i18n.jsx`, chat shell | none | No astrology logic; renders API evidence only |
 | After M18 | matching, doshas and muhurta, horary, LLM | Deferred | `matching_engine`, `dosha_muhurta_engine`, `gemini_interpreter` | to be specified | LLM only rephrases API evidence |
 
 ## 6. Next steps
 1. **Owner decision:** is v1 live? If so, apply the §4 hotfixes or take it down.
 2. **Build v2 in order:** M2, then M3–M5 with their YAML rule files, verifying tests after each module.
-3. **Audit before building:** `kp_engine.py` before M6, `gochar_engine.py` before M11, `lalKitabEngine/` before M12, `ask_engine.py` before M17.
+3. **Audit before building:** `kp_engine.py` before M6, `gochar_engine.py` before M11, `lalKitabEngine/` before M12, `ask_engine.py` is superseded by the rule-based `/ask` (`10`, `11`); the other audits were not done because v2 does not use that code (`11` G25).
 4. **External inputs** (`06`): the 1952 Lal Kitab for L10 and L3–L5, L11; three KP software printouts for D1, D4–D8, D13; the reference panchang for D2; the Swiss Ephemeris licence decision.
 
 ## 7. Corrections made to the supplied report

@@ -1,21 +1,37 @@
 rule_id: ask.templates
 system: api
-version: 1
-source: "docs/10 section 10.2: topic keywords and answer templates. Templates are filled only with computed values (docs/01)"
+version: 2
+source: "docs/10 section 10.2 and docs/11 G1-G6: topic keywords and answer templates. Templates are filled only with computed values (docs/01)"
 support: Resolved
 data:
   date_format: "%d-%m-%Y"
   datetime_format: "%d-%m-%Y %H:%M"
-  order: [marriage, job, child_birth, health, period, today, rin, remedy]
+  order: [marriage, job, child_birth, health, period, today, rin, remedy, kundli, panchang, help]
   keywords:
     marriage: [marriage, marry, married, wedding, spouse, wife, husband, shaadi, shadi, vivah, rishta, विवाह, शादी, पत्नी, पति, रिश्ता, जीवनसाथी]
-    job: [job, career, naukri, work, employment, service, promotion, business, kaam, rozgar, नौकरी, रोज़गार, रोजगार, काम, करियर, प्रमोशन]
+    job: [job, career, naukri, employment, service, promotion, kaam, rozgar, नौकरी, रोज़गार, रोजगार, काम, करियर, प्रमोशन]
     child_birth: [child, children, baby, kids, santan, santaan, pregnancy, beta, beti, संतान, बच्चा, बच्चे, बच्चों, संतति]
     health: [health, disease, illness, sick, sehat, bimari, rog, स्वास्थ्य, सेहत, बीमारी, रोग]
-    period: [dasha, mahadasha, period, phase, samay, waqt, दशा, महादशा, अंतर्दशा, समय, वक्त]
+    period: [dasha, mahadasha, period, phase, दशा, महादशा, अंतर्दशा]
     today: [today, aaj, gochar, transit, chandra, आज, गोचर, चंद्र]
     rin: [rin, rina, debt, debts, karz, karza, pitru, ऋण, कर्ज, क़र्ज़, कर्ज़, पितृ]
     remedy: [remedy, remedies, upay, upaay, solution, solutions, totka, उपाय, समाधान, टोटका, इलाज]
+    kundli: [kundli, kundali, chart, horoscope, janampatri, janam patri, कुंडली, जन्मपत्री, जन्मकुंडली]
+    panchang: [panchang, tithi, पंचांग, तिथि]
+    help: [help, madad, "kya puchu", "what can you do", मदद, सहायता]
+  # Counted only when no strong keyword matched, so "shaadi ka samay" is only marriage.
+  weak:
+    period: [samay, waqt, समय, वक्त]
+  # Asked about by name but no approved rule exists yet: the chat says so instead of guessing.
+  uncovered:
+    money: [paisa, paise, dhan, wealth, money, income, पैसा, पैसे, धन, आमदनी]
+    property: [ghar, makaan, property, zameen, जमीन, ज़मीन, मकान, घर, संपत्ति]
+    travel: [videsh, abroad, foreign, travel, विदेश, यात्रा]
+    education: [padhai, exam, education, study, शिक्षा, पढ़ाई, परीक्षा]
+    litigation: [court, case, mukadma, lawsuit, मुकदमा, कोर्ट]
+    matching: [milan, matching, kundli milan, gun milan, मिलान, गुण मिलान]
+    business: [business, vyapar, vyavsay, व्यापार, व्यवसाय, बिज़नेस, बिजनेस]
+  followup: [kab, when, aur, phir, kaise, how, more, कब, और, फिर, कैसे]
   words:
     en:
       marriage: marriage
@@ -25,10 +41,18 @@ data:
       denied: denied
       mixed: mixed (both supporting and opposing houses are active)
       not_promised: not promised
+      plain:
+        promised: the chart supports it
+        denied: the chart does not support it
+        mixed: mixed signs, some support and some obstacles
+        not_promised: not clearly shown in the chart
       favourable: favourable
       unfavourable: unfavourable
       favourable_cancelled_by_vedha: favourable but blocked (vedha)
       chandrashtama: Chandrashtama (Moon in the 8th, be careful)
+      shukla: bright half
+      krishna: dark half
+      uncovered: {money: Money and wealth, property: Property, travel: Foreign travel, education: Education, litigation: Court cases, matching: Kundli matching, business: Business}
       planets: {Sun: Sun, Moon: Moon, Mars: Mars, Mercury: Mercury, Jupiter: Jupiter, Venus: Venus, Saturn: Saturn, Rahu: Rahu, Ketu: Ketu}
     hi:
       marriage: विवाह
@@ -38,14 +62,26 @@ data:
       denied: निषेध (नहीं दिखता)
       mixed: मिश्रित (सहायक और बाधक दोनों भाव सक्रिय)
       not_promised: वचन नहीं
+      plain:
+        promised: कुंडली इसका समर्थन करती है
+        denied: कुंडली इसका समर्थन नहीं करती
+        mixed: मिश्रित संकेत, कुछ सहायक और कुछ बाधक
+        not_promised: कुंडली में साफ़ नहीं दिखता
       favourable: अनुकूल
       unfavourable: प्रतिकूल
       favourable_cancelled_by_vedha: अनुकूल पर वेध से बाधित
       chandrashtama: चंद्राष्टम (चंद्र आठवें में, सावधान रहें)
+      shukla: शुक्ल पक्ष
+      krishna: कृष्ण पक्ष
+      uncovered: {money: धन और संपत्ति, property: मकान और ज़मीन, travel: विदेश यात्रा, education: शिक्षा, litigation: मुकदमे, matching: कुंडली मिलान, business: व्यापार}
       planets: {Sun: सूर्य, Moon: चंद्र, Mars: मंगल, Mercury: बुध, Jupiter: गुरु, Venus: शुक्र, Saturn: शनि, Rahu: राहु, Ketu: केतु}
   templates:
     en:
       greeting: "{name}, this is what your chart shows."
+      headline_event: "{event}: {plain}."
+      headline_when: "Most likely between {from} and {to}."
+      headline_no_when: "No clear period found in the next {days} days."
+      methods_differ: "The two KP methods give different readings; confirm with an astrologer before relying on this."
       event_ksk: "KP (Krishnamurti): {event} is {verdict}. The sub lord of cusp {cusp} is {csl}, which signifies houses {houses}."
       event_nadi: "KP-Nadi: {verdict}. {csl}'s star lord {nl} gives houses {nl_houses}; its sub lord {sl} decides with houses {sl_houses}."
       event_nadi_not_indicated: "KP-Nadi: not promised, because {csl}'s star lord {nl} (houses {nl_houses}) does not show {event}."
@@ -56,25 +92,45 @@ data:
       event_no_fruitful: "None of the planets that signify {event} is a ruling planet right now, so no date can be given."
       event_no_timing: "Since KP does not promise it, there is no timing to give."
       need_place: "Add your current place to get timing and remedy hours."
+      headline_health_caution: "Some caution is indicated for your health."
+      headline_health_ok: "No health caution is indicated."
+      headline_health_weak: "{n} planet(s) are weak in your Lal Kitab chart."
       health_caution: "KP shows a health caution: cusp {cusp}'s sub lord {csl} signifies houses {houses} (6, 8 or 12 are illness houses)."
       health_ok: "KP shows no illness indication from cusps 1 and 6."
+      health_debilitated: "{planet} is in its weak house {house} (Lal Kitab)."
+      headline_period: "You are in the {md} major period until {md_end}, and within it the {ad} sub-period until {ad_end}."
       period: "Running dasha: {md} mahadasha until {md_end}, {ad} antardasha until {ad_end}, {pd} pratyantar until {pd_end}."
+      headline_today: "Today is {result} for you, until {until}."
       today: "Now the Moon is in house {house} from your Moon sign: {result}. This lasts until {until}."
       today_vedha: "Blocked by: {planets}."
+      headline_rin: "Your Lal Kitab chart shows {n} rin (karmic debt): {names}."
       rin_none: "Your Lal Kitab chart shows no rin (karmic debt)."
       rin_line: "{rin}: caused by {triggers}."
       rin_remedy: "Family remedy ({rin}): {text}"
       remedy_none: "No Lal Kitab condition that needs a remedy fired in your chart."
+      headline_remedy_list: "{n} remedy(ies) apply to your chart. Do one at a time."
+      remedy_do: "{planet}: for {days} days, in daytime: {items}."
       remedy_line: "{planet} is weak (debilitated) in house {house}. For {days} days, in daytime: {items}."
       remedy_daytime: "Today's daytime at your current place: {from} to {to}."
       remedy_rules: "Do one remedy at a time and do not skip a day. These remedies are provisional (from public Lal Kitab sources) until checked against the 1952 book."
       disclaimer: "Remedies are optional and are not medical, legal or financial advice."
-      remedy_hint: "Lal Kitab gives {n} remedy(ies) for your chart. Ask about remedies to see them."
-      help: "I can answer about: marriage, job, children, health, your running dasha, today's Moon, rin (debts) and remedies."
+      headline_remedy: "Lal Kitab gives {n} remedy(ies) for your chart. Ask about remedies to see them."
+      kundli: "Your rising sign (lagna) is {lagna}. Your Moon sign is {moon}, in {nak} nakshatra. You are in the {md} major period until {md_end}."
+      kundli_detail: "Lagna {lagna} at {lagna_deg}°; Moon {moon} at {moon_deg}°, nakshatra {nak} pada {pada}, nakshatra lord {nl}."
+      see_advanced: "Open Advanced mode for the full chart."
+      panchang: "Panchang now: tithi {tithi} ({paksha}), nakshatra {nak}, yoga {yoga}, day lord {vara}."
+      panchang_detail: "Tithi ends {tithi_end}; nakshatra ends {nak_end}; yoga ends {yoga_end}; karana {karana}. Sunrise {sunrise}, sunset {sunset}."
+      panchang_caveat: "Calculated from planetary positions; not yet compared with a printed panchang."
+      help: "I can answer about: marriage, job, children, health, your running dasha, today's Moon, rin (debts), remedies, your kundli summary and today's panchang."
       no_match: "I could not find a topic in your question."
-      not_covered: "Money, property, travel, education and court cases are not covered yet."
+      not_covered: "Money, property, travel, education, court cases, business and matching are not covered yet."
+      not_covered_topic: "{topic} is not covered yet: no approved rule exists for it."
     hi:
       greeting: "{name}, आपकी कुंडली यह दिखाती है।"
+      headline_event: "{event}: {plain}।"
+      headline_when: "सबसे संभावित समय {from} से {to} के बीच।"
+      headline_no_when: "अगले {days} दिनों में कोई साफ़ समय नहीं मिला।"
+      methods_differ: "दोनों केपी विधियाँ अलग संकेत देती हैं; भरोसा करने से पहले ज्योतिषी से पुष्टि करें।"
       event_ksk: "केपी (कृष्णमूर्ति): {event} {verdict}। भाव {cusp} का उप-स्वामी {csl} है, जो भाव {houses} का कारक है।"
       event_nadi: "केपी-नाड़ी: {verdict}। {csl} का नक्षत्र स्वामी {nl} भाव {nl_houses} देता है; उप-स्वामी {sl} भाव {sl_houses} से निर्णय करता है।"
       event_nadi_not_indicated: "केपी-नाड़ी: वचन नहीं, क्योंकि {csl} का नक्षत्र स्वामी {nl} (भाव {nl_houses}) {event} नहीं दिखाता।"
@@ -85,20 +141,36 @@ data:
       event_no_fruitful: "{event} के कारक ग्रहों में से कोई अभी शासक ग्रह नहीं है, इसलिए तिथि नहीं दी जा सकती।"
       event_no_timing: "केपी में वचन नहीं है, इसलिए समय नहीं बताया जा सकता।"
       need_place: "समय और उपाय के घंटे जानने के लिए अपना वर्तमान स्थान जोड़ें।"
+      headline_health_caution: "आपके स्वास्थ्य में कुछ सावधानी का संकेत है।"
+      headline_health_ok: "स्वास्थ्य में सावधानी का कोई संकेत नहीं है।"
+      headline_health_weak: "आपकी लाल किताब कुंडली में {n} ग्रह कमज़ोर हैं।"
       health_caution: "केपी स्वास्थ्य में सावधानी दिखाता है: भाव {cusp} का उप-स्वामी {csl} भाव {houses} का कारक है (6, 8, 12 रोग भाव हैं)।"
       health_ok: "केपी में भाव 1 और 6 से रोग का संकेत नहीं है।"
+      health_debilitated: "{planet} अपने कमज़ोर भाव {house} में है (लाल किताब)।"
+      headline_period: "आप अभी {md} महादशा में हैं ({md_end} तक), और उसके भीतर {ad} अंतर्दशा ({ad_end} तक)।"
       period: "वर्तमान दशा: {md} महादशा {md_end} तक, {ad} अंतर्दशा {ad_end} तक, {pd} प्रत्यंतर {pd_end} तक।"
+      headline_today: "आज का दिन आपके लिए {result} है, {until} तक।"
       today: "अभी चंद्र आपकी चंद्र राशि से भाव {house} में है: {result}। यह {until} तक रहेगा।"
       today_vedha: "बाधा देने वाले: {planets}।"
+      headline_rin: "आपकी लाल किताब कुंडली में {n} ऋण (कर्म का कर्ज़) दिखता है: {names}।"
       rin_none: "आपकी लाल किताब कुंडली में कोई ऋण नहीं है।"
       rin_line: "{rin}: कारण {triggers}।"
       rin_remedy: "परिवार का उपाय ({rin}): {text}"
       remedy_none: "आपकी कुंडली में उपाय वाली कोई लाल किताब स्थिति नहीं बनी।"
+      headline_remedy_list: "आपकी कुंडली के लिए {n} उपाय हैं। एक समय में एक ही करें।"
+      remedy_do: "{planet}: {days} दिन, दिन के समय: {items}।"
       remedy_line: "{planet} भाव {house} में नीच (कमज़ोर) है। {days} दिन, दिन के समय: {items}।"
       remedy_daytime: "आज आपके वर्तमान स्थान पर दिन का समय: {from} से {to}।"
       remedy_rules: "एक समय में एक ही उपाय करें और कोई दिन न छोड़ें। ये उपाय सार्वजनिक लाल किताब स्रोतों से हैं और 1952 की पुस्तक से जाँच तक अस्थायी हैं।"
       disclaimer: "उपाय वैकल्पिक हैं; ये चिकित्सा, कानूनी या वित्तीय सलाह नहीं हैं।"
-      remedy_hint: "लाल किताब आपकी कुंडली के लिए {n} उपाय बताती है। देखने के लिए उपाय पूछें।"
-      help: "मैं इन विषयों पर बता सकता हूँ: विवाह, नौकरी, संतान, स्वास्थ्य, वर्तमान दशा, आज का चंद्र, ऋण और उपाय।"
+      headline_remedy: "लाल किताब आपकी कुंडली के लिए {n} उपाय बताती है। देखने के लिए उपाय पूछें।"
+      kundli: "आपका लग्न {lagna} है। आपकी चंद्र राशि {moon} है, {nak} नक्षत्र में। आप {md} महादशा में हैं ({md_end} तक)।"
+      kundli_detail: "लग्न {lagna} {lagna_deg}° पर; चंद्र {moon} {moon_deg}° पर, नक्षत्र {nak} चरण {pada}, नक्षत्र स्वामी {nl}।"
+      see_advanced: "पूरी कुंडली के लिए एडवांस्ड मोड खोलें।"
+      panchang: "अभी का पंचांग: तिथि {tithi} ({paksha}), नक्षत्र {nak}, योग {yoga}, वार स्वामी {vara}।"
+      panchang_detail: "तिथि {tithi_end} तक; नक्षत्र {nak_end} तक; योग {yoga_end} तक; करण {karana}। सूर्योदय {sunrise}, सूर्यास्त {sunset}।"
+      panchang_caveat: "ग्रह स्थितियों से गणना की गई है; अभी छपे पंचांग से मिलान नहीं हुआ है।"
+      help: "मैं इन विषयों पर बता सकता हूँ: विवाह, नौकरी, संतान, स्वास्थ्य, वर्तमान दशा, आज का चंद्र, ऋण, उपाय, कुंडली का सार और आज का पंचांग।"
       no_match: "आपके प्रश्न में कोई विषय नहीं मिला।"
-      not_covered: "धन, संपत्ति, यात्रा, शिक्षा और मुकदमे अभी शामिल नहीं हैं।"
+      not_covered: "धन, संपत्ति, यात्रा, शिक्षा, मुकदमे, व्यापार और मिलान अभी शामिल नहीं हैं।"
+      not_covered_topic: "{topic} अभी शामिल नहीं है: इसके लिए कोई मान्य नियम नहीं है।"

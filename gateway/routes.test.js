@@ -60,6 +60,9 @@ test('ask needs a question; name is optional text', async () => {
   assert.deepEqual(checkShape('ask', { birth, question: 'shaadi kab', name: 'Ravi', lang: 'hi' }), []);
   assert.ok(checkShape('ask', { birth }).some((e) => e.includes('question')));
   assert.ok(checkShape('ask', { birth, question: 'x', lang: 'fr' }).some((e) => e.includes('lang')));
+  assert.deepEqual(checkShape('ask', { birth, question: 'kab', context_topics: ['marriage'] }), []);
+  for (const bad of ['marriage', Array(9).fill('job'), [1], ['Bad Topic']])
+    assert.ok(checkShape('ask', { birth, question: 'kab', context_topics: bad }).some((e) => e.includes('context_topics')));
   assert.ok(checkShape('chart', { birth, name: 7 }).some((e) => e.includes('name')));
   const r = await route('POST', '/api/ask', JSON.stringify({ birth, question: 'job' }), deps);
   assert.equal(calls.at(-1)[0], 'ask');

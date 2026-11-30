@@ -77,18 +77,27 @@ function PlaceFields({ place, set }) {
   return <div style={{ display: 'flex', gap: 8, marginTop: 6 }}>{f('lat')}{f('lon')}{f('tz', 'text')}</div>
 }
 
+const SAVED = 'jv.birth'
+const readSaved = () => { try { return JSON.parse(localStorage.getItem(SAVED)) ?? {} } catch { return {} } }
+
 function BirthForm({ onSubmit, busy }) {
   const { T } = useT()
-  const [name, setName] = useState('')
-  const [date, setDate] = useState('')
-  const [time, setTime] = useState('')
-  const [birth, setBirth] = useState({})
-  const [here, setHere] = useState({})
+  const [saved] = useState(readSaved)  // kept only in this browser, never sent anywhere (docs/11 G24)
+  const [hasSaved, setHasSaved] = useState(Boolean(saved.date))
+  const [name, setName] = useState(saved.name ?? '')
+  const [date, setDate] = useState(saved.date ?? '')
+  const [time, setTime] = useState(saved.time ?? '')
+  const [birth, setBirth] = useState(saved.birth ?? {})
+  const [here, setHere] = useState(saved.here ?? {})
   const locate = () => navigator.geolocation?.getCurrentPosition((p) =>
     setHere({ lat: +p.coords.latitude.toFixed(4), lon: +p.coords.longitude.toFixed(4), tz: Intl.DateTimeFormat().resolvedOptions().timeZone }))
   const ready = date && time && birth.tz && Number.isFinite(birth.lat) && Number.isFinite(birth.lon)
   return (
-    <form style={card} onSubmit={(e) => { e.preventDefault(); onSubmit({ date, time: time.length === 5 ? `${time}:00` : time, ...birth }, here, name.trim()) }}>
+    <form style={card} onSubmit={(e) => {
+      e.preventDefault()
+      try { localStorage.setItem(SAVED, JSON.stringify({ name, date, time, birth, here })); setHasSaved(true) } catch { /* storage blocked: fine */ }
+      onSubmit({ date, time: time.length === 5 ? `${time}:00` : time, ...birth }, here, name.trim())
+    }}>
       <h2 style={{ marginTop: 0 }}>{T('birth')}</h2>
       <label style={{ display: 'block', marginBottom: 12 }}>{T('name')}<br />
         <input value={name} maxLength={80} onChange={(e) => setName(e.target.value)} style={{ width: '100%' }} />
@@ -109,6 +118,12 @@ function BirthForm({ onSubmit, busy }) {
       <button type="submit" disabled={!ready || busy} style={{ marginTop: 16, padding: '10px 20px', fontWeight: 700 }}>
         {busy ? T('working') : T('submit')}
       </button>
+      {hasSaved && (
+        <button type="button" style={{ marginTop: 16, marginLeft: 8 }} onClick={() => {
+          try { localStorage.removeItem(SAVED) } catch { /* ignore */ }
+          setHasSaved(false); setName(''); setDate(''); setTime(''); setBirth({}); setHere({})
+        }}>{T('forget_saved')}</button>
+      )}
     </form>
   )
 }
@@ -286,16 +301,19 @@ export function Chat({ request, name }) {
   const [msgs, setMsgs] = useState([])
   const [text, setText] = useState('')
   const [busy, setBusy] = useState(false)
+  const [topics, setTopics] = useState([])  // last answered topics, sent back so "aur kab?" is understood
   const send = async (question) => {
     if (!question.trim() || busy) return
-    setMsgs((m) => [...m, { who: 'you', lines: [question] }]); setText(''); setBusy(true)
+    setMsgs((m) => [...m, { who: 'you', summary: [question] }]); setText(''); setBusy(true)
     try {
-      const d = await api('ask', { ...request, ...(name ? { name } : {}), question, lang })
-      setMsgs((m) => [...m, { who: 'bot', lines: d.result.answers.flatMap((a) => a.lines) }])
-    } catch (e) { setMsgs((m) => [...m, { who: 'bot', lines: [`${T('error')}: ${e.message}`] }]) }
+      const d = await api('ask', { ...request, ...(name ? { name } : {}), question, lang, context_topics: topics })
+      const keep = d.result.topics.filter((t) => t !== 'help')
+      if (keep.length) setTopics(keep)
+      setMsgs((m) => [...m, { who: 'bot', summary: d.result.answers.flatMap((a) => a.summary), details: d.result.answers.flatMap((a) => a.details) }])
+    } catch (e) { setMsgs((m) => [...m, { who: 'bot', summary: [`${T('error')}: ${e.message}`] }]) }
     setBusy(false)
   }
-  const chips = ['q_marriage', 'q_job', 'q_child', 'q_health', 'q_period', 'q_today', 'q_rin', 'q_remedy']
+  const chips = ['q_marriage', 'q_job', 'q_child', 'q_health', 'q_period', 'q_today', 'q_rin', 'q_remedy', 'q_kundli', 'q_panchang']
   return (
     <div style={card}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10, minHeight: 200 }}>
@@ -303,7 +321,13 @@ export function Chat({ request, name }) {
           <div key={i} style={{ alignSelf: m.who === 'you' ? 'flex-end' : 'flex-start', maxWidth: '85%',
             background: m.who === 'you' ? '#4f46e5' : '#f5f3ee', color: m.who === 'you' ? '#fff' : '#1c1917',
             borderRadius: 12, padding: '10px 14px' }}>
-            {m.lines.map((l, j) => <p key={j} style={{ margin: '4px 0' }}>{l}</p>)}
+            {m.summary.map((l, j) => <p key={j} style={{ margin: '4px 0' }}>{l}</p>)}
+            {m.details?.length > 0 && (
+              <details style={{ marginTop: 6, fontSize: 13, color: '#57534e' }}>
+                <summary>{T('details')}</summary>
+                {m.details.map((l, j) => <p key={j} style={{ margin: '4px 0' }}>{l}</p>)}
+              </details>
+            )}
           </div>
         ))}
         {busy && <p style={{ color: '#78716c' }}>{T('working')}</p>}

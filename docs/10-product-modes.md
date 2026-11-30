@@ -23,12 +23,17 @@ Decision: no LLM. The chat is deterministic, free and runs entirely on the compu
 | `today` | Today's Chandra gochar from the natal Moon, with until-when |
 | `rin` | The rins present and their family remedies |
 | `remedy` | Every remedy that fired, with daytime window and 43-day rule |
+| `kundli` | Lagna, Moon sign and nakshatra, running mahadasha, pointer to Advanced mode |
+| `panchang` | Tithi, nakshatra, yoga, day lord now, with the D2 caveat |
 | `help` | The list of topics it can answer (also used when nothing matched) |
 
-2. **Answer text.** Every sentence is a template from `rules/ask.yaml`, filled only with computed values (`01`: "text templates may only be filled with computed values"). Nothing is written that is not derived from the chart.
-3. **More than one topic** in a question: answer each, in the order above.
-4. **No match:** say so and list the topics. Never guess.
-5. Each answer carries the same evidence envelope as the other endpoints, so an advanced reader can check it.
+2. **Answer shape (docs/11 G1).** Each answer is `{topic, summary, details}`. `summary` is plain sentences with no cusps, sub lords or house numbers; `details` holds the technical lines. The UI shows `summary` and puts `details` under a toggle. Event answers also carry `agreement` (`agree` or `differ` between KSK and Nadi); the headline uses KSK (D19) and a line says when they differ.
+3. **Answer text.** Every sentence is a template from `rules/ask.yaml`, filled only with computed values (`01`: "text templates may only be filled with computed values"). Nothing is written that is not derived from the chart.
+4. **More than one topic** in a question: answer each, in the order above.
+5. **Follow-ups (G4).** The request may carry `context_topics` (the previous answer's topics). A question with no topic but a follow-up word (kab, aur, when) reuses them. The server keeps no state.
+6. **Uncovered topics (G3).** Money, property, travel, education, court cases, business and matching are recognised by name and answered with "not covered yet", not "no match". Time words (samay, waqt) only count when nothing else matched.
+7. **No match:** say so and list the topics. Never guess.
+8. Each answer carries the same evidence envelope as the other endpoints, so an advanced reader can check it.
 
 Not covered by any rule set yet, so the chat says so rather than inventing: money/wealth, property, foreign travel, education, litigation (single-source KP rows not approved, D9), compatibility (matching is after M18).
 
@@ -67,7 +72,10 @@ Decision: for the demo, remedies come from web sources, each stored with its URL
 - Every remedy shows the disclaimer from `05` §5.10.
 
 ## 10.5 API additions
-- `POST /ask` `{birth, query_time, judgment_place, name?, lang: "hi"|"en", question}` → `{topics, answers: [{topic, lines: [...]}], evidence}`.
+- `POST /ask` `{birth, query_time, judgment_place, name?, lang: "hi"|"en", question, context_topics?}` → `{topics, followup, answers: [{topic, summary: [...], details: [...], agreement?}]}` in the evidence envelope.
 - `/kp` gains `nadi_promise` per served event and the Nadi script per planet.
 - `/lal-kitab` `remedies` becomes `{status: "provisional", personal: [...], family: [...], daytime: {...}}` when `judgment_place` is given; without it the daytime window is omitted and the reason given.
 - `name` is accepted on every endpoint and ignored by the calculations.
+
+## 10.6 Saved details
+The form keeps the last name, birth and current place in the browser's `localStorage` only (nothing is sent to a server) and has a "Forget saved details" button. Logins and server-side profiles are not built (`11` G24).
