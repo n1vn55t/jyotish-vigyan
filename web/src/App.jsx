@@ -4,7 +4,7 @@ import { BirthForm } from './Form.jsx'
 import { LanguageToggle } from './i18n.jsx'
 import { SIGNS } from './labels.js'
 import { Prediction } from './Predict.jsx'
-import { Table, api, card, day, th, td, useT, when } from './ui.jsx'
+import { Chip, Logo, TONE, Table, api, day, useT, when } from './ui.jsx'
 
 const dms = (x) => { const d = x % 30, m = (d % 1) * 60; return `${Math.floor(d)}° ${String(Math.floor(m)).padStart(2, '0')}′ ${String(Math.floor((m % 1) * 60)).padStart(2, '0')}″` }
 export function Kundli({ chart }) {
@@ -16,15 +16,15 @@ export function Kundli({ chart }) {
   const g = r.chandra_gochar
   return (
     <>
-      <div style={card}>
+      <div className="card">
         <NorthChart lagnaSign={r.chart.ascendant.sign} occupants={occ} isRetro={(p) => r.chart.grahas[p].retrograde && !['Rahu', 'Ketu'].includes(p)} />
-        <p style={{ textAlign: 'center' }}>{T('lagna')}: {sign(r.chart.ascendant.sign)} {dms(r.chart.ascendant.longitude)} · {r.chart.ascendant.nakshatra.name_en}</p>
+        <p className="chartcap">{T('lagna')}: {sign(r.chart.ascendant.sign)} {dms(r.chart.ascendant.longitude)} · {r.chart.ascendant.nakshatra.name_en}</p>
       </div>
-      <div style={card}>
+      <div className="card">
         <Table head={[T('planet'), T('sign'), T('degree'), T('nakshatra'), T('pada'), T('house'), T('retro')]}
           rows={Object.entries(r.chart.grahas).map(([p, x]) => [P(p), sign(x.sign), dms(x.longitude), lang === 'hi' ? x.nakshatra.name_hi : x.nakshatra.name_en, x.nakshatra.pada, x.house, x.retrograde ? '✓' : ''])} />
       </div>
-      <div style={card}>
+      <div className="card">
         <h3>{T('panchang')}</h3>
         <Table head={['', '', T('ends')]} rows={[
           [T('tithi'), `${pan.tithi.name} (${pan.tithi.paksha})`, when(pan.tithi.ends, lang)],
@@ -35,13 +35,13 @@ export function Kundli({ chart }) {
         ]} />
       </div>
       {r.dasha_at_query && (
-        <div style={card}>
+        <div className="card">
           <h3>{T('dasha_now')}</h3>
           <Table head={['', T('planet'), '', '']} rows={r.dasha_at_query.map((d) => [T(d.level), P(d.lord), day(d.start, lang), day(d.end, lang)])} />
         </div>
       )}
       {g && (
-        <div style={card}>
+        <div className="card">
           <h3>{T('gochar')}</h3>
           <p>{T('moon_house')} {g.moon_house} ({sign(g.moon_sign)}) · <b>{T(g.result)}</b> · {T('until')} {when(g.moon_in_sign_to, lang)}</p>
           {g.vedha?.cancelled && <p>{T('blocked_by')}: {g.vedha.blocked_by.map(P).join(', ')}</p>}
@@ -59,12 +59,12 @@ export function Vargas({ chart }) {
   const occ = {}
   Object.entries(c.planets).forEach(([p, x]) => (occ[x.house] ??= []).push(p))
   return (
-    <div style={card}>
+    <div className="card">
       <select value={code} onChange={(e) => setCode(e.target.value)}>
         {Object.keys(v).map((k) => <option key={k} value={k}>{k} · {v[k].name}</option>)}
       </select>
       <NorthChart lagnaSign={c.lagna_sign} occupants={occ} />
-      <p style={{ textAlign: 'center' }}>{T('lagna')}: {sign(c.lagna_sign)}</p>
+      <p className="chartcap">{T('lagna')}: {sign(c.lagna_sign)}</p>
     </div>
   )
 }
@@ -75,23 +75,23 @@ export function KP({ kp }) {
   const rp = r.ruling_planets
   return (
     <>
-      <div style={card}>
+      <div className="card">
         <h3>{T('promise')}</h3>
         {Object.values(r.promise).map((p) => (
-          <div key={p.event} style={{ borderTop: '1px solid #f1ede4', padding: '8px 0' }}>
-            <b>{T(p.event)}: {T(p.verdict)}</b>
-            <div style={{ fontSize: 13, color: '#57534e' }}>
+          <div key={p.event} className="kp-row">
+            <div className="head"><b>{T(p.event)}</b><Chip tone={TONE[p.verdict]}>{T(p.verdict)}</Chip>{p.provisional && <span className="tag">{T('single_source_tag')}</span>}</div>
+            <div className="sub">
               {T('cusp')} {p.deciding_cusp} · {T('csl')} {P(p.csl)} · {T('signifies')} {p.csl_houses.join(', ')} ·
               {' '}{T('group')} {p.group.join(', ')} ({T('matched')} {p.group_matched.join(', ') || '–'}) ·
               {' '}{T('negating')} {p.negating.join(', ')} ({T('matched')} {p.negating_matched.join(', ') || '–'})
             </div>
           </div>
         ))}
-        <h3>{T('nadi')}</h3>
+        <h3 style={{ marginTop: 20 }}>{T('nadi')}</h3>
         {Object.values(r.nadi_promise).map((p) => (
-          <div key={p.event} style={{ borderTop: '1px solid #f1ede4', padding: '8px 0' }}>
-            <b>{T(p.event)}: {T(p.verdict)}</b>
-            <div style={{ fontSize: 13, color: '#57534e' }}>
+          <div key={p.event} className="kp-row">
+            <div className="head"><b>{T(p.event)}</b><Chip tone={TONE[p.verdict]}>{T(p.verdict)}</Chip></div>
+            <div className="sub">
               {T('csl')} {P(p.csl)} · {T('star_lord')} {P(p.script.star_lord)} → {p.script.NL.join(', ')} ·
               {' '}{T('sub_lord')} {P(p.script.sub_lord)} → {p.script.SL.join(', ')}
               {p.reason && ` · ${T(p.reason)}`}
@@ -100,22 +100,22 @@ export function KP({ kp }) {
         ))}
         <p><b>{T('health')}:</b> {r.health_caution.caution ? T('caution_yes') : T('caution_no')}
           {r.health_caution.evidence.map((e) => ` · ${T('cusp')} ${e.cusp} ${P(e.csl)} → ${e.houses.join(', ')}`)}</p>
-        {r.events_provisional.length > 0 && <p style={{ fontSize: 12, color: '#92400e' }}>{r.events_provisional.map(T).join(', ')}: {T('single_source_tag')}</p>}
+        {r.events_provisional.length > 0 && <p className="warn">{r.events_provisional.map((e) => T(e)).join(', ')}: {T('single_source_tag')}</p>}
       </div>
       {rp && (
-        <div style={card}>
+        <div className="card">
           <h3>{T('rp')}</h3>
           <p>{rp.ruling_planets.map((x) => `${x.rank}. ${P(x.planet)}${x.added_by_node_rule ? ` (${x.added_by_node_rule.map((a) => T(a.code, { rp: P(a.rp) })).join(', ')})` : ''}`).join('  ')}</p>
-          {rp.rejected.length > 0 && <p style={{ fontSize: 13 }}>{T('rejected')}: {rp.rejected.map((x) => `${P(x.planet)} – ${T(x.code, { lord: P(x.lord), position: T(x.position) })}`).join('; ')}</p>}
-          <p style={{ fontSize: 13 }}>{T('day_lord')}: {P(rp.day_lord)} · {when(rp.moment, lang)}</p>
+          {rp.rejected.length > 0 && <p className="sub">{T('rejected')}: {rp.rejected.map((x) => `${P(x.planet)} – ${T(x.code, { lord: P(x.lord), position: T(x.position) })}`).join('; ')}</p>}
+          <p className="sub">{T('day_lord')}: {P(rp.day_lord)} · {when(rp.moment, lang)}</p>
         </div>
       )}
-      <div style={card}>
+      <div className="card">
         <h3>{T('cusps')}</h3>
         <Table head={[T('cusp'), T('degree'), T('sign_lord'), T('star_lord'), T('sub_lord')]}
           rows={r.cusps.map((c) => [c.cusp, `${SIGNS[lang][c.sign - 1]} ${dms(c.longitude)}`, P(c.sign_lord), P(c.star_lord), P(c.sub_lord)])} />
       </div>
-      <div style={card}>
+      <div className="card">
         <Table head={[T('planet'), T('degree'), T('house'), T('star_lord'), T('sub_lord'), T('signifies')]}
           rows={Object.entries(r.planets).map(([p, x]) => [P(p), `${SIGNS[lang][x.sign - 1]} ${dms(x.longitude)}`, x.house, P(x.star_lord), P(x.sub_lord), x.houses_signified.join(', ')])} />
       </div>
@@ -131,26 +131,26 @@ export function LalKitab({ lk }) {
   const rel = r.relations.planets
   return (
     <>
-      <div style={card}>
+      <div className="card">
         <h3>{T('teva')}</h3>
         <NorthChart lagnaSign={1} occupants={occ} />
       </div>
-      <div style={card}>
+      <div className="card">
         <Table head={[T('planet'), T('house'), T('pakka'), T('status'), '']}
           rows={Object.entries(r.teva.planets).map(([p, x]) => [P(p), x.house, x.pakka_ghar.join(', ') + (x.in_pakka_ghar ? ' ✓' : ''), T(x.status),
             `${rel[p].sleeping ? T('sleeping') : T('awake')} – ${T(rel[p].reason, { houses: rel[p].aspected_occupied_houses.join(', ') })}`])} />
         <p>{T('sleeping_houses')}: {r.relations.sleeping_houses.join(', ') || '–'}</p>
         <p>{T('masnui')}: {r.relations.masnui.filter((m) => m.possible).map((m) => `${m.planets.map(P).join(' + ')} (${T('house')} ${m.house}) ${T('acts_as')} ${P(m.acts_as)}`).join('; ') || '–'}</p>
       </div>
-      <div style={card}>
+      <div className="card">
         <h3>{T('rin')}</h3>
         {r.rin.rins.length === 0 ? <p>{T('no_rin')}</p> : r.rin.rins.map((x) => (
           <p key={x.rin}><b>{x.name}</b> – {x.triggers.map((t) => `${P(t.planet)} ${T('house')} ${t.house}`).join(', ')} <small>({T('family')})</small></p>
         ))}
       </div>
       <Remedies rem={r.remedies} />
-      <div style={{ ...card, background: '#fffbeb' }}>
-        <p><b>{T('varshphal')}:</b> {T(r.varshphal.reason)}</p>
+      <div className="card note">
+        <p style={{ margin: 0 }}><b>{T('varshphal')}:</b> {T(r.varshphal.reason)}</p>
       </div>
     </>
   )
@@ -159,9 +159,9 @@ export function LalKitab({ lk }) {
 export function Remedies({ rem }) {
   const { T, P, lang } = useT()
   return (
-    <div style={card}>
+    <div className="card">
       <h3>{T('remedies')}</h3>
-      <p style={{ fontSize: 13, color: '#92400e' }}>{T('provisional')} · {T('one_at_a_time')}</p>
+      <p className="warn">{T('provisional')} · {T('one_at_a_time')}</p>
       {rem.daytime ? <p>{T('daytime_today')}: {when(rem.daytime.from, lang)} – {when(rem.daytime.to, lang)}</p> : <p>{T(rem.daytime_reason)}</p>}
       {rem.personal.length > 0 && <h4>{T('personal_remedies')}</h4>}
       {rem.personal.map((x) => (
@@ -187,26 +187,26 @@ export function Timing({ request, events }) {
     try { setOut((await api('timing', { ...request, event, window_days: days })).result) } catch (e) { setErr(e.message) }
     setBusy(false)
   }
-  if (!request.judgment_place) return <div style={card}>{T('need_place')}</div>
+  if (!request.judgment_place) return <div className="card">{T('need_place')}</div>
   return (
-    <div style={card}>
-      <div style={{ display: 'flex', gap: 12, alignItems: 'end', flexWrap: 'wrap' }}>
-        <label>{T('event')}<br />
+    <div className="card">
+      <div className="row field" style={{ alignItems: 'end', flexWrap: 'wrap' }}>
+        <div style={{ flex: 1, minWidth: 180 }}><label>{T('event')}</label>
           <select value={event} onChange={(e) => setEvent(e.target.value)}>
             {events.map((e) => <option key={e} value={e}>{T(e)}</option>)}
           </select>
-        </label>
-        <label>{T('window_days')}<br /><input type="number" min="30" max="1095" value={days} onChange={(e) => setDays(Number(e.target.value))} /></label>
-        <button type="button" onClick={run} disabled={busy}>{busy ? T('working') : T('run')}</button>
+        </div>
+        <div style={{ flex: 1, minWidth: 140 }}><label>{T('window_days')}</label><input type="number" min="30" max="1095" value={days} onChange={(e) => setDays(Number(e.target.value))} /></div>
+        <button type="button" className="btn primary" onClick={run} disabled={busy}>{busy ? T('working') : T('run')}</button>
       </div>
-      {err && <p style={{ color: '#b91c1c' }}>{T('error')}: {err}</p>}
+      {err && <p className="warn err">{T('error')}: {err}</p>}
       {out && (
         <>
-          <p><b>{T(out.event)}: {T(out.promise)}</b> · {T('fruitful')}: {out.fruitful_significators.map(P).join(', ') || '–'}</p>
+          <p><b>{T(out.event)}</b> <Chip tone={TONE[out.promise]}>{T(out.promise)}</Chip> · {T('fruitful')}: {out.fruitful_significators.map(P).join(', ') || '–'}</p>
           {out.reason && <p>{T(out.reason === 'not_promised' ? 'no_date_not_promised' : out.reason)}</p>}
           {out.windows.length === 0 && !out.reason && <p>{T('no_windows')}</p>}
           {out.windows.map((w, i) => (
-            <div key={i} style={{ borderTop: '1px solid #f1ede4', padding: '8px 0' }}>
+            <div key={i} className="kp-row">
               <b>{T('dba')}: {P(w.dasha)} – {P(w.bhukti)} – {P(w.antara)}</b> · {day(w.from, lang)} → {day(w.to, lang)} · {T('narrowed_to')}: {w.narrowed_to}
               {w.moon_transits.length > 0 && (
                 <Table head={[T('moon_transits'), '', T('sign_lord'), T('star_lord'), T('sub_lord')]}
@@ -220,17 +220,17 @@ export function Timing({ request, events }) {
   )
 }
 
-export default function App() {
+export default function App({ preload = null }) {  // preload: ready-made data for tests and screenshots only
   const { T, lang } = useT()
-  const [data, setData] = useState(null)
-  const [request, setRequest] = useState(null)
+  const [data, setData] = useState(preload?.data ?? null)
+  const [request, setRequest] = useState(preload?.request ?? null)
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
-  const [view, setView] = useState('prediction')
-  const [tab, setTab] = useState('kundli')
-  const [name, setName] = useState('')
-  const [who, setWho] = useState(null)       // what the summary bar shows
-  const [formOpen, setFormOpen] = useState(true)
+  const [view, setView] = useState(preload?.view ?? 'prediction')
+  const [tab, setTab] = useState(preload?.tab ?? 'kundli')
+  const [name, setName] = useState(preload?.name ?? '')
+  const [who, setWho] = useState(preload?.who ?? null)       // what the summary bar shows
+  const [formOpen, setFormOpen] = useState(!preload)
 
   const submit = async (birth, here, nm, about) => {
     setName(nm); setWho(about)
@@ -246,47 +246,56 @@ export default function App() {
   }
 
   const tabs = ['kundli', 'varga', 'kp', 'lk', 'timing']
+  const icon = { prediction: '✨', fullkundli: '🪐' }
   return (
-    <main className="wrap">
-      <header className="top">
-        <h1>{T('title')}</h1>
-        <LanguageToggle />
-      </header>
-      {!data && formOpen && <p className="lead">{T('intro')}</p>}
-      {data && !formOpen && (
-        <div className="summarybar">
-          <div><b>{name || T('you')}</b><div className="sub">{who && `${day(who.date, lang)}, ${who.time.slice(0, 5)}${who.place ? ` · ${who.place}` : ''}`}</div></div>
-          <button type="button" className="btn" onClick={() => setFormOpen(true)}>{T('change_details')}</button>
+    <>
+      <div className={`banner${data && !formOpen ? ' compact' : ''}`}>
+        <div className="banner-in">
+          <div className="brand">
+            <Logo />
+            <div><h1>{T('title')}</h1><small>{T('tagline')}</small></div>
+          </div>
+          <LanguageToggle />
         </div>
-      )}
-      {formOpen && <BirthForm onSubmit={submit} busy={busy} />}
-      {err && <p className="card warn">{T('error')}: {err}</p>}
-      {data && !formOpen && (
-        <>
-          <nav className="seg" aria-label="view">
-            {['prediction', 'fullkundli'].map((v) => <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)}>{T(`tab_${v}`)}</button>)}
-          </nav>
-          {view === 'prediction' && <Prediction pred={data.pred} request={request} name={name} />}
-          {view === 'fullkundli' && (
-            <>
-              <nav className="subtabs">
-                {tabs.map((t) => <button key={t} type="button" aria-pressed={tab === t} onClick={() => setTab(t)}>{T(`tab_${t}`)}</button>)}
-              </nav>
-              {tab === 'kundli' && <Kundli chart={data.chart} />}
-              {tab === 'varga' && <Vargas chart={data.chart} />}
-              {tab === 'kp' && <KP kp={data.kp} />}
-              {tab === 'lk' && <LalKitab lk={data.lk} />}
-              {tab === 'timing' && <Timing request={request} events={Object.keys(data.kp.result.promise)} />}
-            </>
-          )}
-          <footer className="sub">
-            <p>{T('disclaimer')}</p>
-            <details className="more"><summary>{T('evidence')}</summary>
-              <p>{T('ephemeris')}: {data.chart.result.chart.ephemeris} · {T('rules')}: {[...new Set([...data.pred.rule_ids, ...data.chart.rule_ids, ...data.kp.rule_ids, ...data.lk.rule_ids])].join(', ')} · {data.chart.inputs_hash.slice(0, 12)} · {lang}</p>
-            </details>
-          </footer>
-        </>
-      )}
-    </main>
+        {!data && formOpen && <p className="banner-lead">{T('intro')}</p>}
+      </div>
+      <main className="wrap">
+        {data && !formOpen && (
+          <div className="summarybar">
+            <div className="avatar" aria-hidden="true">{(name || T('you')).trim().slice(0, 1).toUpperCase()}</div>
+            <div className="who"><b>{name || T('you')}</b><div className="sub">{who && `${day(who.date, lang)}, ${who.time.slice(0, 5)}${who.place ? ` · ${who.place}` : ''}`}</div></div>
+            <button type="button" className="btn" onClick={() => setFormOpen(true)}>{T('change_details')}</button>
+          </div>
+        )}
+        {formOpen && <BirthForm onSubmit={submit} busy={busy} />}
+        {err && <p className="warn err">{T('error')}: {err}</p>}
+        {data && !formOpen && (
+          <>
+            <nav className="seg" aria-label="view">
+              {['prediction', 'fullkundli'].map((v) => <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)}><span aria-hidden="true">{icon[v]}</span> {T(`tab_${v}`)}</button>)}
+            </nav>
+            {view === 'prediction' && <Prediction pred={data.pred} request={request} name={name} initialSel={preload?.sel ?? null} />}
+            {view === 'fullkundli' && (
+              <>
+                <nav className="subtabs">
+                  {tabs.map((t) => <button key={t} type="button" aria-pressed={tab === t} onClick={() => setTab(t)}>{T(`tab_${t}`)}</button>)}
+                </nav>
+                {tab === 'kundli' && <Kundli chart={data.chart} />}
+                {tab === 'varga' && <Vargas chart={data.chart} />}
+                {tab === 'kp' && <KP kp={data.kp} />}
+                {tab === 'lk' && <LalKitab lk={data.lk} />}
+                {tab === 'timing' && <Timing request={request} events={Object.keys(data.kp.result.promise)} />}
+              </>
+            )}
+            <footer className="sub">
+              <p>{T('disclaimer')}</p>
+              <details className="more"><summary>{T('evidence')}</summary>
+                <p>{T('ephemeris')}: {data.chart.result.chart.ephemeris} · {T('rules')}: {[...new Set([...data.pred.rule_ids, ...data.chart.rule_ids, ...data.kp.rule_ids, ...data.lk.rule_ids])].join(', ')} · {data.chart.inputs_hash.slice(0, 12)} · {lang}</p>
+              </details>
+            </footer>
+          </>
+        )}
+      </main>
+    </>
   )
 }

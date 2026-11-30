@@ -33,7 +33,7 @@ export default function NorthChart({ lagnaSign, occupants, isRetro = () => false
 
   return (
     <svg viewBox="0 0 400 400" role="img" aria-label={t("उत्तर भारतीय कुंडली", "North Indian chart")}
-         style={{ width: "100%", maxWidth: 460, display: "block", margin: "0 auto" }}>
+         style={{ width: "100%", maxWidth: 460, display: "block", margin: "0 auto", filter: "drop-shadow(0 6px 14px rgba(61,47,143,.15))" }}>
       {Object.entries(HOUSES).map(([h, [points, [px, py], [sx, sy]]]) => {
         const house = Number(h);
         const planets = occupants[house] || [];
@@ -44,10 +44,10 @@ export default function NorthChart({ lagnaSign, occupants, isRetro = () => false
         const top = py - ((rows.length - 1) * (size + 3)) / 2;
         return (
           <g key={house}>
-            <polygon points={points.join(" ")} fill={house === 1 ? "#fef9c3" : "#fffdf7"} stroke="#9a3412" strokeWidth="2" />
-            <text x={sx} y={sy} textAnchor="middle" dominantBaseline="middle" fontSize="12" fill="#9a3412" fontWeight="700">{sign}</text>
+            <polygon points={points.join(" ")} style={{ fill: house === 1 ? "var(--chart-lagna)" : "var(--chart-fill)", stroke: "var(--chart-line)" }} strokeWidth="2" strokeLinejoin="round" />
+            <text x={sx} y={sy} textAnchor="middle" dominantBaseline="middle" fontSize="12" style={{ fill: "var(--chart-sign)" }} fontWeight="700">{sign}</text>
             {rows.map((row, i) => (
-              <text key={i} x={px} y={top + i * (size + 3)} textAnchor="middle" dominantBaseline="middle" fontSize={size} fontWeight="700" fill="#1e1b4b">
+              <text key={i} x={px} y={top + i * (size + 3)} textAnchor="middle" dominantBaseline="middle" fontSize={size} fontWeight="700" style={{ fill: "var(--chart-text)" }}>
                 {row.map((p) => abbr[p] + (isRetro(p) ? (lang === "hi" ? "(व)" : "(R)") : "")).join(" ")}
               </text>
             ))}

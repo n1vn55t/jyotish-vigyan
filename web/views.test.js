@@ -42,6 +42,21 @@ for (const lang of ['hi', 'en']) {
   })
 }
 
+test('the whole app renders with data, every tab, both languages', () => {
+  const data = { pred: fx('predict'), chart: fx('chart'), kp: fx('kp'), lk: fx('lal-kitab') }
+  const request = { birth: {}, judgment_place: { lat: 28.6, lon: 77.2, tz: 'Asia/Kolkata' } }
+  const who = { date: '1990-01-15', time: '10:30:00', place: 'Prayagraj' }
+  for (const lang of ['hi', 'en']) {
+    globalThis.localStorage = { getItem: (k) => (k === 'jv-lang' ? lang : null), setItem() {} }
+    const shots = [{ view: 'prediction', sel: 'wealth' }, ...['kundli', 'varga', 'kp', 'lk', 'timing'].map((tab) => ({ view: 'fullkundli', tab }))]
+    for (const o of shots) {
+      const html = renderToString(React.createElement(m.i18n.LangProvider, null, React.createElement(m.app.default, { preload: { data, request, name: 'Ravi', who, ...o } })))
+      clean(html)
+      assert.match(html, /summarybar/)
+    }
+  }
+})
+
 test('the app shell renders before any data is entered', () => {
   globalThis.localStorage = { getItem: () => null, setItem() {} }
   clean(renderToString(React.createElement(m.i18n.LangProvider, null, React.createElement(m.app.default))))

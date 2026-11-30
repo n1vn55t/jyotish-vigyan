@@ -38,7 +38,7 @@ export function Chat({ request, name }) {
       <div className="chips">
         {chips.map((c) => <button key={c} type="button" className="chipbtn" onClick={() => send(T(c))} disabled={busy}>{T(c)}</button>)}
       </div>
-      <form onSubmit={(e) => { e.preventDefault(); send(text) }} className="row field">
+      <form onSubmit={(e) => { e.preventDefault(); send(text) }} className="chatform">
         <input value={text} onChange={(e) => setText(e.target.value)} placeholder={T('chat_hint')} maxLength={500} />
         <button type="submit" className="btn primary" disabled={busy || !text.trim()}>{T('send')}</button>
       </form>

@@ -1,4 +1,4 @@
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 
 const LangContext = createContext({ lang: "hi", setLang: () => {} });
 
@@ -20,6 +20,7 @@ export function LangProvider({ children }) {
       /* ignore */
     }
   };
+  useEffect(() => { document.documentElement.lang = lang; }, [lang]);
   return <LangContext.Provider value={{ lang, setLang }}>{children}</LangContext.Provider>;
 }
 
@@ -41,27 +42,9 @@ export function bi(text, lang) {
 
 export function LanguageToggle() {
   const { lang, setLang } = useLang();
-  const btn = (code, label) => (
-    <button
-      type="button"
-      onClick={() => setLang(code)}
-      aria-pressed={lang === code}
-      style={{
-        padding: "6px 14px",
-        border: 0,
-        borderRadius: 16,
-        fontSize: 13,
-        fontWeight: 700,
-        cursor: "pointer",
-        background: lang === code ? "#4f46e5" : "transparent",
-        color: lang === code ? "#fff" : "#334155",
-      }}
-    >
-      {label}
-    </button>
-  );
+  const btn = (code, label) => <button type="button" onClick={() => setLang(code)} aria-pressed={lang === code}>{label}</button>;
   return (
-    <div role="group" aria-label="Language" style={{ display: "inline-flex", gap: 2, padding: 3, background: "#fff", border: "1px solid #cbd5e1", borderRadius: 20 }}>
+    <div role="group" aria-label="Language" className="lang">
       {btn("hi", "हिंदी")}
       {btn("en", "English")}
     </div>

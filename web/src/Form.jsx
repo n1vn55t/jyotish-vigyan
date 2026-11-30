@@ -74,15 +74,17 @@ export function BirthForm({ onSubmit, busy }) {
   }
   return (
     <form className="card" onSubmit={submit}>
-      <h2 style={{ marginTop: 0 }}>{T('form_title')}</h2>
-      <p className="sub" style={{ marginTop: 0 }}>{T('form_intro')}</p>
+      <div className="fsec">{T('sec_about')}</div>
       <div className="field"><label>{T('name')}</label><input value={name} maxLength={80} onChange={(e) => setName(e.target.value)} autoComplete="name" /></div>
+      <div className="fsec">{T('sec_birth')}</div>
+      <p className="sub" style={{ marginTop: 0 }}>{T('form_intro')}</p>
       <div className="row" style={{ flexWrap: 'wrap' }}>
         <div className="field" style={{ flex: 1, minWidth: 150 }}><label>{T('dob')}</label><input type="date" required value={date} onChange={(e) => setDate(e.target.value)} /></div>
         <div className="field" style={{ flex: 1, minWidth: 150 }}><label>{T('tob')}</label><input type="time" step="1" required value={time} onChange={(e) => setTime(e.target.value)} /></div>
       </div>
       <CitySearch key={`b${epoch}`} label={T('place')} hint={T('place_hint')} initial={birthName} onPick={(p) => { setBirth({ lat: p.lat, lon: p.lon, tz: p.tz }); setBirthName(p.name) }} />
       <details className="more"><summary>{T('edit_coords')}</summary><PlaceFields place={birth} set={setBirth} /></details>
+      <div className="fsec">{T('sec_now')}</div>
       <CitySearch key={`h${epoch}`} label={T('now_place')} hint={T('now_place_hint')} initial={hereName}
         onPick={(p) => { setHere({ lat: p.lat, lon: p.lon, tz: p.tz }); setHereName(p.name) }}
         extra={<button type="button" className="btn" onClick={locate}>{T('use_location')}</button>} />
@@ -94,7 +96,7 @@ export function BirthForm({ onSubmit, busy }) {
           </button>
         )}
       </div>
-      <p className="sub" style={{ marginBottom: 0 }}>{T('privacy_note')}</p>
+      <p className="sub" style={{ margin: '16px 0 0' }}>🔒 {T('privacy_note')}</p>
     </form>
   )
 }
