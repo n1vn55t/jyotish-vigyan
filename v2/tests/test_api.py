@@ -48,10 +48,14 @@ class Contract(unittest.TestCase):
     def test_kp_contents(self):
         r = post("/kp", BODY)[1]["result"]
         self.assertEqual(len(r["cusps"]), 12)
-        self.assertEqual(set(r["promise"]), {"marriage", "job", "child_birth"})  # only approved events (D9)
-        self.assertEqual(set(r["nadi_promise"]), {"marriage", "job", "child_birth"})
+        served = {"marriage", "job", "child_birth", "wealth", "property_purchase", "foreign_travel", "higher_education",
+                  "basic_education", "litigation_success", "good_health"}
+        self.assertEqual(set(r["promise"]), served)  # D9: single-source events are served, labelled provisional
+        self.assertEqual(set(r["nadi_promise"]), served)
+        self.assertEqual(r["events_not_served"], [])
+        self.assertEqual(set(r["events_provisional"]), served - {"marriage", "job", "child_birth"})
+        self.assertTrue(all(r["promise"][e]["provisional"] for e in r["events_provisional"]))
         self.assertEqual(len(r["nadi_scripts"]), 9)
-        self.assertIn("foreign_travel", r["events_not_served"])
         self.assertTrue(r["ruling_planets"]["ruling_planets"])
 
     def test_lal_kitab_blocked_sections_say_so(self):
@@ -90,7 +94,7 @@ class Contract(unittest.TestCase):
         no_place = {k: v for k, v in BODY.items() if k != "judgment_place"}
         self.assertEqual(post("/timing", no_place | {"event": "marriage"})[0], 422)
         self.assertEqual(post("/kp", {"birth": BODY["birth"], "query_time": BODY["query_time"]})[0], 422)
-        self.assertEqual(post("/timing", BODY | {"event": "foreign_travel"})[0], 422)  # not approved (D9)
+        self.assertEqual(post("/timing", BODY | {"event": "lottery"})[0], 422)  # not an event we have a rule for
         polar = copy.deepcopy(BODY)
         polar["birth"]["lat"] = 70.0
         code, d = post("/kp", polar)

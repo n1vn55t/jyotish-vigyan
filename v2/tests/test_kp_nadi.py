@@ -2,7 +2,9 @@ import unittest
 
 from v2.systems.kp.coordinates import kp_coordinate
 from v2.systems.kp.nadi import nadi_promise, scripts
-from v2.systems.kp.promise import NotApprovedError
+from unittest.mock import patch
+
+from v2.systems.kp.promise import _R, NotApprovedError
 
 CUSPS = [30.0 * i for i in range(12)]  # house n = sign n, owner = lord of sign n (test data)
 LON = {"Sun": 100.0, "Moon": 10.0, "Mars": 205.0, "Mercury": 70.0, "Jupiter": 255.0, "Venus": 300.0,
@@ -49,9 +51,11 @@ class Promise(unittest.TestCase):
                 seen.add(r["verdict"])
         self.assertTrue(seen)
 
-    def test_unapproved_event_refused(self):
-        with self.assertRaises(NotApprovedError):
-            nadi_promise("foreign_travel", LON, CUSPS)
+    def test_event_with_neither_flag_refused(self):
+        with patch.dict(_R["data"]["foreign_travel"], {"served": False}):
+            with self.assertRaises(NotApprovedError):
+                nadi_promise("foreign_travel", LON, CUSPS)
+        self.assertTrue(nadi_promise("foreign_travel", LON, CUSPS)["verdict"])  # served (provisional) by default
 
     def test_no_scores(self):
         r = nadi_promise("job", LON, CUSPS)

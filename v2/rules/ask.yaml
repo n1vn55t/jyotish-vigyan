@@ -6,11 +6,17 @@ support: Resolved
 data:
   date_format: "%d-%m-%Y"
   datetime_format: "%d-%m-%Y %H:%M"
-  order: [marriage, job, child_birth, health, period, today, rin, remedy, kundli, panchang, help]
+  order: [marriage, job, child_birth, wealth, property_purchase, foreign_travel, higher_education, basic_education, litigation_success, health, period, today, rin, remedy, kundli, panchang, help]
   keywords:
     marriage: [marriage, marry, married, wedding, spouse, wife, husband, shaadi, shadi, vivah, rishta, विवाह, शादी, पत्नी, पति, रिश्ता, जीवनसाथी]
     job: [job, career, naukri, employment, service, promotion, kaam, rozgar, नौकरी, रोज़गार, रोजगार, काम, करियर, प्रमोशन]
     child_birth: [child, children, baby, kids, santan, santaan, pregnancy, beta, beti, संतान, बच्चा, बच्चे, बच्चों, संतति]
+    wealth: [wealth, money, income, earning, earnings, paisa, paise, dhan, kamai, amdani, पैसा, पैसे, धन, कमाई, आमदनी, दौलत]
+    property_purchase: [property, ghar, makaan, zameen, land, plot, flat, मकान, घर, ज़मीन, जमीन, संपत्ति, प्लॉट]
+    foreign_travel: [abroad, foreign, videsh, travel, visa, विदेश, यात्रा, वीज़ा, वीजा]
+    higher_education: [education, study, studies, exam, padhai, college, shiksha, शिक्षा, पढ़ाई, परीक्षा, कॉलेज]
+    basic_education: [school, schooling, स्कूल]
+    litigation_success: [court, case, mukadma, lawsuit, litigation, कोर्ट, मुकदमा, केस]
     health: [health, disease, illness, sick, sehat, bimari, rog, स्वास्थ्य, सेहत, बीमारी, रोग]
     period: [dasha, mahadasha, period, phase, दशा, महादशा, अंतर्दशा]
     today: [today, aaj, gochar, transit, chandra, आज, गोचर, चंद्र]
@@ -24,11 +30,6 @@ data:
     period: [samay, waqt, समय, वक्त]
   # Asked about by name but no approved rule exists yet: the chat says so instead of guessing.
   uncovered:
-    money: [paisa, paise, dhan, wealth, money, income, पैसा, पैसे, धन, आमदनी]
-    property: [ghar, makaan, property, zameen, जमीन, ज़मीन, मकान, घर, संपत्ति]
-    travel: [videsh, abroad, foreign, travel, विदेश, यात्रा]
-    education: [padhai, exam, education, study, शिक्षा, पढ़ाई, परीक्षा]
-    litigation: [court, case, mukadma, lawsuit, मुकदमा, कोर्ट]
     matching: [milan, matching, kundli milan, gun milan, मिलान, गुण मिलान]
     business: [business, vyapar, vyavsay, व्यापार, व्यवसाय, बिज़नेस, बिजनेस]
   followup: [kab, when, aur, phir, kaise, how, more, कब, और, फिर, कैसे]
@@ -37,6 +38,13 @@ data:
       marriage: marriage
       job: job
       child_birth: child birth
+      wealth: money and wealth
+      property_purchase: buying property
+      foreign_travel: foreign travel
+      higher_education: higher education
+      basic_education: schooling
+      litigation_success: success in a court case
+      good_health: good health
       promised: promised
       denied: denied
       mixed: mixed (both supporting and opposing houses are active)
@@ -52,12 +60,19 @@ data:
       chandrashtama: Chandrashtama (Moon in the 8th, be careful)
       shukla: bright half
       krishna: dark half
-      uncovered: {money: Money and wealth, property: Property, travel: Foreign travel, education: Education, litigation: Court cases, matching: Kundli matching, business: Business}
+      uncovered: {matching: Kundli matching, business: Business}
       planets: {Sun: Sun, Moon: Moon, Mars: Mars, Mercury: Mercury, Jupiter: Jupiter, Venus: Venus, Saturn: Saturn, Rahu: Rahu, Ketu: Ketu}
     hi:
       marriage: विवाह
       job: नौकरी
       child_birth: संतान
+      wealth: धन और कमाई
+      property_purchase: संपत्ति खरीद
+      foreign_travel: विदेश यात्रा
+      higher_education: उच्च शिक्षा
+      basic_education: स्कूली शिक्षा
+      litigation_success: मुकदमे में सफलता
+      good_health: अच्छा स्वास्थ्य
       promised: वचनबद्ध (होगा)
       denied: निषेध (नहीं दिखता)
       mixed: मिश्रित (सहायक और बाधक दोनों भाव सक्रिय)
@@ -73,7 +88,7 @@ data:
       chandrashtama: चंद्राष्टम (चंद्र आठवें में, सावधान रहें)
       shukla: शुक्ल पक्ष
       krishna: कृष्ण पक्ष
-      uncovered: {money: धन और संपत्ति, property: मकान और ज़मीन, travel: विदेश यात्रा, education: शिक्षा, litigation: मुकदमे, matching: कुंडली मिलान, business: व्यापार}
+      uncovered: {matching: कुंडली मिलान, business: व्यापार}
       planets: {Sun: सूर्य, Moon: चंद्र, Mars: मंगल, Mercury: बुध, Jupiter: गुरु, Venus: शुक्र, Saturn: शनि, Rahu: राहु, Ketu: केतु}
   templates:
     en:
@@ -81,6 +96,7 @@ data:
       headline_event: "{event}: {plain}."
       headline_when: "Most likely between {from} and {to}."
       headline_no_when: "No clear period found in the next {days} days."
+      provisional_event: "This rests on a single KP source and is not yet approved by an astrologer."
       methods_differ: "The two KP methods give different readings; confirm with an astrologer before relying on this."
       event_ksk: "KP (Krishnamurti): {event} is {verdict}. The sub lord of cusp {cusp} is {csl}, which signifies houses {houses}."
       event_nadi: "KP-Nadi: {verdict}. {csl}'s star lord {nl} gives houses {nl_houses}; its sub lord {sl} decides with houses {sl_houses}."
@@ -121,15 +137,16 @@ data:
       panchang: "Panchang now: tithi {tithi} ({paksha}), nakshatra {nak}, yoga {yoga}, day lord {vara}."
       panchang_detail: "Tithi ends {tithi_end}; nakshatra ends {nak_end}; yoga ends {yoga_end}; karana {karana}. Sunrise {sunrise}, sunset {sunset}."
       panchang_caveat: "Calculated from planetary positions; not yet compared with a printed panchang."
-      help: "I can answer about: marriage, job, children, health, your running dasha, today's Moon, rin (debts), remedies, your kundli summary and today's panchang."
+      help: "I can answer about: marriage, job, children, money, property, foreign travel, education, court cases, health, your running dasha, today's Moon, rin (debts), remedies, your kundli summary and today's panchang."
       no_match: "I could not find a topic in your question."
-      not_covered: "Money, property, travel, education, court cases, business and matching are not covered yet."
+      not_covered: "Business and kundli matching are not covered yet."
       not_covered_topic: "{topic} is not covered yet: no approved rule exists for it."
     hi:
       greeting: "{name}, आपकी कुंडली यह दिखाती है।"
       headline_event: "{event}: {plain}।"
       headline_when: "सबसे संभावित समय {from} से {to} के बीच।"
       headline_no_when: "अगले {days} दिनों में कोई साफ़ समय नहीं मिला।"
+      provisional_event: "यह केवल एक केपी स्रोत पर आधारित है और ज्योतिषी से अनुमोदित नहीं है।"
       methods_differ: "दोनों केपी विधियाँ अलग संकेत देती हैं; भरोसा करने से पहले ज्योतिषी से पुष्टि करें।"
       event_ksk: "केपी (कृष्णमूर्ति): {event} {verdict}। भाव {cusp} का उप-स्वामी {csl} है, जो भाव {houses} का कारक है।"
       event_nadi: "केपी-नाड़ी: {verdict}। {csl} का नक्षत्र स्वामी {nl} भाव {nl_houses} देता है; उप-स्वामी {sl} भाव {sl_houses} से निर्णय करता है।"
@@ -170,7 +187,7 @@ data:
       panchang: "अभी का पंचांग: तिथि {tithi} ({paksha}), नक्षत्र {nak}, योग {yoga}, वार स्वामी {vara}।"
       panchang_detail: "तिथि {tithi_end} तक; नक्षत्र {nak_end} तक; योग {yoga_end} तक; करण {karana}। सूर्योदय {sunrise}, सूर्यास्त {sunset}।"
       panchang_caveat: "ग्रह स्थितियों से गणना की गई है; अभी छपे पंचांग से मिलान नहीं हुआ है।"
-      help: "मैं इन विषयों पर बता सकता हूँ: विवाह, नौकरी, संतान, स्वास्थ्य, वर्तमान दशा, आज का चंद्र, ऋण, उपाय, कुंडली का सार और आज का पंचांग।"
+      help: "मैं इन विषयों पर बता सकता हूँ: विवाह, नौकरी, संतान, धन, संपत्ति, विदेश यात्रा, शिक्षा, मुकदमे, स्वास्थ्य, वर्तमान दशा, आज का चंद्र, ऋण, उपाय, कुंडली का सार और आज का पंचांग।"
       no_match: "आपके प्रश्न में कोई विषय नहीं मिला।"
-      not_covered: "धन, संपत्ति, यात्रा, शिक्षा, मुकदमे, व्यापार और मिलान अभी शामिल नहीं हैं।"
+      not_covered: "व्यापार और कुंडली मिलान अभी शामिल नहीं हैं।"
       not_covered_topic: "{topic} अभी शामिल नहीं है: इसके लिए कोई मान्य नियम नहीं है।"

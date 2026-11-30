@@ -24,7 +24,7 @@ from v2.systems.parashari import vimshottari as p_dasha
 
 _A = load_rule("ask")["data"]
 _SIGNS = load_rule("signs")["data"]
-EVENTS = ("marriage", "job", "child_birth")
+EVENTS = tuple(e for e in S.SERVED_EVENTS if e != "good_health")  # good_health is the health topic
 TIMING_DAYS = 730
 POSITIVE = ("promised", "mixed")
 FOLLOWABLE = [t for t in _A["order"] if t != "help"]
@@ -151,6 +151,8 @@ def _ask(req: dict) -> dict:
             ksk = kp_promise.promise(t, base["lon"], base["cusps"]["cusps"])
             nadi = kp_nadi.nadi_promise(t, base["lon"], base["cusps"]["cusps"])
             s.append(say("headline_event", event=ev, plain=say.plain(ksk["verdict"])))
+            if ksk["provisional"]:
+                s.append(say("provisional_event"))
             d.append(say("event_ksk", event=ev, verdict=say.word(ksk["verdict"]), cusp=ksk["deciding_cusp"],
                          csl=say.p(ksk["csl"]), houses=_hs(ksk["csl_houses"])))
             sc = nadi["script"]

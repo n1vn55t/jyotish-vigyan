@@ -4,13 +4,15 @@ version: 1
 source: "docs/04 section 4.4: AstroSage KP Chapter 2 (B) and Rahasya Vedic Astrology (C). Negating houses are NOT stored: they are computed as the 12th from each group house minus the group (decision D15)"
 support: Majority
 data:
-  # approved: false rows rest on one source and are not served until the astrologer signs off (decision D9).
+  # approved: false rows rest on one source and wait for the astrologer's sign-off (decision D9).
+  # served: true is the owner's decision of 2026-11-30 to show them anyway, labelled single-source and provisional.
   marriage:           {deciding_cusp: 7,  houses: [2, 7, 11],     support: Agreed,   approved: true,  source: "Chapter 2; RVA agrees"}
   job:                {deciding_cusp: 10, houses: [2, 6, 10, 11], support: Majority, approved: true,  source: "Chapter 2; RVA 2-6-10 is a subset"}
   child_birth:        {deciding_cusp: 5,  houses: [2, 5, 11],     support: Majority, approved: true,  source: "Chapter 2"}
-  property_purchase:  {deciding_cusp: 4,  houses: [4, 11, 12],    support: Missing,  approved: false, source: "RVA only"}
-  foreign_travel:     {deciding_cusp: 12, houses: [3, 9, 12],     support: Missing,  approved: false, source: "RVA only"}
-  higher_education:   {deciding_cusp: 9,  houses: [9, 11],        optional: [4], support: Missing, approved: false, source: "RVA only; house 4 optional"}
-  basic_education:    {deciding_cusp: 4,  houses: [4, 11],        support: Missing,  approved: false, source: "RVA only"}
-  litigation_success: {deciding_cusp: 6,  houses: [1, 6, 11],     support: Missing,  approved: false, source: "RVA only"}
-  good_health:        {deciding_cusp: 1,  houses: [1, 11],        support: Missing,  approved: false, source: "RVA only"}
+  property_purchase:  {deciding_cusp: 4,  houses: [4, 11, 12],    support: Missing,  approved: false, served: true, source: "RVA only"}
+  foreign_travel:     {deciding_cusp: 12, houses: [3, 9, 12],     support: Missing,  approved: false, served: true, source: "RVA only"}
+  higher_education:   {deciding_cusp: 9,  houses: [9, 11],        optional: [4], support: Missing, approved: false, served: true, source: "RVA only; house 4 optional"}
+  basic_education:    {deciding_cusp: 4,  houses: [4, 11],        support: Missing,  approved: false, served: true, source: "RVA only"}
+  litigation_success: {deciding_cusp: 6,  houses: [1, 6, 11],     support: Missing,  approved: false, served: true, source: "RVA only"}
+  good_health:        {deciding_cusp: 1,  houses: [1, 11],        support: Missing,  approved: false, served: true, source: "RVA only"}
+  wealth:             {deciding_cusp: 2,  houses: [2, 6, 10, 11], support: Missing,  approved: false, served: true, source: "KP learner notes (scribd Quick Reference and KP notes: 2nd cusp sub lord signifying 2-6-11 gives earnings, 2-6-10-11 strong wealth) and jagannathhora.com wealth page (2nd and 11th cusps). The notes name 5, 8, 12 as unfavourable; this build uses the 12th-from rule (D15) like every other event"}

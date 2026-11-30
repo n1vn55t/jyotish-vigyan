@@ -17,7 +17,7 @@ A module may not ship to clients while one of its decisions is Open or Blocking.
 | D6 | M7, M9 | Aspect set and conjunction orb (level E; node rule) | Vedic full-sign aspects (nodes 7th only); same-sign conjunction; opposite node never a node's agent | Open | Only Four-Step gives an orb (3°20′). Node aspects differ between sources. Set in `rules/kp_aspects.yaml` (tagged Conflict) |
 | D7 | M7 | Sub lord used in finding significators | no (KSK) | Open | Standard text |
 | D8 | M8 | CSL signifies both the group and negating houses | mixed, both shown | Open | Chapter 2 vs RVA |
-| D9 | M8 | Single-source house groups | not served until approved | Open | RVA only |
+| D9 | M8 | Single-source house groups (property, foreign travel, higher and basic education, litigation, good health, wealth) | **served, labelled single-source and provisional** (owner decision 2026-11-30); astrologer sign-off still pending | Open | RVA only; wealth from KP learner notes and Jagannath Hora |
 | D10 | M10 | Jupiter transit for multi-year timing | off | Open | Blog only |
 | D11 | M11 | Chandrashtama softening in Krishna paksha | off | Open | Weakly sourced |
 | D12 | M10 | Deprioritise DBA periods of retrograde lords (nodes excluded) | off | Open | Single worked example |

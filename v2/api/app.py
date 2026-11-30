@@ -61,7 +61,7 @@ def _run(fn, body: BaseModel):
 
 @app.get("/health")
 def health():
-    return {"ok": True, "ephemeris": "moshier", "events_served": service.APPROVED_EVENTS}
+    return {"ok": True, "ephemeris": "moshier", "events_served": service.SERVED_EVENTS}
 
 
 @app.post("/chart")

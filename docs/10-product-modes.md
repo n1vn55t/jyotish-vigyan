@@ -17,7 +17,7 @@ Decision: no LLM. The chat is deterministic, free and runs entirely on the compu
 
 | Topic | Answers with |
 |---|---|
-| `marriage`, `job`, `child_birth` | KP (KSK) promise and KP-Nadi promise for the event, the next timing window (DBA and best Moon transit) when promised, and the Lal Kitab remedies that fired |
+| `marriage`, `job`, `child_birth`, `wealth`, `property_purchase`, `foreign_travel`, `higher_education`, `basic_education`, `litigation_success` (the last six are single-source, labelled provisional) | KP (KSK) promise and KP-Nadi promise for the event, the next timing window (DBA and best Moon transit) when promised, and the Lal Kitab remedies that fired |
 | `health` | KP health caution with its evidence; debilitated planets |
 | `period` | The running dasha (MD, AD, PD) with end dates |
 | `today` | Today's Chandra gochar from the natal Moon, with until-when |
@@ -35,7 +35,7 @@ Decision: no LLM. The chat is deterministic, free and runs entirely on the compu
 7. **No match:** say so and list the topics. Never guess.
 8. Each answer carries the same evidence envelope as the other endpoints, so an advanced reader can check it.
 
-Not covered by any rule set yet, so the chat says so rather than inventing: money/wealth, property, foreign travel, education, litigation (single-source KP rows not approved, D9), compatibility (matching is after M18).
+Not covered by any rule set yet, so the chat says so rather than inventing: business (needs its own house group, D9) and kundli matching (after M18).
 
 ## 10.3 KP-Nadi (new, M8b) [Majority, provisional]
 The owner asked for "KP Nadi". v1's `kp_nadi_engine.py` used the Nadi 3-step script but scored it with invented weights (0.15/0.50/0.35, a 65% threshold). Those are forbidden by `01` and are **not** carried over.

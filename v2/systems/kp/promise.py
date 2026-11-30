@@ -11,6 +11,7 @@ from v2.systems.kp.significators import houses_signified, significators
 
 _R = load_rule("kp_house_groups")
 EVENTS = tuple(_R["data"])
+SERVED = tuple(e for e, r in _R["data"].items() if r["approved"] or r.get("served"))
 
 
 class PromiseError(ValueError):
@@ -48,7 +49,7 @@ def _row(event: str, allow_unapproved: bool) -> dict:
     if event not in _R["data"]:
         raise PromiseError(f"unknown event {event!r}; available: {sorted(_R['data'])}")
     row = _R["data"][event]
-    if not row["approved"] and not allow_unapproved:
+    if not (row["approved"] or row.get("served")) and not allow_unapproved:
         raise NotApprovedError(f"event {event!r} rests on a single source ({row['source']}) and is not served "
                                "until the astrologer approves it (decision D9)")
     return row
@@ -72,7 +73,8 @@ def promise(event: str, longitudes: dict[str, float], cusps: list[float], includ
             "csl_houses": houses, "csl_levels": rec["levels"],
             "csl_agency": rec.get("agency"), **out,
             "rule_ids": [f"kp.csl_promise.{event}", _R["rule_id"]],
-            "support": row["support"], "source": row["source"], "approved": row["approved"]}
+            "support": row["support"], "source": row["source"], "approved": row["approved"],
+            "provisional": not row["approved"]}
 
 
 def health_caution(longitudes: dict[str, float], cusps: list[float]) -> dict:

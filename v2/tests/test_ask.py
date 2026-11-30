@@ -59,9 +59,14 @@ class Topics(unittest.TestCase):
         self.assertEqual(uncovered("business kab chalega"), ["business"])
 
     def test_uncovered_topics_named(self):  # G3
-        for q, u in [("paisa kab aayega", "money"), ("videsh jaunga", "travel"), ("court case", "litigation"),
-                     ("kundli milan", "matching"), ("शिक्षा", "education"), ("makaan", "property")]:
+        for q, u in [("business kab chalega", "business"), ("kundli milan", "matching"), ("गुण मिलान", "matching")]:
             self.assertIn(u, uncovered(q), q)
+
+    def test_single_source_events_have_topics(self):  # D9 owner decision: served, labelled
+        for q, t in [("paisa kab aayega", "wealth"), ("ghar kab lunga", "property_purchase"), ("videsh jaunga", "foreign_travel"),
+                     ("padhai kaisi rahegi", "higher_education"), ("school admission", "basic_education"),
+                     ("court case jeetunga", "litigation_success"), ("शिक्षा", "higher_education"), ("मुकदमा", "litigation_success")]:
+            self.assertEqual(topics(q), [t], q)
 
 
 class Answers(unittest.TestCase):
@@ -77,7 +82,7 @@ class Answers(unittest.TestCase):
 
     def test_summaries_have_no_technical_words(self):  # G1
         for lang in ("en", "hi"):
-            for q in ("shaadi", "job", "santan", "health", "dasha", "aaj", "rin", "upay", "kundli", "panchang", "help", "paisa"):
+            for q in ("shaadi", "job", "santan", "health", "dasha", "aaj", "rin", "upay", "kundli", "panchang", "help", "paisa", "videsh", "padhai", "court", "ghar"):
                 for line in summary(q, lang):
                     tokens = [t.strip("।,.:;()") for t in line.lower().split()]
                     for w in TECHNICAL:
@@ -85,7 +90,7 @@ class Answers(unittest.TestCase):
                         self.assertFalse(bad, f"{lang} {q}: {line}")
 
     def test_every_answer_has_a_summary(self):
-        for q in ("shaadi", "job", "santan", "health", "dasha", "aaj", "rin", "upay", "kundli", "panchang", "help", "paisa", "xyz"):
+        for q in ("shaadi", "job", "santan", "health", "dasha", "aaj", "rin", "upay", "kundli", "panchang", "help", "paisa", "videsh", "business", "xyz"):
             for a in ask(q)[1]["result"]["answers"]:
                 self.assertTrue(a["summary"], q)
 
@@ -116,14 +121,22 @@ class Answers(unittest.TestCase):
         self.assertTrue(any("current place" in l for l in summary("panchang", "en", body)))
 
     def test_uncovered_is_named_not_no_match(self):  # G3
-        d = ask("paisa kab aayega", "en")[1]["result"]
+        d = ask("business kab chalega", "en")[1]["result"]
         self.assertEqual(d["topics"], [])
         self.assertEqual(d["answers"][0]["topic"], "not_covered")
-        self.assertIn("Money", d["answers"][0]["summary"][1])
+        self.assertIn("Business", d["answers"][0]["summary"][1])
 
     def test_covered_and_uncovered_together(self):
-        d = ask("shaadi aur paisa", "en")[1]["result"]
+        d = ask("shaadi aur business", "en")[1]["result"]
         self.assertEqual([a["topic"] for a in d["answers"]], ["marriage", "not_covered"])
+
+    def test_single_source_event_answer_is_labelled_provisional(self):
+        a = ask("paisa kab aayega", "en")[1]["result"]["answers"][0]
+        self.assertEqual(a["topic"], "wealth")
+        self.assertTrue(any("single KP source" in l for l in a["summary"]))
+        self.assertFalse(any("single KP source" in l for l in ask("shaadi", "en")[1]["result"]["answers"][0]["summary"]))
+        hi = ask("paisa kab aayega", "hi")[1]["result"]["answers"][0]["summary"]
+        self.assertTrue(any("एक केपी स्रोत" in l for l in hi))
 
     def test_health_includes_weak_planets(self):  # G5
         tv = ask("health", "en")[1]["result"]["answers"][0]

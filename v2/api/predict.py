@@ -17,9 +17,8 @@ from v2.systems.lal_kitab import house_remedies as lk_house
 from v2.systems.lal_kitab import teva as lk_teva
 from v2.systems.parashari import vimshottari as p_dasha
 
-EVENTS = ("marriage", "job", "child_birth")
+EVENTS = tuple(S.SERVED_EVENTS)
 YEAR = 365.25
-TIMING_CAP_DAYS = 1095
 POSITIVE = ("promised", "mixed")
 
 
@@ -56,12 +55,14 @@ def _period(md: dict, ad: dict, proms: dict, houses: dict) -> dict:
             "remedy_planets": sorted({l for m in ms for l in m["negated_by"]})}
 
 
-def _trim_timing(tm: dict) -> dict:
-    return {"fruitful_significators": tm["fruitful_significators"], "narrowed_to": tm["narrowed_to"], "reason": tm.get("reason"),
-            "windows": [{"dasha": w["dasha"], "bhukti": w["bhukti"], "antara": w["antara"], "from": w["from"], "to": w["to"],
-                         "narrowed_to": w["narrowed_to"],
-                         "moon_transits": [{k: m[k] for k in ("from", "to", "star_lord", "sub_lord", "sub_lord_is_rp")}
-                                           for m in w["moon_transits"][:3]]} for w in tm["windows"]]}
+def _dba(pr: dict, base: dict, rp: dict, tl: list, start, end) -> dict:
+    """Period-level timing (dasha, bhukti, antara all fruitful). The Sun and Moon cascade is /timing, asked per event."""
+    fruit = kp_timing.fruitful_significators(pr["group"], base["sig"]["houses"], rp["ruling_planets"])
+    f = fruit["planets"]
+    wins = kp_timing.dba_windows(tl, set(f), start, end) if f else []
+    return {"fruitful_significators": f, "narrowed_to": "dba" if wins else None,
+            "reason": None if f else "no_fruitful_significator",
+            "windows": [{**w, "narrowed_to": "dba", "moon_transits": []} for w in wins]}
 
 
 def _predict(req: dict) -> dict:
@@ -82,6 +83,7 @@ def _predict(req: dict) -> dict:
         events[ev] = {"promise": ksk["verdict"], "nadi": nadi["verdict"], "csl": ksk["csl"], "group": ksk["group"],
                       "negating": ksk["negating"],
                       "agreement": "agree" if (ksk["verdict"] in POSITIVE) == (nadi["verdict"] in POSITIVE) else "differ",
+                      "provisional": ksk["provisional"],
                       "timing": None, "timing_reason": None}
         if ksk["verdict"] in POSITIVE:
             proms[ev] = ksk
@@ -111,12 +113,10 @@ def _predict(req: dict) -> dict:
         timing_note = "current_place_required"
     else:
         rp = kp_rp.ruling_planets(q, place, o["rp_profile"], o["node"], None, o["ayanamsha_kp"])
-        end = q + timedelta(days=min(ahead * YEAR, TIMING_CAP_DAYS))
+        end = q + timedelta(days=ahead * YEAR)
         rule_ids.append(f"kp.rp.{o['rp_profile']}")
         for ev, pr in proms.items():
-            tm = kp_timing.timing(pr, base["sig"]["houses"], pr["group"], rp, tl, q, end, o["ayanamsha_kp"], o["node"])
-            events[ev]["timing"] = _trim_timing(tm)
-            rule_ids += tm["rule_ids"]
+            events[ev]["timing"] = _dba(pr, base, rp, tl, q, end)
     for ev, e in events.items():
         if ev not in proms:
             e["timing_reason"] = "not_promised"

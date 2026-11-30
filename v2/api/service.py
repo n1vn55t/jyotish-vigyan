@@ -28,7 +28,7 @@ from v2.systems.parashari import panchang as p_pan
 from v2.systems.parashari import vimshottari as p_dasha
 
 DEFAULTS = {"ayanamsha_kp": "KRISHNAMURTI", "node": "mean", "rp_profile": "ksk5"}
-APPROVED_EVENTS = [e for e, r in kp_promise._R["data"].items() if r["approved"]]
+SERVED_EVENTS = list(kp_promise.SERVED)  # approved ones plus the single-source ones the owner chose to show (D9)
 
 
 class ApiError(ValueError):
@@ -135,14 +135,15 @@ def _kp(req: dict) -> dict:
     b = req["birth"]
     dt = birth_utc(b)
     base = _kp_base(dt, b, o)
-    promises = {e: kp_promise.promise(e, base["lon"], base["cusps"]["cusps"]) for e in APPROVED_EVENTS}
+    promises = {e: kp_promise.promise(e, base["lon"], base["cusps"]["cusps"]) for e in SERVED_EVENTS}
     out = {"birth_utc": dt, "ayanamsha": base["eph"]["ayanamsha"], "ephemeris": base["eph"]["ephemeris"],
            "cusps": base["cusp_rows"], "planets": base["planets"],
            "significators": {"houses": base["sig"]["houses"], "planets": base["sig"]["planets"]},
            "promise": promises,
-           "nadi_promise": {e: kp_nadi.nadi_promise(e, base["lon"], base["cusps"]["cusps"]) for e in APPROVED_EVENTS},
+           "nadi_promise": {e: kp_nadi.nadi_promise(e, base["lon"], base["cusps"]["cusps"]) for e in SERVED_EVENTS},
            "nadi_scripts": kp_nadi.scripts(base["lon"], base["cusps"]["cusps"]), "health_caution": kp_promise.health_caution(base["lon"], base["cusps"]["cusps"]),
-           "events_not_served": [e for e in kp_promise.EVENTS if e not in APPROVED_EVENTS]}
+           "events_not_served": [e for e in kp_promise.EVENTS if e not in SERVED_EVENTS],
+           "events_provisional": [e for e in SERVED_EVENTS if not kp_promise._R["data"][e]["approved"]]}
     rule_ids = ["kp.coordinates", "kp.significators", "kp.house_groups", "kp.nadi_promise"]
     if req.get("query_time") and req.get("judgment_place"):
         q = _query(req["query_time"])

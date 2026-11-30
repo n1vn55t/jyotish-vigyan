@@ -89,6 +89,23 @@ class Shape(unittest.TestCase):
             for p in per["remedy_planets"]:
                 self.assertTrue(self.R["lal_kitab"]["placements"][p]["remedies"])
 
+    def test_every_served_event_is_reported(self):
+        self.assertEqual(set(self.R["events"]), {"marriage", "job", "child_birth", "wealth", "property_purchase", "foreign_travel",
+                                                 "higher_education", "basic_education", "litigation_success", "good_health"})
+        for ev, e in self.R["events"].items():
+            self.assertEqual(e["provisional"], ev not in ("marriage", "job", "child_birth"), ev)
+
+    def test_period_level_windows_match_the_timing_endpoint_dba_level(self):
+        # /predict gives period-level windows; /timing gives the same periods refined to Sun and Moon.
+        ev = "wealth"
+        mine = [(w["dasha"], w["bhukti"], w["antara"]) for w in self.R["events"][ev]["timing"]["windows"]]
+        code, d = C.post("/timing", json=REQ | {"event": ev, "window_days": 5 * 365}).status_code, C.post(
+            "/timing", json=REQ | {"event": ev, "window_days": 5 * 365}).json()
+        self.assertEqual(code, 200)
+        theirs = [(w["dasha"], w["bhukti"], w["antara"]) for w in d["result"]["windows"]]
+        self.assertEqual(mine, theirs)
+        self.assertEqual(self.R["events"][ev]["timing"]["fruitful_significators"], d["result"]["fruitful_significators"])
+
     def test_timing_only_for_promised_events_and_inside_horizon(self):
         for ev, e in self.R["events"].items():
             if e["promise"] in ("promised", "mixed"):

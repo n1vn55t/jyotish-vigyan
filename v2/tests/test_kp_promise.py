@@ -1,7 +1,8 @@
 import unittest
+from unittest.mock import patch
 
 from v2.systems.kp.coordinates import kp_coordinate
-from v2.systems.kp.promise import (EVENTS, NotApprovedError, PromiseError, health_caution, judge,
+from v2.systems.kp.promise import (_R, EVENTS, NotApprovedError, PromiseError, health_caution, judge,
                                    negating_houses, promise)
 from v2.rules import load_rule
 
@@ -9,11 +10,11 @@ GROUPS = load_rule("kp_house_groups")["data"]
 # Negating sets worked by hand (12th from each group house, minus the group); matches docs/04 table.
 EXPECT_NEG = {"marriage": [1, 6, 10], "job": [1, 5, 9], "child_birth": [1, 4, 10], "property_purchase": [3, 10],
               "foreign_travel": [2, 8, 11], "higher_education": [8, 10], "basic_education": [3, 10],
-              "litigation_success": [5, 10, 12], "good_health": [10, 12]}
+              "litigation_success": [5, 10, 12], "good_health": [10, 12], "wealth": [1, 5, 9]}
 
 
 class Negating(unittest.TestCase):
-    def test_computed_equals_hand_table_for_all_nine(self):
+    def test_computed_equals_hand_table_for_every_event(self):
         for e, want in EXPECT_NEG.items():
             self.assertEqual(negating_houses(GROUPS[e]["houses"]), want, e)
 
@@ -57,11 +58,21 @@ class Integration(unittest.TestCase):
         self.assertEqual(r["negating_matched"], sorted(set(r["csl_houses"]) & {1, 6, 10}))
         self.assertIn("kp.csl_promise.marriage", r["rule_ids"])
 
-    def test_single_source_events_refused_until_approved(self):
-        with self.assertRaises(NotApprovedError):
-            promise("foreign_travel", LON, CUSPS)
-        r = promise("foreign_travel", LON, CUSPS, allow_unapproved=True)
-        self.assertFalse(r["approved"])
+    def test_single_source_events_are_served_but_labelled_provisional(self):
+        # Owner decision 2026-11-30 (D9): show them, labelled. Astrologer sign-off is still pending.
+        for e in ("foreign_travel", "wealth", "property_purchase", "higher_education", "basic_education",
+                  "litigation_success", "good_health"):
+            r = promise(e, LON, CUSPS)
+            self.assertFalse(r["approved"], e)
+            self.assertTrue(r["provisional"], e)
+        for e in ("marriage", "job", "child_birth"):
+            self.assertFalse(promise(e, LON, CUSPS)["provisional"], e)
+
+    def test_a_row_with_neither_flag_is_still_refused(self):
+        with patch.dict(_R["data"]["foreign_travel"], {"served": False}):  # the same dict promise() reads
+            with self.assertRaises(NotApprovedError):
+                promise("foreign_travel", LON, CUSPS)
+            self.assertFalse(promise("foreign_travel", LON, CUSPS, allow_unapproved=True)["approved"])
 
     def test_sensitivity_verdict_depends_on_the_chart(self):
         verdicts, csls = set(), set()
