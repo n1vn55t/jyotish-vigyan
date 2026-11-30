@@ -1,0 +1,10 @@
+{
+  "name": "jyotish-vigyan-gateway",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.5" },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  }
+}
