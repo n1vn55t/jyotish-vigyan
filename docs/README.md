@@ -24,7 +24,8 @@ A web app that produces a **full kundli** for any person, computed entirely from
 | 8 | [08-rule-review.md](08-rule-review.md) | Problems found in the rules and how each was resolved |
 | 9 | [09-v1-audit.md](09-v1-audit.md) | File-by-file audit of v1 against these docs: what to retire, refactor or defer; live v1 bugs; migration roadmap |
 | 10 | [10-product-modes.md](10-product-modes.md) | Two user types (Simple chat, Advanced tabs), name input, rule-based chat, KP-Nadi, provisional remedies |
-| 11 | [sources.md](sources.md) | Every source used, and how reliable it is |
+| 11 | [11-gap-plan.md](11-gap-plan.md) | Gaps after the first demo build and how to close each: Simple-mode plain answers, follow-ups, uncovered topics, book-dependent remedies, accuracy checks, hosting |
+| 12 | [sources.md](sources.md) | Every source used, and how reliable it is |
 
 ## How to read the rule docs
 Every rule is tagged with how well it is supported:
