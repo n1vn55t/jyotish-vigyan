@@ -187,6 +187,10 @@ def _timing(req: dict) -> dict:
     q = _query(req.get("query_time"))
     base = _kp_base(dt, b, o)
     prom = kp_promise.promise(event, base["lon"], base["cusps"]["cusps"])
+    if prom["verdict"] not in ("promised", "mixed"):  # a normal answer: KP gives no date for an unpromised event
+        return envelope("timing", req, {"event": event, "promise": prom["verdict"], "fruitful_significators": [],
+                                        "windows": [], "narrowed_to": None, "reason": "not_promised",
+                                        "promise_detail": prom}, prom["rule_ids"])
     rp = kp_rp.ruling_planets(q, req["judgment_place"], o["rp_profile"], o["node"], None, o["ayanamsha_kp"])
     start = q
     end = q + timedelta(days=min(int(req.get("window_days", 365)), 1095))

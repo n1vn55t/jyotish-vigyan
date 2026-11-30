@@ -1,0 +1,83 @@
+rule_id: lal_kitab.house_remedies.Jupiter
+system: lal_kitab
+version: 1
+source: "AstroSage Lal Kitab Jupiter page https://astrosage.com/lalkitab/LKJupiter.asp (all 12 houses). Jupiter 10 items also appear in a Gujarati AstroSage page; no independent site read for Jupiter. Omitted: silver in the nose (Jupiter 1), milk to snakes (Jupiter 2, 4). Provisional until checked against the 1952 book (docs/06 L12)."
+support: Majority
+data:
+  provisional: true
+  houses:
+    1:
+      nature: good
+      rem:
+        - [donate, day, 0, "Offer things of Mercury, Venus and Saturn at religious places.", "बुध, शुक्र और शनि की वस्तुएँ धार्मिक स्थानों पर चढ़ाएँ।"]
+        - [donate, day, 0, "Serve cows and help the poor.", "गायों की सेवा करें और गरीबों की मदद करें।"]
+      age:
+        - [23, 24, "Avoid building a house or marrying in the 24th year (harms your father's longevity).", "24वें वर्ष में मकान बनवाने या विवाह से बचें (पिता की आयु पर असर)।"]
+        - [26, 27, "Avoid building a house or marrying in the 27th year (harms your father's longevity).", "27वें वर्ष में मकान बनवाने या विवाह से बचें (पिता की आयु पर असर)।"]
+    2:
+      nature: mixed
+      rem:
+        - [donate, day, 0, "Charity and donations ensure prosperity.", "दान-पुण्य से समृद्धि आती है।"]
+        - [act, day, 0, "Fill up the pits on the roadside in front of your house.", "घर के सामने सड़क किनारे के गड्ढे भरवाएँ।"]
+    3:
+      nature: good
+      rem:
+        - [act, day, 0, "Worship Goddess Durga, offer sweets and fruits to small girls and take their blessings by touching their feet.", "देवी दुर्गा की पूजा करें, छोटी कन्याओं को मिठाई-फल दें और पैर छूकर आशीर्वाद लें।"]
+        - [avoid, ongoing, 0, "Avoid flatterers.", "चापलूसों से बचें।"]
+    4:
+      nature: good
+      rem:
+        - [avoid, ongoing, 0, "Do not keep a temple in your house.", "घर में मंदिर न रखें।"]
+        - [conduct, ongoing, 0, "Serve your elders.", "अपने बड़ों की सेवा करें।"]
+        - [conduct, ongoing, 0, "Never bare your body before anyone.", "किसी के सामने कभी शरीर उघाड़ें नहीं।"]
+    5:
+      nature: mixed
+      rem:
+        - [avoid, ongoing, 0, "Do not accept any donations or gifts.", "कोई दान या उपहार स्वीकार न करें।"]
+        - [conduct, ongoing, 0, "Offer your services to priests and sadhus.", "पंडितों और साधुओं की सेवा करें।"]
+    6:
+      nature: mixed
+      rem:
+        - [donate, day, 0, "Offer things connected with Jupiter (yellow things) in a temple.", "गुरु से जुड़ी (पीली) वस्तुएँ मंदिर में चढ़ाएँ।"]
+        - [donate, day, 0, "Feed cocks.", "मुर्गों को दाना खिलाएँ।"]
+        - [donate, day, 0, "Offer clothes to a priest.", "पंडित को वस्त्र दान करें।"]
+    7:
+      nature: mixed
+      rem:
+        - [act, day, 0, "Worship Lord Shiva.", "भगवान शिव की पूजा करें।"]
+        - [avoid, ongoing, 0, "Do not keep idols of gods in the house.", "घर में देवताओं की मूर्तियाँ न रखें।"]
+        - [act, ongoing, 0, "Always keep gold tied in a yellow cloth with you.", "सोना पीले कपड़े में बाँधकर हमेशा अपने पास रखें।"]
+        - [avoid, ongoing, 0, "Stay away from yellow-clad sadhus and faqirs.", "पीले वस्त्र वाले साधुओं और फकीरों से दूर रहें।"]
+    8:
+      nature: mixed
+      conflict: true  # AstroSage's summary line says good, its house text says it does not give good results
+      rem:
+        - [act, day, 0, "Offer wheat, barley and coconut into running water.", "बहते पानी में गेहूँ, जौ और नारियल प्रवाहित करें।"]
+        - [act, day, 0, "Plant a pipal tree in a cremation ground.", "श्मशान में पीपल का पेड़ लगाएँ।"]
+        - [donate, day, 0, "Offer ghee, potatoes and camphor in a temple.", "मंदिर में घी, आलू और कपूर चढ़ाएँ।"]
+    9:
+      nature: good
+      rem:
+        - [act, day, 0, "Go to a temple every day.", "रोज़ मंदिर जाएँ।"]
+        - [avoid, ongoing, 0, "Abstain from alcohol.", "शराब से दूर रहें।"]
+        - [act, day, 0, "Offer rice into running water.", "बहते पानी में चावल प्रवाहित करें।"]
+    10:
+      nature: bad
+      rem:
+        - [act, before_work, 0, "Clean your nose before beginning any work.", "कोई भी काम शुरू करने से पहले नाक साफ़ करें।"]
+        - [act, day, 43, "Throw copper coins into the running water of a river for 43 days.", "43 दिन नदी के बहते पानी में तांबे के सिक्के डालें।"]
+        - [donate, day, 0, "Offer almonds at religious places.", "धार्मिक स्थानों पर बादाम चढ़ाएँ।"]
+        - [avoid, ongoing, 0, "Do not set up a temple with idols inside the house.", "घर के अंदर मूर्तियों वाला मंदिर न बनाएँ।"]
+        - [act, morning, 0, "Apply a saffron tilak on the forehead.", "माथे पर केसर का तिलक लगाएँ।"]
+    11:
+      nature: bad
+      rem:
+        - [act, ongoing, 0, "Always keep gold on your body.", "सोना हमेशा शरीर पर रखें।"]
+        - [act, ongoing, 0, "Wear a copper bangle.", "तांबे का कड़ा पहनें।"]
+        - [act, day, 0, "Water a pipal tree.", "पीपल के पेड़ को पानी दें।"]
+    12:
+      nature: good
+      rem:
+        - [conduct, ongoing, 0, "Never give false evidence in any matter.", "किसी भी मामले में झूठी गवाही न दें।"]
+        - [donate, day, 0, "Serve sadhus, pipal gurus and the pipal tree.", "साधुओं, पीपल गुरुओं और पीपल के पेड़ की सेवा करें।"]
+        - [act, night, 0, "Place water and saunf at the head side of your bed at night.", "रात को सिरहाने पानी और सौंफ रखें।"]

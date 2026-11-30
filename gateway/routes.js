@@ -2,7 +2,7 @@
 // Node never computes an astrological value and never replaces a Python error with its own result.
 import { DatabaseSync } from 'node:sqlite';
 
-const COMPUTE = new Set(['chart', 'kp', 'lal-kitab', 'timing', 'ask']);
+const COMPUTE = new Set(['chart', 'kp', 'lal-kitab', 'timing', 'ask', 'predict']);
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const TIME = /^\d{2}:\d{2}(:\d{2})?$/;
 
@@ -24,6 +24,10 @@ export function checkShape(endpoint, body) {
     const c = body?.context_topics;  // shape only; the compute service checks the topic names
     if (c !== undefined && (!Array.isArray(c) || c.length > 8 || c.some((t) => typeof t !== 'string' || !/^[a-z_]{1,20}$/.test(t))))
       errs.push('context_topics must be up to 8 topic names');
+  }
+  if (endpoint === 'predict') {
+    for (const [k, max] of [['years_ahead', 10], ['past_years', 40]])
+      if (body?.[k] !== undefined && (!Number.isInteger(body[k]) || body[k] < 0 || body[k] > max)) errs.push(`${k} must be a whole number up to ${max}`);
   }
   if (endpoint === 'timing') {
     if (typeof body?.event !== 'string') errs.push('event is required');

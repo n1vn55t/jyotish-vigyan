@@ -1,0 +1,89 @@
+rule_id: lal_kitab.house_remedies.Sun
+system: lal_kitab
+version: 1
+source: "AstroSage Lal Kitab Sun page https://astrosage.com/lalkitab/LKSun.asp (all 12 houses). Cross-checked on hindupad.com for Sun 7 and Sun 10: agree. Provisional until checked against the 1952 book (docs/06 L12)."
+support: Majority
+data:
+  provisional: true
+  # rem entry: [kind, when, days, en, hi]   kind: act | donate | conduct | avoid   when: day | ongoing | morning | night | sunset | before_work | before_meal | saturday   days: 43, 10 or 0 (none)
+  # age entry: [from_age, to_age, en, hi]   (Nth year = age N-1 to N, decision L14)
+  houses:
+    1:
+      nature: mixed
+      conflict: true  # AstroSage's summary line says good, its house text is mixed
+      rem:
+        - [avoid, ongoing, 0, "Either spouse should stop eating jaggery (gur).", "पति-पत्नी में से कोई एक गुड़ खाना छोड़ दे।"]
+        - [act, day, 0, "Install a hand pump for water in your ancestral house.", "पैतृक घर में पानी का हैंडपंप लगवाएँ।"]
+        - [act, day, 0, "Make a small dark room on the left side at the end of your house.", "घर के अंत में बाईं ओर एक छोटा अँधेरा कमरा बनवाएँ।"]
+      age:
+        - [0, 24, "Marry before the 24th year.", "24वें वर्ष से पहले विवाह करें।"]
+    2:
+      nature: mixed
+      rem:
+        - [donate, day, 0, "Donate coconut, mustard oil and almonds at a place of worship.", "पूजा स्थल पर नारियल, सरसों का तेल और बादाम दान करें।"]
+        - [avoid, ongoing, 0, "Avoid disputes over wealth, property and women.", "धन, संपत्ति और स्त्रियों से जुड़े विवादों से बचें।"]
+        - [avoid, ongoing, 0, "Do not accept donations, especially rice, silver and milk.", "दान न लें, खासकर चावल, चाँदी और दूध।"]
+    3:
+      nature: mixed
+      rem:
+        - [conduct, ongoing, 0, "Keep your mother happy and take her blessings.", "माता को प्रसन्न रखें और उनका आशीर्वाद लें।"]
+        - [donate, day, 0, "Serve others rice or milk.", "दूसरों को चावल या दूध खिलाएँ-पिलाएँ।"]
+        - [conduct, ongoing, 0, "Keep good conduct and avoid evil deeds.", "अच्छा आचरण रखें और बुरे कर्मों से बचें।"]
+    4:
+      nature: mixed
+      rem:
+        - [donate, day, 0, "Give alms and food to the needy.", "ज़रूरतमंदों को भोजन और दान दें।"]
+        - [avoid, ongoing, 0, "Do not take up business in iron and wood.", "लोहे और लकड़ी का व्यापार न करें।"]
+    5:
+      nature: mixed
+      rem:
+        - [act, day, 43, "Drop a little mustard oil on the ground every day for 43 days.", "43 दिन रोज़ थोड़ा सरसों का तेल ज़मीन पर गिराएँ।"]
+        - [conduct, ongoing, 0, "Do not delay having a child.", "संतान में देरी न करें।"]
+        - [act, day, 0, "Build your kitchen in the eastern part of the house.", "रसोई घर के पूर्वी भाग में बनाएँ।"]
+    6:
+      nature: mixed
+      rem:
+        - [conduct, ongoing, 0, "Follow ancestral customs strictly.", "पूर्वजों की रीति-रिवाजों का पालन करें।"]
+        - [avoid, ongoing, 0, "Do not build underground furnaces inside the house premises.", "घर परिसर में भूमिगत भट्ठी न बनवाएँ।"]
+        - [act, night, 0, "After dinner, put out the kitchen stove fire by sprinkling milk on it.", "रात के भोजन के बाद रसोई की आग पर दूध छिड़ककर उसे बुझाएँ।"]
+        - [act, ongoing, 0, "Always keep Gangajal in the house.", "घर में हमेशा गंगाजल रखें।"]
+        - [donate, day, 0, "Offer wheat or jaggery to monkeys.", "बंदरों को गेहूँ या गुड़ खिलाएँ।"]
+    7:
+      nature: mixed
+      rem:
+        - [avoid, ongoing, 0, "Reduce the amount of salt you eat.", "नमक कम खाएँ।"]
+        - [act, before_work, 0, "Start any work after taking a little sweet with water.", "कोई भी काम शुरू करने से पहले थोड़ी मिठाई खाकर पानी पिएँ।"]
+        - [act, before_meal, 0, "Offer a piece of your chapati to the kitchen fire before eating.", "भोजन से पहले रोटी का एक टुकड़ा रसोई की आग को अर्पित करें।"]
+        - [donate, day, 0, "Serve and look after a black cow, or a cow without horns, but not a white one.", "काली या बिना सींग वाली गाय की सेवा करें, सफेद गाय की नहीं।"]
+    8:
+      nature: mixed
+      rem:
+        - [avoid, ongoing, 0, "Never keep a white cloth in the house.", "घर में सफेद कपड़ा कभी न रखें।"]
+        - [avoid, ongoing, 0, "Do not live in a house that faces south.", "दक्षिण मुखी घर में न रहें।"]
+        - [act, before_work, 0, "Eat something sweet and drink water before starting any new work.", "कोई नया काम शुरू करने से पहले मीठा खाकर पानी पिएँ।"]
+        - [act, day, 0, "Whenever possible, throw copper coins into a burning pyre.", "जब भी संभव हो, जलती चिता में तांबे के सिक्के डालें।"]
+        - [act, day, 0, "Throw jaggery into running water.", "बहते पानी में गुड़ डालें।"]
+    9:
+      nature: mixed
+      rem:
+        - [avoid, ongoing, 0, "Never accept silver articles as gifts; donate silver articles often.", "चाँदी की वस्तुएँ उपहार में न लें; चाँदी अक्सर दान करें।"]
+        - [conduct, ongoing, 0, "Use the ancestral brass utensils and do not sell them.", "पुश्तैनी पीतल के बर्तन इस्तेमाल करें, बेचें नहीं।"]
+        - [conduct, ongoing, 0, "Avoid extreme anger and extreme softness.", "अत्यधिक क्रोध और अत्यधिक नरमी, दोनों से बचें।"]
+    10:
+      nature: mixed
+      rem:
+        - [avoid, ongoing, 0, "Never wear blue or black clothes.", "नीले या काले कपड़े कभी न पहनें।"]
+        - [act, day, 43, "Throw a copper coin into a river or canal every day for 43 days.", "43 दिन रोज़ नदी या नहर में तांबे का सिक्का डालें।"]
+        - [avoid, ongoing, 0, "Stay away from liquor and meat.", "शराब और मांस से दूर रहें।"]
+    11:
+      nature: mixed
+      rem:
+        - [avoid, ongoing, 0, "Stay away from meat and wine.", "मांस और शराब से दूर रहें।"]
+        - [act, day, 0, "Keep almonds or radishes near the head of your bed and offer them at the temple the next day.", "बादाम या मूली सिरहाने रखें और अगले दिन मंदिर में चढ़ा दें।"]
+    12:
+      nature: mixed
+      rem:
+        - [conduct, ongoing, 0, "Keep a courtyard in your house.", "घर में आँगन रखें।"]
+        - [conduct, ongoing, 0, "Be religious and truthful.", "धार्मिक और सत्यवादी रहें।"]
+        - [act, ongoing, 0, "Keep a chakki (grinding stone) in the house.", "घर में चक्की रखें।"]
+        - [conduct, ongoing, 0, "Always forgive your enemies.", "अपने शत्रुओं को सदा क्षमा करें।"]

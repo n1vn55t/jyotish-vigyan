@@ -68,6 +68,24 @@ class Contract(unittest.TestCase):
         self.assertIn(d["result"]["promise"], ("promised", "mixed"))
         self.assertIn("kp.moon_transit.v1", d["rule_ids"])
 
+    def test_timing_for_unpromised_event_is_a_normal_answer(self):
+        # Found by running 40 random births: ~1 in 4 charts do not promise the event and /timing used to return 422.
+        seen = 0
+        for date, time in (("2008-09-07", "01:05:00"), ("1985-12-03", "18:03:00")):
+            b = copy.deepcopy(BODY)
+            b["birth"] |= {"date": date, "time": time}
+            for ev in ("marriage", "job", "child_birth"):
+                code, d = post("/timing", b | {"event": ev, "window_days": 60})
+                self.assertEqual(code, 200, (date, ev, d))
+                r = d["result"]
+                if r["promise"] in ("promised", "mixed"):
+                    continue
+                seen += 1
+                self.assertEqual(r["windows"], [])
+                self.assertEqual(r["reason"], "not_promised")
+                self.assertEqual(r["promise"], r["promise_detail"]["verdict"])
+        self.assertGreater(seen, 0)  # the chosen births must really exercise the unpromised path
+
     def test_explicit_errors_not_fallbacks(self):
         no_place = {k: v for k, v in BODY.items() if k != "judgment_place"}
         self.assertEqual(post("/timing", no_place | {"event": "marriage"})[0], 422)

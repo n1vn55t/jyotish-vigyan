@@ -20,3 +20,21 @@ test('templates are filled only with given values', () => {
   assert.equal(tr('lord_retrograde', 'en', { lord: 'Saturn', position: 'sub' }), 'in sub of retrograde Saturn')
   assert.equal(tr('unknown_key', 'en'), 'unknown_key')
 })
+
+// Codes from /predict and the house-remedy rule files (docs/12). Keep in step with v2/systems/lal_kitab/house_remedies.py.
+test('every /predict code has hi and en text', () => {
+  const families = {
+    plain_: ['promised', 'denied', 'mixed', 'not_promised'],
+    when_: ['day', 'ongoing', 'morning', 'night', 'sunset', 'before_work', 'before_meal', 'saturday'],
+    nature_: ['good', 'bad', 'mixed'],
+    narrow_: ['dba', 'sun', 'moon', 'lagna'],
+  }
+  for (const [prefix, codes] of Object.entries(families))
+    for (const c of codes) assert.ok(L[prefix + c]?.[0] && L[prefix + c]?.[1], prefix + c)
+  for (const c of ['not_promised', 'no_fruitful_significator', 'current_place_required']) assert.ok(L[c] || L.no_date_not_promised, c)
+})
+
+test('days_n and period_line fill from values', () => {
+  assert.equal(tr('days_n', 'en', { n: 43 }), '43 days without a break')
+  assert.match(tr('period_line', 'en', { md: 'Rahu', ad: 'Jupiter', from: 'a', to: 'b' }), /Rahu dasha – Jupiter bhukti, a to b/)
+})

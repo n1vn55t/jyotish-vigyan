@@ -1,0 +1,80 @@
+rule_id: lal_kitab.house_remedies.Rahu
+system: lal_kitab
+version: 1
+source: "AstroSage Lal Kitab Rahu page https://astrosage.com/lalkitab/LKRahu.asp (all 12 houses). Rahu 8 could not be cross-checked (second site returned 404). Omitted: remarrying one's wife (Rahu 5). Provisional until checked against the 1952 book (docs/06 L12)."
+support: Majority
+data:
+  provisional: true
+  houses:
+    1:
+      nature: good
+      rem:
+        - [act, day, 0, "Offer 400 g of lead into running water.", "बहते पानी में 400 ग्राम सीसा प्रवाहित करें।"]
+        - [act, ongoing, 0, "Wear silver around the neck.", "गले में चाँदी पहनें।"]
+        - [act, day, 0, "Mix barley in milk in the ratio 1:4 and offer it in running water.", "जौ को दूध में 1:4 में मिलाकर बहते पानी में प्रवाहित करें।"]
+        - [act, day, 0, "Offer a coconut into running water.", "बहते पानी में नारियल प्रवाहित करें।"]
+    2:
+      nature: mixed
+      rem:
+        - [act, ongoing, 0, "Keep a solid silver ball in your pocket.", "जेब में चाँदी की ठोस गोली रखें।"]
+        - [act, ongoing, 0, "Wear things of Jupiter, such as gold, yellow cloth and saffron.", "गुरु की चीज़ें, जैसे सोना, पीला कपड़ा और केसर, पहनें।"]
+        - [conduct, ongoing, 0, "Keep cordial relations with your mother.", "माता से मधुर संबंध रखें।"]
+        - [avoid, ongoing, 0, "After marriage, do not take any electrical equipment from your in-laws.", "विवाह के बाद ससुराल से कोई बिजली का सामान न लें।"]
+    3:
+      nature: good
+      rem:
+        - [avoid, ongoing, 0, "Never keep ivory or things made of ivory in the house.", "घर में हाथी दाँत या उससे बनी चीज़ें कभी न रखें।"]
+    4:
+      nature: good
+      rem:
+        - [act, ongoing, 0, "Wear silver.", "चाँदी पहनें।"]
+        - [act, day, 0, "Offer 400 g of coriander or almonds, or both, into flowing water.", "बहते पानी में 400 ग्राम धनिया या बादाम, या दोनों, प्रवाहित करें।"]
+    5:
+      nature: mixed
+      rem:
+        - [act, ongoing, 0, "Keep an elephant made of silver.", "चाँदी का हाथी रखें।"]
+        - [avoid, ongoing, 0, "Abstain from wine, non-vegetarian food and adultery.", "शराब, मांसाहार और व्यभिचार से दूर रहें।"]
+    6:
+      nature: good
+      rem:
+        - [act, ongoing, 0, "Keep a black dog.", "काला कुत्ता पालें।"]
+        - [act, ongoing, 0, "Keep a lead nail in your pocket.", "जेब में सीसे की कील रखें।"]
+        - [conduct, ongoing, 0, "Never harm your brothers and sisters.", "अपने भाई-बहनों को कभी हानि न पहुँचाएँ।"]
+    7:
+      nature: mixed
+      rem:
+        - [act, day, 0, "Offer six coconuts in a river.", "नदी में छह नारियल प्रवाहित करें।"]
+      age:
+        - [0, 21, "Do not marry before the age of 21.", "21 वर्ष की उम्र से पहले विवाह न करें।"]
+    8:
+      nature: bad
+      rem:
+        - [act, ongoing, 0, "Keep a square piece of silver.", "चाँदी का चौकोर टुकड़ा रखें।"]
+        - [act, night, 0, "Keep saunf under your pillow while sleeping.", "सोते समय तकिये के नीचे सौंफ रखें।"]
+        - [avoid, ongoing, 0, "Do not work in the electricity or power department.", "बिजली विभाग में काम न करें।"]
+    9:
+      nature: bad
+      rem:
+        - [act, morning, 0, "Apply a saffron tilak every day.", "रोज़ केसर का तिलक लगाएँ।"]
+        - [act, ongoing, 0, "Wear gold.", "सोना पहनें।"]
+        - [act, ongoing, 0, "Always keep a dog.", "हमेशा कुत्ता पालें।"]
+        - [conduct, ongoing, 0, "Keep good relations with your in-laws.", "ससुराल वालों से अच्छे संबंध रखें।"]
+    10:
+      nature: mixed
+      rem:
+        - [act, ongoing, 0, "Use a blue or black cap.", "नीली या काली टोपी पहनें।"]
+        - [conduct, ongoing, 0, "Keep your head covered.", "सिर ढककर रखें।"]
+        - [donate, day, 0, "Offer 4 kg or 400 g of khand in a temple or in flowing water.", "मंदिर में या बहते पानी में 4 किलो या 400 ग्राम खांड चढ़ाएँ।"]
+        - [donate, day, 0, "Feed blind people.", "नेत्रहीनों को भोजन कराएँ।"]
+    11:
+      nature: bad
+      rem:
+        - [act, ongoing, 0, "Wear iron and use a silver glass for drinking water.", "लोहा पहनें और पानी पीने के लिए चाँदी का गिलास इस्तेमाल करें।"]
+        - [avoid, ongoing, 0, "Never take any electrical equipment as a gift.", "उपहार में बिजली का सामान कभी न लें।"]
+        - [avoid, ongoing, 0, "Do not keep a blue sapphire, ivory or toys in the shape of an elephant.", "नीलम, हाथी दाँत या हाथी के आकार के खिलौने न रखें।"]
+        - [act, ongoing, 0, "After the death of your father, wear gold around the neck.", "पिता की मृत्यु के बाद गले में सोना पहनें।"]
+    12:
+      nature: bad
+      rem:
+        - [conduct, ongoing, 0, "Take your meals in the kitchen itself.", "भोजन रसोई में ही करें।"]
+        - [act, night, 0, "Keep saunf and khand under your pillow for a good night's sleep.", "अच्छी नींद के लिए तकिये के नीचे सौंफ और खांड रखें।"]

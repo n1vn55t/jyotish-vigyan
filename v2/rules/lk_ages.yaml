@@ -1,0 +1,8 @@
+rule_id: lal_kitab.planet_ages
+system: lal_kitab
+version: 1
+source: "astrobix.com Lal Kitab And Special Years of Planets https://astrobix.com/articles/Lal-Kitab-And-Special-Years-of-Planets.aspx and https://astrobix.com/lalkitabblog/11-time-of-speed-and-effects-of-planets-in-lal-kitab.html (two pages, same nine ages). The 35-year cycle (astromitra, one source) is not built, docs/12 L13."
+support: Majority
+data:
+  # The year of life in which each planet gives the result of the house it sits in (Nth year = age N-1 to N, decision L14).
+  year_of_life: {Jupiter: 16, Sun: 22, Moon: 24, Venus: 25, Mars: 28, Mercury: 34, Saturn: 36, Rahu: 42, Ketu: 48}

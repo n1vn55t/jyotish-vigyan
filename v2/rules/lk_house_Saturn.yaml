@@ -1,0 +1,75 @@
+rule_id: lal_kitab.house_remedies.Saturn
+system: lal_kitab
+version: 1
+source: "AstroSage Lal Kitab Saturn page https://astrosage.com/lalkitab/LKSaturn.asp (all 12 houses). Saturn 1 surma and banyan items also named by a second site in search results (page not read). Omitted: pouring liquor or rum (Saturn 4, 11) and serving snakes (Saturn 2, 4, 6). Provisional until checked against the 1952 book (docs/06 L12)."
+support: Majority
+data:
+  provisional: true
+  houses:
+    1:
+      nature: mixed
+      rem:
+        - [avoid, ongoing, 0, "Abstain from alcohol and non-vegetarian food.", "शराब और मांसाहार से दूर रहें।"]
+        - [act, day, 0, "Bury surma in the ground for promotion in service and business.", "नौकरी-व्यापार में तरक्की के लिए सुरमा ज़मीन में गाड़ें।"]
+        - [donate, day, 0, "Serve monkeys.", "बंदरों की सेवा करें।"]
+        - [act, day, 0, "Offer sweet milk to the roots of a banyan tree for education and health.", "शिक्षा और स्वास्थ्य के लिए बरगद की जड़ में मीठा दूध चढ़ाएँ।"]
+    2:
+      nature: good
+      rem:
+        - [act, day, 43, "Go barefoot to a temple for 43 days.", "43 दिन नंगे पाँव मंदिर जाएँ।"]
+        - [act, morning, 0, "Put a tilak of curd or milk on your forehead.", "माथे पर दही या दूध का तिलक लगाएँ।"]
+    3:
+      nature: good
+      rem:
+        - [donate, day, 0, "Serve three dogs.", "तीन कुत्तों को भोजन दें।"]
+        - [donate, day, 0, "Distribute eye medicines free.", "आँखों की दवाइयाँ मुफ़्त बाँटें।"]
+        - [act, ongoing, 0, "Keep a dark room in the house.", "घर में एक अँधेरा कमरा रखें।"]
+    4:
+      nature: mixed
+      rem:
+        - [donate, day, 0, "Offer milk or rice to a crow or a buffalo.", "कौए या भैंस को दूध या चावल दें।"]
+        - [act, day, 0, "Pour milk into a well.", "कुएँ में दूध डालें।"]
+        - [avoid, night, 0, "Do not lay a house foundation at night.", "रात में घर की नींव न रखें।"]
+    5:
+      nature: bad
+      rem:
+        - [donate, day, 0, "Distribute salty things on your son's birthday.", "पुत्र के जन्मदिन पर नमकीन चीज़ें बाँटें।"]
+        - [donate, day, 0, "Offer almonds at the temple and bring half of them back and keep them at home.", "मंदिर में बादाम चढ़ाएँ और आधे घर लाकर रखें।"]
+      age:
+        - [0, 48, "Do not build a house before age 48 (your son suffers).", "48 वर्ष से पहले मकान न बनवाएँ (पुत्र को कष्ट)।"]
+    6:
+      nature: mixed
+      rem:
+        - [donate, day, 0, "Serve a black dog and offer it meals.", "काले कुत्ते की सेवा करें और उसे भोजन दें।"]
+        - [act, day, 0, "Offer coconut and almonds into running water.", "बहते पानी में नारियल और बादाम प्रवाहित करें।"]
+    7:
+      nature: good
+      rem:
+        - [act, day, 0, "Bury a flute filled with sugar in a deserted place.", "चीनी से भरी बाँसुरी किसी सुनसान जगह गाड़ें।"]
+        - [donate, day, 0, "Serve a black cow.", "काली गाय की सेवा करें।"]
+    8:
+      nature: mixed
+      conflict: true  # AstroSage's summary line says good, its house text says no planet is auspicious here
+      rem:
+        - [act, ongoing, 0, "Keep a square piece of silver.", "चाँदी का चौकोर टुकड़ा रखें।"]
+        - [act, morning, 0, "Put some milk in the bath water and sit on a stone or a piece of wood while bathing.", "नहाने के पानी में थोड़ा दूध डालें और पत्थर या लकड़ी पर बैठकर नहाएँ।"]
+    9:
+      nature: good
+      rem:
+        - [act, day, 0, "Offer rice or almonds into running water.", "बहते पानी में चावल या बादाम प्रवाहित करें।"]
+        - [conduct, ongoing, 0, "Work with Jupiter's things (gold, saffron) and the Moon's things (silver, cloth).", "गुरु (सोना, केसर) और चंद्र (चाँदी, कपड़ा) से जुड़ा काम करें।"]
+    10:
+      nature: good
+      rem:
+        - [act, day, 0, "Go to a temple regularly.", "मंदिर नियमित जाएँ।"]
+        - [avoid, ongoing, 0, "Abstain from meat, wine and eggs.", "मांस, शराब और अंडे से दूर रहें।"]
+        - [donate, day, 0, "Offer food to ten blind people.", "दस नेत्रहीनों को भोजन कराएँ।"]
+    11:
+      nature: mixed
+      rem:
+        - [act, before_work, 43, "Before going for an important work, place a vessel of water and drop a little oil on the ground, for 43 days.", "43 दिन किसी महत्वपूर्ण काम पर जाने से पहले पानी का बर्तन रखें और थोड़ा तेल ज़मीन पर गिराएँ।"]
+        - [conduct, ongoing, 0, "Keep a good moral character and avoid drinking.", "अच्छा चरित्र रखें और नशे से दूर रहें।"]
+    12:
+      nature: good
+      rem:
+        - [act, day, 0, "Tie twelve almonds in a black cloth, place them in an iron pot and keep it in a dark room.", "बारह बादाम काले कपड़े में बाँधकर लोहे के बर्तन में रखें और अँधेरे कमरे में रखें।"]

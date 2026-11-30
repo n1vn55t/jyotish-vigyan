@@ -5,6 +5,8 @@ Researched 2026-11-30 for the owner's request:
 2. KP **exact date** of events.
 3. **Lal Kitab remedies** for the good and bad things that are coming: what to do and how.
 
+**Status (2026-11-30): P0–P4 are built** (`11` Phase 1 plus this plan; see `README.md` rows M16b and M17d). The 35-year cycle (L13), varshphal (L10), the other 6 events (D9) and Jupiter/Saturn transits (D10) are not built.
+
 Every claim below names its source. Reliability uses the `sources.md` scale: A = original text, B = established teacher or tutorial, C = practitioner site. Nothing here is built yet. §12.6 is the build plan.
 
 ---

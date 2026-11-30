@@ -1,0 +1,83 @@
+rule_id: lal_kitab.house_remedies.Mercury
+system: lal_kitab
+version: 1
+source: "AstroSage Lal Kitab Mercury page https://astrosage.com/lalkitab/LKMercury.asp (all 12 houses). Cross-checked on hindupad.com for Mercury 12: partly agrees. Omitted: piercing the nose (Mercury 8, 9) and keeping a widowed sister or aunt out of the house (Mercury 11). Provisional until checked against the 1952 book (docs/06 L12)."
+support: Majority
+data:
+  provisional: true
+  houses:
+    1:
+      nature: good
+      rem:
+        - [avoid, ongoing, 0, "Keep away from things of green colour and from sisters-in-law.", "हरे रंग की चीज़ों और भाभी-साली के दखल से दूर रहें।"]
+        - [avoid, ongoing, 0, "Avoid meat, eggs and liquor.", "मांस, अंडे और शराब से बचें।"]
+        - [conduct, ongoing, 0, "A business where you sit in one place suits you better than one that needs running around.", "एक जगह बैठकर होने वाला काम भागदौड़ वाले काम से बेहतर है।"]
+    2:
+      nature: good
+      rem:
+        - [avoid, ongoing, 0, "Abstain from eggs, meat and liquor.", "अंडे, मांस और शराब से दूर रहें।"]
+        - [avoid, ongoing, 0, "Association with sisters-in-law is harmful.", "भाभी-साली से मेलजोल हानिकारक है।"]
+        - [avoid, ongoing, 0, "Do not keep sheep, goats or parrots as pets.", "भेड़, बकरी या तोता न पालें।"]
+    3:
+      nature: bad
+      rem:
+        - [act, morning, 0, "Clean your teeth with alum every day.", "रोज़ फिटकरी से दाँत साफ़ करें।"]
+        - [donate, day, 0, "Feed birds and donate a goat.", "पक्षियों को दाना डालें और बकरी दान करें।"]
+        - [avoid, ongoing, 0, "Do not live in a south-facing house.", "दक्षिण मुखी घर में न रहें।"]
+        - [donate, day, 0, "Distribute asthma medicines.", "दमे की दवाइयाँ बाँटें।"]
+    4:
+      nature: good
+      rem:
+        - [act, ongoing, 0, "Wear a silver chain for peace of mind, or a gold chain for wealth and property.", "मन की शांति के लिए चाँदी की और धन-संपत्ति के लिए सोने की चेन पहनें।"]
+        - [act, morning, 43, "Apply a saffron tilak on the forehead every day for 43 days.", "43 दिन रोज़ माथे पर केसर का तिलक लगाएँ।"]
+        - [donate, day, 0, "Serve monkeys by offering jaggery.", "बंदरों को गुड़ खिलाएँ।"]
+    5:
+      nature: good
+      rem:
+        - [act, ongoing, 0, "Wear a copper coin on a white thread for riches.", "धन के लिए सफेद धागे में तांबे का सिक्का पहनें।"]
+        - [donate, day, 0, "Serve cows for your wife's happiness and good luck.", "पत्नी की खुशी और सौभाग्य के लिए गायों की सेवा करें।"]
+        - [conduct, ongoing, 0, "A house narrow in front and wide at the back (gomukhi) is auspicious; the opposite (shermukhi) is disastrous.", "आगे से सँकरा और पीछे से चौड़ा घर (गोमुखी) शुभ है; इसका उलटा (शेरमुखी) अशुभ है।"]
+    6:
+      nature: good
+      rem:
+        - [act, day, 0, "Bury a bottle filled with Ganga water in your agricultural land.", "अपनी खेत की ज़मीन में गंगाजल से भरी बोतल गाड़ें।"]
+        - [act, ongoing, 0, "Your wife should wear a silver ring on her left hand.", "पत्नी बाएँ हाथ में चाँदी की अंगूठी पहने।"]
+        - [conduct, before_work, 0, "Start important work in the presence of a girl or daughters, or with flowers in hand.", "महत्वपूर्ण काम किसी कन्या या बेटियों की उपस्थिति में, या हाथ में फूल लेकर शुरू करें।"]
+    7:
+      nature: good
+      rem:
+        - [avoid, ongoing, 0, "Avoid any business in partnership.", "साझेदारी का कोई भी व्यापार न करें।"]
+        - [avoid, ongoing, 0, "Avoid speculation.", "सट्टे से बचें।"]
+        - [avoid, ongoing, 0, "Do not keep relations with a sister-in-law of spoilt character.", "बिगड़े चरित्र की भाभी-साली से संबंध न रखें।"]
+    8:
+      nature: bad
+      rem:
+        - [act, day, 0, "Fill an earthen pot with honey and bury it in a cremation ground or a deserted place.", "मिट्टी के घड़े में शहद भरकर श्मशान या सुनसान जगह में गाड़ें।"]
+        - [act, day, 0, "Keep milk or rainwater in a container on the roof of your house.", "घर की छत पर किसी बर्तन में दूध या बारिश का पानी रखें।"]
+    9:
+      nature: bad
+      rem:
+        - [avoid, ongoing, 0, "Avoid green colour.", "हरे रंग से बचें।"]
+        - [donate, day, 0, "Offer mushrooms in an earthen pot at a religious place.", "धार्मिक स्थान पर मिट्टी के बर्तन में मशरूम चढ़ाएँ।"]
+        - [avoid, ongoing, 0, "Do not accept any tabeez from a sadhu or faqir.", "किसी साधु या फकीर से ताबीज़ न लें।"]
+    10:
+      nature: good
+      conflict: true  # AstroSage's summary line says bad, its house text says good
+      rem:
+        - [avoid, ongoing, 0, "Meat, eggs and liquor are strictly prohibited.", "मांस, अंडे और शराब बिल्कुल वर्जित हैं।"]
+        - [donate, day, 0, "Offer rice and milk at religious places.", "धार्मिक स्थानों पर चावल और दूध चढ़ाएँ।"]
+    11:
+      nature: bad
+      rem:
+        - [act, ongoing, 0, "Wear a copper coin on a white thread around the neck, or a silver chain.", "गले में सफेद धागे में तांबे का सिक्का या चाँदी की चेन पहनें।"]
+        - [avoid, ongoing, 0, "Avoid green colour and emerald.", "हरे रंग और पन्ने से बचें।"]
+        - [avoid, ongoing, 0, "Do not accept any tabeez from a sadhu or faqir.", "किसी साधु या फकीर से ताबीज़ न लें।"]
+    12:
+      nature: bad
+      rem:
+        - [act, day, 0, "Throw a new empty pitcher into a river.", "नया खाली घड़ा नदी में डालें।"]
+        - [act, ongoing, 0, "Wear a stainless steel ring.", "स्टेनलेस स्टील की अंगूठी पहनें।"]
+        - [act, day, 0, "Apply a saffron tilak on the face and head and visit religious places.", "चेहरे और माथे पर केसर का तिलक लगाएँ और धार्मिक स्थानों पर जाएँ।"]
+        - [conduct, before_work, 0, "Take another person's advice before starting any new or important work.", "कोई नया या महत्वपूर्ण काम शुरू करने से पहले किसी की सलाह लें।"]
+      age:
+        - [24, 25, "Marriage in the 25th year is harmful.", "25वें वर्ष में विवाह हानिकारक है।"]

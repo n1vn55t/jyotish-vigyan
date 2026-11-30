@@ -1,0 +1,93 @@
+rule_id: lal_kitab.house_remedies.Moon
+system: lal_kitab
+version: 1
+source: "AstroSage Lal Kitab Moon page https://astrosage.com/lalkitab/LKMoon.asp (all 12 houses). Cross-checked on hindupad.com for Moon 8: partly agrees. Provisional until checked against the 1952 book (docs/06 L12)."
+support: Majority
+data:
+  provisional: true
+  houses:
+    1:
+      nature: good
+      rem:
+        - [act, day, 0, "Offer water to the roots of a banyan tree whenever you can.", "जब भी हो सके बरगद की जड़ में पानी डालें।"]
+        - [act, day, 0, "Whenever you cross a river, throw coins in it for your children's welfare.", "जब भी नदी पार करें, बच्चों की भलाई के लिए उसमें सिक्के डालें।"]
+        - [conduct, ongoing, 0, "Always keep a silver plate in your house.", "घर में हमेशा चाँदी की थाली रखें।"]
+        - [conduct, ongoing, 0, "Drink water and milk from silver vessels, not glass.", "पानी और दूध चाँदी के बर्तन में पिएँ, काँच में नहीं।"]
+        - [avoid, ongoing, 0, "Keep away from green colour.", "हरे रंग से दूर रहें।"]
+        - [avoid, ongoing, 0, "Do not keep a silver pot or kettle with a spout in the house.", "घर में चाँदी की टोंटी वाला बर्तन या केतली न रखें।"]
+      age:
+        - [24, 27, "Do not marry between ages 24 and 27; marry before 24 or after 27.", "24 से 27 वर्ष की उम्र के बीच विवाह न करें; 24 से पहले या 27 के बाद करें।"]
+        - [24, 27, "Do not build a house from your own earnings between ages 24 and 27.", "24 से 27 वर्ष की उम्र के बीच अपनी कमाई से मकान न बनवाएँ।"]
+    2:
+      nature: good
+      rem:
+        - [act, day, 43, "Offer green clothes to small girls for 43 days.", "43 दिन छोटी कन्याओं को हरे कपड़े दें।"]
+        - [act, day, 0, "Place a square piece of silver in the foundation of your house.", "घर की नींव में चाँदी का चौकोर टुकड़ा रखें।"]
+        - [avoid, ongoing, 0, "Do not keep a temple inside the house.", "घर के अंदर मंदिर न रखें।"]
+    3:
+      nature: good
+      rem:
+        - [donate, day, 0, "After a daughter is born, donate things of the Moon, such as silver or rice.", "पुत्री के जन्म के बाद चंद्र की वस्तुएँ, जैसे चाँदी या चावल, दान करें।"]
+        - [avoid, ongoing, 0, "Do not use your daughter's money or wealth.", "बेटी का धन या पैसा इस्तेमाल न करें।"]
+        - [act, day, 0, "Worship Goddess Durga and take the blessings of small girls by touching their feet.", "देवी दुर्गा की पूजा करें और छोटी कन्याओं के पैर छूकर आशीर्वाद लें।"]
+    4:
+      nature: good
+      rem:
+        - [avoid, ongoing, 0, "Do not sell milk for profit or burn milk to make khoya.", "मुनाफ़े के लिए दूध न बेचें और खोया बनाने के लिए दूध न जलाएँ।"]
+        - [act, before_work, 0, "Before any auspicious or new work, place a pot filled with milk in the house.", "किसी शुभ या नए काम से पहले घर में दूध से भरा बर्तन रखें।"]
+        - [conduct, ongoing, 0, "Avoid adultery and flirtation.", "व्यभिचार और छेड़छाड़ से बचें।"]
+    5:
+      nature: mixed
+      rem:
+        - [conduct, ongoing, 0, "Control your tongue; never use abusive language.", "वाणी पर नियंत्रण रखें; गाली-गलौज कभी न करें।"]
+        - [conduct, ongoing, 0, "Avoid greed and selfishness.", "लालच और स्वार्थ से बचें।"]
+        - [conduct, ongoing, 0, "Do public service.", "जनसेवा करें।"]
+    6:
+      nature: mixed
+      conflict: true  # AstroSage's summary line says bad, its house text calls it auspicious
+      rem:
+        - [conduct, ongoing, 0, "Serve milk to your father with your own hands.", "अपने हाथ से पिता को दूध पिलाएँ।"]
+        - [avoid, night, 0, "Never drink milk at night (curd and cheese at night are fine).", "रात में दूध कभी न पिएँ (दही और पनीर रात में चलेंगे)।"]
+        - [avoid, ongoing, 0, "Do not give milk as a donation, except at a place of worship.", "दूध दान में न दें, केवल पूजा स्थल पर दें।"]
+    7:
+      nature: good
+      rem:
+        - [conduct, ongoing, 0, "Keep your mother happy.", "माता को सदा प्रसन्न रखें।"]
+        - [avoid, ongoing, 0, "Never sell milk or water for profit and do not burn milk to make khoya.", "दूध या पानी मुनाफ़े के लिए न बेचें और खोया बनाने के लिए दूध न जलाएँ।"]
+      age:
+        - [23, 24, "Avoid marriage in the 24th year.", "24वें वर्ष में विवाह से बचें।"]
+    8:
+      nature: bad
+      rem:
+        - [avoid, ongoing, 0, "Avoid gambling and flirting.", "जुए और छेड़छाड़ से बचें।"]
+        - [act, day, 0, "Perform the shraddha ceremony for your ancestors.", "अपने पूर्वजों का श्राद्ध करें।"]
+        - [avoid, ongoing, 0, "Do not build a house after covering a well with a roof.", "कुएँ को छत से ढककर उस पर घर न बनवाएँ।"]
+        - [conduct, ongoing, 0, "Take the blessings of old people and children by touching their feet.", "बुज़ुर्गों और बच्चों के पैर छूकर आशीर्वाद लें।"]
+        - [act, day, 0, "Bring water from a well or tap inside the boundary of a cremation ground and keep it at home.", "श्मशान की सीमा के भीतर के कुएँ या नल का पानी घर में रखें।"]
+        - [donate, day, 0, "Offer gram and pulses at places of worship.", "पूजा स्थलों पर चना और दालें चढ़ाएँ।"]
+    9:
+      nature: good
+      rem:
+        - [act, day, 0, "Place a square piece of silver, a thing of the Moon, in your almirah.", "अलमारी में चंद्र की वस्तु, चाँदी का चौकोर टुकड़ा, रखें।"]
+        - [donate, day, 0, "Serve labourers with milk.", "मज़दूरों को दूध पिलाएँ।"]
+        - [donate, day, 0, "Offer rice to fish.", "मछलियों को चावल खिलाएँ।"]
+    10:
+      nature: mixed
+      rem:
+        - [act, day, 0, "Visit places of worship regularly.", "पूजा स्थलों पर नियमित जाएँ।"]
+        - [act, ongoing, 0, "Store natural rain or river water in a container at home for 15 years.", "बारिश या नदी का प्राकृतिक पानी घर में किसी बर्तन में 15 साल रखें।"]
+        - [avoid, night, 0, "Avoid taking milk at night.", "रात में दूध न लें।"]
+        - [avoid, ongoing, 0, "Stay away from wine, meat and adultery.", "शराब, मांस और व्यभिचार से दूर रहें।"]
+    11:
+      nature: bad
+      rem:
+        - [donate, day, 0, "Offer milk at a Bhairo temple and give milk to others freely.", "भैरों मंदिर में दूध चढ़ाएँ और दूसरों को खुलकर दूध दान करें।"]
+        - [act, day, 0, "Heat a piece of gold in fire, drop it in a glass of milk and drink the milk.", "सोने का टुकड़ा आग में गरम करके दूध के गिलास में डालें और वह दूध पिएँ।"]
+        - [act, day, 0, "Throw 125 pieces of peda (sweet) into a river.", "नदी में 125 पेड़े डालें।"]
+    12:
+      nature: bad
+      rem:
+        - [act, ongoing, 0, "Wear gold in the ears.", "कानों में सोना पहनें।"]
+        - [act, day, 0, "Drink milk after dipping a hot piece of gold in it.", "सोने का गरम टुकड़ा डुबोकर दूध पिएँ।"]
+        - [avoid, ongoing, 0, "Do not give milk and food to saints and sadhus.", "साधु-संतों को दूध और भोजन न दें।"]
+        - [avoid, ongoing, 0, "Do not open a school, college or any other educational institute.", "स्कूल, कॉलेज या कोई शिक्षण संस्था न खोलें।"]

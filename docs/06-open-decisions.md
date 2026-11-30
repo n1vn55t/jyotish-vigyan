@@ -28,6 +28,7 @@ A module may not ship to clients while one of its decisions is Open or Blocking.
 | D17 | M5 | Dasha year length: 365.25 days (default), 360, or 365.2422 | 365.25 | Open | A convention; software differs by days over a life. Set in `rules/vimshottari.yaml` |
 | D18 | M8b | KP-Nadi promise: matter indicated by the CSL's star lord, verdict from its sub lord; scripts use occupation + ownership; Hit Theory not built | as stated in `10` §10.3 | Open | C-rated sources agree only on star lord = matter, sub lord = decides |
 | D19 | M17c | Which KP method leads the plain headline when KSK and KP-Nadi differ | KSK leads; Nadi stays in details; a line says the methods differ | Open | KSK is the main method in `04`; astrologer to confirm (`11` G14) |
+| D20 | M17d | Link a coming KP period that works against a matter to the Lal Kitab remedy of its lords in their teva houses (no source joins the two systems) | on, labelled "Lal Kitab remedy for the planet running this period" | Open | Product decision; astrologer to confirm (`12` section 12.3.4) |
 | L1 | M12 | Teva house = house from ascendant | house from ascendant | Open (confirm) | Standard practice |
 | L2 | M12 | Pakka ghar of Mercury, Jupiter, Saturn | Paramarsh table | Resolved | Corroborated by the rin pattern |
 | L3 | M12 | Rahu and Ketu exalted and debilitated houses | none until sourced | Open | Sources vary |
@@ -39,6 +40,8 @@ A module may not ship to clients while one of its decisions is Open or Blocking.
 | L9 | M16 | Order of remedies when several fire | astrologer to decide | Open | No source |
 | L10 | M15 | 120-year varshphal table and its orientation | digitise from the book | **Blocking** | No reliable online copy |
 | L12 | M16 | Remedy text for the demo comes from web sources (AstroSage; instaastro and astrologyrays), tagged provisional | web-sourced, provisional | Open | Owner decision 2026-11-30; replace with 1952 book text |
+| L13 | M15b | Lal Kitab 35-year planet cycle (Saturn 6, Rahu 6, Ketu 3, Jupiter 6, Sun 2, Moon 1, Venus 3, Mars 6, Mercury 2) | not built | Open | One source (astromitra); needs the book |
+| L14 | M15b | Convention for "Nth year of life": the year from age N-1 to age N | N-1 to N | Open | Sources say "22nd year" without defining it |
 | L11 | M13 | Aspect direction | one-way, as listed | Open | Majority teaching; affects sleeping planets |
 
 ## Inputs needed from the client or astrologer

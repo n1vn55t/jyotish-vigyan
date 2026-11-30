@@ -68,3 +68,12 @@ test('ask needs a question; name is optional text', async () => {
   assert.equal(calls.at(-1)[0], 'ask');
   assert.equal(r.status, 200);
 });
+
+test('predict accepts bounded year counts only', async () => {
+  assert.deepEqual(checkShape('predict', { birth, years_ahead: 5, past_years: 15 }), []);
+  assert.ok(checkShape('predict', { birth, years_ahead: 11 }).some((e) => e.includes('years_ahead')));
+  assert.ok(checkShape('predict', { birth, past_years: -1 }).some((e) => e.includes('past_years')));
+  assert.ok(checkShape('predict', { birth, years_ahead: 2.5 }).some((e) => e.includes('years_ahead')));
+  const r = await route('POST', '/api/predict', JSON.stringify({ birth, years_ahead: 3 }), deps);
+  assert.equal(calls.at(-1)[0], 'predict');
+});

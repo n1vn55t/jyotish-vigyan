@@ -1,0 +1,81 @@
+rule_id: lal_kitab.house_remedies.Mars
+system: lal_kitab
+version: 1
+source: "AstroSage Lal Kitab Mars page https://astrosage.com/lalkitab/LKMars.asp (all 12 houses). Cross-checked on hindupad.com for Mars 4: partly agrees (banyan and sugar-bag items match). Omitted: keeping deer or deer skin (illegal) and avoiding disabled persons. Provisional until checked against the 1952 book (docs/06 L12)."
+support: Majority
+data:
+  provisional: true
+  houses:
+    1:
+      nature: good
+      rem:
+        - [avoid, ongoing, 0, "Do not accept things free of cost or in charity.", "मुफ़्त या दान में मिली चीज़ें न लें।"]
+        - [conduct, ongoing, 0, "Avoid evil deeds and lies.", "बुरे कर्म और झूठ से बचें।"]
+        - [avoid, ongoing, 0, "Keep away from saints and faqirs.", "साधु-फकीरों की संगत से दूर रहें।"]
+        - [avoid, ongoing, 0, "Avoid things made of ivory.", "हाथी दाँत की वस्तुओं से बचें।"]
+    2:
+      nature: mixed
+      rem:
+        - [conduct, ongoing, 0, "Strengthen the Moon: business in cloth brings prosperity.", "चंद्र को मज़बूत करें: कपड़े का व्यापार समृद्धि देता है।"]
+        - [act, day, 0, "Ensure your in-laws arrange drinking water for the public.", "ससुराल वालों से जनता के लिए पीने के पानी की व्यवस्था करवाएँ।"]
+    3:
+      nature: mixed
+      rem:
+        - [conduct, ongoing, 0, "Be soft-hearted, avoid arrogance and be good to your brothers.", "नरम स्वभाव रखें, घमंड से बचें और भाइयों के प्रति अच्छे रहें।"]
+        - [act, ongoing, 0, "Keep articles of ivory with you.", "हाथी दाँत की वस्तुएँ अपने पास रखें।"]
+        - [act, ongoing, 0, "Wear a silver ring on the left hand.", "बाएँ हाथ में चाँदी की अंगूठी पहनें।"]
+    4:
+      nature: bad
+      rem:
+        - [act, day, 0, "Offer sweet milk to the roots of a banyan tree and put the wet soil on your navel.", "बरगद की जड़ में मीठा दूध चढ़ाएँ और उसकी गीली मिट्टी नाभि पर लगाएँ।"]
+        - [act, day, 0, "Place empty sugar bags on the roof of your house, shop or factory.", "घर, दुकान या कारखाने की छत पर चीनी के खाली बोरे रखें।"]
+        - [act, ongoing, 0, "Always keep a square piece of silver with you.", "हमेशा अपने पास चाँदी का चौकोर टुकड़ा रखें।"]
+    5:
+      nature: good
+      rem:
+        - [conduct, ongoing, 0, "Maintain good moral character.", "अच्छा चरित्र बनाए रखें।"]
+        - [act, night, 0, "Keep a pot of water under the head side of your bed at night and pour it into a flower pot in the morning.", "रात को सिरहाने नीचे पानी का बर्तन रखें और सुबह उसे गमले में डाल दें।"]
+        - [act, day, 0, "Perform shraddha for your ancestors and plant a neem tree at home.", "पूर्वजों का श्राद्ध करें और घर में नीम का पेड़ लगाएँ।"]
+    6:
+      nature: good
+      rem:
+        - [act, day, 0, "On the birth of a son, distribute salt instead of sweets.", "पुत्र के जन्म पर मिठाई की जगह नमक बाँटें।"]
+        - [avoid, ongoing, 0, "Sons should not wear gold.", "पुत्र सोना न पहनें।"]
+        - [act, day, 0, "Worship Lord Ganesha for your parents' health and the end of enemies.", "माता-पिता के स्वास्थ्य और शत्रुओं के नाश के लिए गणेश जी की पूजा करें।"]
+    7:
+      nature: good
+      rem:
+        - [act, ongoing, 0, "Keep a solid piece of silver in the house.", "घर में चाँदी का ठोस टुकड़ा रखें।"]
+        - [donate, day, 0, "Always offer sweets to daughters, sisters, sisters-in-law and widows.", "बेटियों, बहनों, भाभियों और विधवाओं को हमेशा मिठाई दें।"]
+    8:
+      nature: bad
+      rem:
+        - [act, day, 0, "Take the blessings of widows and wear a silver chain.", "विधवाओं का आशीर्वाद लें और चाँदी की चेन पहनें।"]
+        - [donate, day, 0, "Offer sweet bread baked in a tandoor to dogs.", "कुत्तों को तंदूर की मीठी रोटी खिलाएँ।"]
+        - [conduct, ongoing, 0, "Eat your meals in the kitchen.", "भोजन रसोई में ही करें।"]
+        - [act, day, 0, "Build a small dark room at the end of your house and do not let sunlight enter it.", "घर के अंत में एक छोटा अँधेरा कमरा बनवाएँ जिसमें धूप न आए।"]
+        - [donate, day, 0, "Offer rice, jaggery and gram at places of worship.", "पूजा स्थलों पर चावल, गुड़ और चना चढ़ाएँ।"]
+        - [act, day, 0, "Fill an earthen pot with deshi khand and bury it near a cremation ground.", "मिट्टी के घड़े में देशी खांड भरकर श्मशान के पास गाड़ें।"]
+    9:
+      nature: good
+      rem:
+        - [conduct, ongoing, 0, "Obey your elder brother.", "बड़े भाई की आज्ञा मानें।"]
+        - [conduct, ongoing, 0, "Serve your brother's wife (bhabhi).", "भाभी की सेवा करें।"]
+        - [conduct, ongoing, 0, "Do not become an atheist; follow your traditional customs and rituals.", "नास्तिक न बनें; पारंपरिक रीति-रिवाज निभाएँ।"]
+        - [donate, day, 0, "Offer rice, milk and jaggery at places of worship.", "पूजा स्थलों पर चावल, दूध और गुड़ चढ़ाएँ।"]
+    10:
+      nature: good
+      rem:
+        - [avoid, ongoing, 0, "Do not sell ancestral property or the gold of the house.", "पुश्तैनी संपत्ति और घर का सोना न बेचें।"]
+        - [act, day, 0, "While boiling milk, do not let it overflow and fall on the fire.", "दूध उबालते समय उसे उफनकर आग पर न गिरने दें।"]
+        - [donate, day, 0, "Help one-eyed and childless people.", "एक आँख वाले और निःसंतान लोगों की मदद करें।"]
+    11:
+      nature: good
+      rem:
+        - [avoid, ongoing, 0, "Never sell your ancestral property.", "पुश्तैनी संपत्ति कभी न बेचें।"]
+        - [act, ongoing, 0, "Keep sindoor or honey in an earthen pot.", "मिट्टी के बर्तन में सिंदूर या शहद रखें।"]
+    12:
+      nature: good
+      rem:
+        - [act, morning, 0, "Take honey first thing in the morning.", "सुबह सबसे पहले शहद लें।"]
+        - [act, day, 0, "Eat sweets and offer sweets to others.", "मिठाई खाएँ और दूसरों को खिलाएँ।"]

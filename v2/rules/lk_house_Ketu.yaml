@@ -1,0 +1,85 @@
+rule_id: lal_kitab.house_remedies.Ketu
+system: lal_kitab
+version: 1
+source: "AstroSage Lal Kitab Ketu page https://astrosage.com/lalkitab/LKKetu.asp (all 12 houses). Ketu 8 could not be cross-checked (second site returned 404). Provisional until checked against the 1952 book (docs/06 L12)."
+support: Majority
+data:
+  provisional: true
+  houses:
+    1:
+      nature: mixed
+      rem:
+        - [donate, day, 0, "Feed jaggery to monkeys.", "बंदरों को गुड़ खिलाएँ।"]
+        - [act, morning, 0, "Apply a saffron tilak.", "केसर का तिलक लगाएँ।"]
+        - [donate, day, 0, "If your children are troubled, donate a black-and-white blanket to a temple.", "संतान परेशान हो तो मंदिर में काला-सफेद कंबल दान करें।"]
+    2:
+      nature: mixed
+      rem:
+        - [act, morning, 0, "Apply a turmeric or saffron tilak.", "हल्दी या केसर का तिलक लगाएँ।"]
+        - [conduct, ongoing, 0, "Do not be of loose character.", "चरित्र ढीला न रखें।"]
+        - [act, day, 0, "Visit temples regularly and bow your head there.", "नियमित मंदिर जाएँ और सिर झुकाएँ।"]
+    3:
+      nature: mixed
+      rem:
+        - [act, morning, 0, "Use saffron as a tilak.", "केसर का तिलक लगाएँ।"]
+        - [act, ongoing, 0, "Wear gold.", "सोना पहनें।"]
+        - [act, day, 0, "Offer jaggery and rice into flowing water.", "बहते पानी में गुड़ और चावल प्रवाहित करें।"]
+    4:
+      nature: mixed
+      rem:
+        - [act, ongoing, 0, "Keep a dog.", "कुत्ता पालें।"]
+        - [act, ongoing, 0, "Wear silver for peace of mind.", "मन की शांति के लिए चाँदी पहनें।"]
+        - [act, day, 0, "Offer yellow things into flowing water.", "बहते पानी में पीली वस्तुएँ प्रवाहित करें।"]
+    5:
+      nature: mixed
+      rem:
+        - [donate, day, 0, "Donate milk and sugar.", "दूध और चीनी दान करें।"]
+        - [conduct, ongoing, 0, "Follow the remedies of Jupiter.", "गुरु के उपाय करें।"]
+    6:
+      nature: mixed
+      rem:
+        - [act, ongoing, 0, "Wear a gold ring on a finger of the left hand.", "बाएँ हाथ की उँगली में सोने की अंगूठी पहनें।"]
+        - [act, day, 0, "Drink milk with saffron and wear gold in the ear.", "केसर वाला दूध पिएँ और कान में सोना पहनें।"]
+        - [act, day, 0, "Heat a rod of gold, dip it in milk and drink the milk.", "सोने की छड़ गरम करके दूध में डुबोएँ और वह दूध पिएँ।"]
+        - [act, ongoing, 0, "Keep a dog.", "कुत्ता पालें।"]
+    7:
+      nature: mixed
+      rem:
+        - [conduct, ongoing, 0, "Never make a false promise; avoid pride and abusive speech.", "झूठा वादा कभी न करें; घमंड और गाली से बचें।"]
+        - [act, morning, 0, "Use saffron as a tilak.", "केसर का तिलक लगाएँ।"]
+        - [conduct, ongoing, 0, "In case of serious trouble, follow the remedies of Jupiter.", "गंभीर परेशानी में गुरु के उपाय करें।"]
+    8:
+      nature: bad
+      rem:
+        - [act, ongoing, 0, "Keep a dog.", "कुत्ता पालें।"]
+        - [donate, day, 0, "Donate a black-and-white blanket in any temple.", "किसी भी मंदिर में काला-सफेद कंबल दान करें।"]
+        - [act, day, 0, "Worship Lord Ganesha.", "भगवान गणेश की पूजा करें।"]
+        - [act, ongoing, 0, "Wear gold in the ear.", "कान में सोना पहनें।"]
+        - [act, morning, 0, "Use saffron as a tilak.", "केसर का तिलक लगाएँ।"]
+    9:
+      nature: good
+      rem:
+        - [act, ongoing, 0, "Keep a dog.", "कुत्ता पालें।"]
+        - [act, ongoing, 0, "Place a rectangular piece of gold somewhere in the house.", "घर में कहीं सोने का आयताकार टुकड़ा रखें।"]
+        - [act, ongoing, 0, "Wear gold in the ear.", "कान में सोना पहनें।"]
+        - [conduct, ongoing, 0, "Respect elders, especially your father-in-law.", "बड़ों का सम्मान करें, खासकर ससुर का।"]
+    10:
+      nature: mixed
+      rem:
+        - [act, ongoing, 0, "Keep a silver pot full of honey in the house.", "घर में शहद से भरा चाँदी का बर्तन रखें।"]
+        - [conduct, ongoing, 0, "Avoid adultery.", "व्यभिचार से बचें।"]
+        - [conduct, ongoing, 0, "Follow the remedies of the Moon and Jupiter.", "चंद्र और गुरु के उपाय करें।"]
+      age:
+        - [48, 120, "Keep a dog, especially after the age of 48.", "विशेषकर 48 वर्ष के बाद कुत्ता पालें।"]
+    11:
+      nature: good
+      rem:
+        - [act, ongoing, 0, "Keep a black dog.", "काला कुत्ता पालें।"]
+        - [act, ongoing, 0, "Wear an onyx or an emerald.", "गोमेद या पन्ना पहनें।"]
+    12:
+      nature: good
+      rem:
+        - [act, day, 0, "Worship Lord Ganesha.", "भगवान गणेश की पूजा करें।"]
+        - [conduct, ongoing, 0, "Do not be of loose character.", "चरित्र ढीला न रखें।"]
+        - [act, ongoing, 0, "Keep a dog.", "कुत्ता पालें।"]
+        - [act, night, 0, "Keep saunf and khand under your pillow for a good night's sleep.", "अच्छी नींद के लिए तकिये के नीचे सौंफ और खांड रखें।"]

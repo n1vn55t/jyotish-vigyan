@@ -1,0 +1,83 @@
+rule_id: lal_kitab.house_remedies.Venus
+system: lal_kitab
+version: 1
+source: "AstroSage Lal Kitab Venus page https://astrosage.com/lalkitab/LKVenus.asp (all 12 houses). Cross-checked on hindupad.com for Venus 7: agrees. Omitted: bodily and medical items (washing with curd or red medicine, cow's urine), sex instructions, changing a wife's name and remarrying. Provisional until checked against the 1952 book (docs/06 L12)."
+support: Majority
+data:
+  provisional: true
+  houses:
+    1:
+      nature: mixed
+      rem:
+        - [donate, day, 0, "Serve a black cow.", "काली गाय की सेवा करें।"]
+        - [conduct, ongoing, 0, "Act on the advice of others.", "दूसरों की सलाह के अनुसार चलें।"]
+        - [act, morning, 0, "Bathe with curd.", "दही से स्नान करें।"]
+      age:
+        - [24, 25, "Do not marry in the 25th year.", "25वें वर्ष में विवाह न करें।"]
+    2:
+      nature: mixed
+      rem:
+        - [act, day, 0, "For a son, take things of Mars such as honey, saunf or deshi khand.", "पुत्र के लिए मंगल की चीज़ें, जैसे शहद, सौंफ या देशी खांड, लें।"]
+        - [donate, day, 0, "Feed cows 2 kg of potatoes coloured with yellow turmeric.", "गायों को हल्दी से पीले रंगे 2 किलो आलू खिलाएँ।"]
+        - [donate, day, 0, "Offer 2 kg of cow's ghee in a temple.", "मंदिर में 2 किलो गाय का घी चढ़ाएँ।"]
+        - [avoid, ongoing, 0, "Avoid adultery.", "व्यभिचार से बचें।"]
+    3:
+      nature: good
+      rem:
+        - [conduct, ongoing, 0, "Respect your wife and never insult her.", "पत्नी का सम्मान करें, उसका अपमान कभी न करें।"]
+        - [conduct, ongoing, 0, "Avoid flirting with other women.", "दूसरी स्त्रियों से छेड़छाड़ से बचें।"]
+    4:
+      nature: mixed
+      rem:
+        - [act, day, 0, "Throw rice, silver and milk into running water.", "बहते पानी में चावल, चाँदी और दूध प्रवाहित करें।"]
+        - [conduct, ongoing, 0, "Keep the roof of the house clean and well maintained for your wife's health.", "पत्नी के स्वास्थ्य के लिए घर की छत साफ़ और ठीक-ठाक रखें।"]
+        - [act, day, 0, "Drop things of Jupiter, such as gram, pulses and saffron, into a river.", "गुरु की चीज़ें, जैसे चना, दालें और केसर, नदी में डालें।"]
+    5:
+      nature: mixed
+      rem:
+        - [conduct, ongoing, 0, "Do not marry against your parents' wishes.", "माता-पिता की इच्छा के विरुद्ध विवाह न करें।"]
+        - [donate, day, 0, "Serve cows and mother-like women.", "गायों और माता-समान स्त्रियों की सेवा करें।"]
+        - [conduct, ongoing, 0, "Avoid relationships with other women.", "दूसरी स्त्रियों से संबंध से बचें।"]
+    6:
+      nature: bad
+      rem:
+        - [act, ongoing, 0, "Your wife should put gold clips in her hair.", "पत्नी बालों में सोने की क्लिप लगाए।"]
+        - [conduct, ongoing, 0, "Your spouse must not walk barefoot.", "जीवनसाथी नंगे पाँव न चले।"]
+    7:
+      nature: good
+      rem:
+        - [avoid, ongoing, 0, "Do not keep white cows.", "सफेद गाय न पालें।"]
+        - [donate, day, 0, "Serve red cows.", "लाल गायों की सेवा करें।"]
+        - [donate, day, 0, "Donate jowar equal to your spouse's weight to a temple.", "जीवनसाथी के वज़न के बराबर ज्वार मंदिर में दान करें।"]
+        - [act, day, 43, "Throw blue flowers in a dirty canal for 43 days.", "43 दिन गंदी नहर में नीले फूल डालें।"]
+    8:
+      nature: bad
+      rem:
+        - [avoid, ongoing, 0, "Do not accept daan (donations).", "दान स्वीकार न करें।"]
+        - [conduct, ongoing, 0, "Bow your head at places of worship and temples.", "पूजा स्थलों और मंदिरों में सिर झुकाएँ।"]
+        - [act, day, 10, "Throw a copper coin or a blue flower into a gutter or dirty drain every day for ten days.", "10 दिन रोज़ नाली या गंदे नाले में तांबे का सिक्का या नीला फूल डालें।"]
+    9:
+      nature: bad
+      rem:
+        - [act, day, 0, "Bury silver and honey in the foundation of the house.", "घर की नींव में चाँदी और शहद गाड़ें।"]
+        - [act, ongoing, 0, "Wear silver bangles after putting some red colour on them.", "चाँदी के कड़ों पर थोड़ा लाल रंग लगाकर पहनें।"]
+        - [act, day, 43, "Bury a piece of silver under a neem tree for 43 days.", "43 दिन नीम के पेड़ के नीचे चाँदी का टुकड़ा गाड़ें।"]
+    10:
+      nature: mixed
+      rem:
+        - [act, ongoing, 0, "Make the western wall of the house of mud.", "घर की पश्चिमी दीवार मिट्टी की बनाएँ।"]
+        - [avoid, ongoing, 0, "Stay away from wine and non-vegetarian food.", "शराब और मांसाहार से दूर रहें।"]
+        - [donate, day, 0, "At a time of illness, donate a black cow.", "बीमारी के समय काली गाय दान करें।"]
+    11:
+      nature: good
+      rem:
+        - [conduct, ongoing, 0, "Follow the remedies of Mercury.", "बुध के उपाय करें।"]
+        - [donate, saturday, 0, "Give oil on Saturday.", "शनिवार को तेल दान करें।"]
+        - [act, day, 0, "Drink milk in which a hot piece of gold has been dipped.", "सोने का गरम टुकड़ा डुबोया हुआ दूध पिएँ।"]
+    12:
+      nature: good
+      rem:
+        - [act, sunset, 0, "Your wife should bury blue flowers at sunset for good health.", "अच्छे स्वास्थ्य के लिए पत्नी सूर्यास्त के समय नीले फूल गाड़े।"]
+        - [donate, day, 0, "Your wife should give things in charity to people.", "पत्नी लोगों को दान दे।"]
+        - [donate, day, 0, "Keep cows and give cows in charity.", "गाय पालें और गाय दान करें।"]
+        - [conduct, ongoing, 0, "Give your wife love, respect and honour.", "पत्नी को प्रेम, आदर और सम्मान दें।"]

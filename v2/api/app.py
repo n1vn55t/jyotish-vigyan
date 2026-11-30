@@ -5,6 +5,7 @@ from fastapi import Body, FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
 from v2.api import ask as ask_service
+from v2.api import predict as predict_service
 from v2.api import service
 
 
@@ -35,6 +36,11 @@ class TimingRequest(Request):
     event: str
     window_days: int = 365
     lagna_place: dict | None = None
+
+
+class PredictRequest(Request):
+    years_ahead: int = Field(default=5, ge=1, le=10)
+    past_years: int = Field(default=15, ge=0, le=40)
 
 
 class AskRequest(Request):
@@ -81,3 +87,8 @@ def timing(r: TimingRequest):
 @app.post("/ask")
 def ask(r: AskRequest):
     return _run(ask_service.ask, r)
+
+
+@app.post("/predict")
+def predict(r: PredictRequest):
+    return _run(predict_service.predict, r)
