@@ -25,7 +25,8 @@ A web app that produces a **full kundli** for any person, computed entirely from
 | 9 | [09-v1-audit.md](09-v1-audit.md) | File-by-file audit of v1 against these docs: what to retire, refactor or defer; live v1 bugs; migration roadmap |
 | 10 | [10-product-modes.md](10-product-modes.md) | Two user types (Simple chat, Advanced tabs), name input, rule-based chat, KP-Nadi, provisional remedies |
 | 11 | [11-gap-plan.md](11-gap-plan.md) | Gaps after the first demo build and how to close each (Phase 1 built; Phases 2-4 wait on the astrologer, the book, printouts and hosting decisions): Simple-mode plain answers, follow-ups, uncovered topics, book-dependent remedies, accuracy checks, hosting |
-| 12 | [sources.md](sources.md) | Every source used, and how reliable it is |
+| 12 | [12-prediction-research.md](12-prediction-research.md) | Research for the Prediction tab: KP period reading and exact-date method, past/present/future, 108 Lal Kitab house remedies (cross-checked), Lal Kitab planet ages and 35-year cycle, build plan P0–P4 |
+| 13 | [sources.md](sources.md) | Every source used, and how reliable it is |
 
 ## How to read the rule docs
 Every rule is tagged with how well it is supported:
