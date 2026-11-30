@@ -2,6 +2,7 @@ import { useState } from 'react'
 import NorthChart from './NorthChart.jsx'
 import { BirthForm } from './Form.jsx'
 import { LanguageToggle } from './i18n.jsx'
+import { SIGNS } from './labels.js'
 import { Prediction } from './Predict.jsx'
 import { Table, api, card, day, th, td, useT, when } from './ui.jsx'
 

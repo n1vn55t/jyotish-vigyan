@@ -71,6 +71,8 @@ Code lives in `v2/` (the v1 app in `backend/` and `frontend/` is kept for refere
 | M18 `web` (React) | **Done** | `web/`. Birth form with name, city search and current place (saved in this browser only, with a Forget button); a short form that collapses into a summary bar, then two tabs. **Prediction**: a banner for the present period, a grid of ten life areas (marriage, job, money, children, property, foreign travel, higher education, school, court case, health), each with a status chip and likely months; tapping one opens four steps (what the chart says, when with a "narrow down the days" button, whether the past matches, what you can do with Lal Kitab remedies), then the chat. **Full Kundli**: the sub-tabs below: Kundli (D1 chart, planets, panchang, running dasha, Chandra gochar), Divisional, KP (promise with evidence, RPs, cusps), Lal Kitab (teva, sleeping, masnui, rins, blocked sections), Timing. All text from `src/labels.js` keyed by API codes; hi/en. Every tab was server-rendered against real API output with no missing fields |
 
 ## Run locally
+Web tests (`cd web && npm test`) render every screen in both languages against real API output saved in `web/test-fixtures`; regenerate them with `backend/.venv/bin/python web/scripts/fixtures.py` after an API change.
+
 ```
 backend/.venv/bin/python -m uvicorn v2.api.app:app --host 127.0.0.1 --port 8001   # compute, internal
 (cd web && npm install && npx vite build)                                          # React build
