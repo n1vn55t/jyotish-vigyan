@@ -116,7 +116,7 @@ def timing(promise: dict, house_sig: dict, event_houses: list[int], rp_result: d
            "rule_ids": [f"kp.csl_promise.{promise['event']}", f"kp.rp.{rp_result['profile']}", "kp.moon_transit.v1"]}
     if not F:
         out["narrowed_to"] = None
-        out["note"] = "no event significator is a Ruling Planet; nothing to time"
+        out["reason"] = "no_fruitful_significator"
         return out
     out["narrowed_to"] = None
     for w in dba_windows(timeline, set(F), start, end):

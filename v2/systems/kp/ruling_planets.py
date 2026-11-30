@@ -47,14 +47,14 @@ def compute(asc_lon: float, moon_lon: float, day_lord: str, longitudes: dict[str
         why = []
         owner = kp_coordinate(longitudes[node])["sign_lord"]
         if owner in order:
-            why.append(("sign owned by", owner))
+            why.append(("sign_owned_by", owner))
         for rp in order:
             if rp in NODES:
                 continue
             if _sign(longitudes[rp]) == _sign(longitudes[node]):
-                why.append(("conjoined with", rp))
+                why.append(("conjoined_with", rp))
             if _sign(longitudes[node]) in _aspected_signs(rp, longitudes[rp]):
-                why.append(("aspected by", rp))
+                why.append(("aspected_by", rp))
         if why:
             added[node] = why
     for node, why in added.items():  # directly after the best-ranked RP it represents
@@ -69,14 +69,14 @@ def compute(asc_lon: float, moon_lon: float, day_lord: str, longitudes: dict[str
             checks = [("star", c["star_lord"])] + ([("sub", c["sub_lord"])] if retro_rule == "star_or_sub" else [])
             for where, lord in checks:
                 if lord not in NODES and retrograde.get(lord):  # nodes are always retrograde: excluded (D14)
-                    bad = f"in {where} of retrograde {lord}"
+                    bad = {"code": "lord_retrograde", "position": where, "lord": lord}
                     break
-        (rejected if bad else kept).append({"planet": p, "reason": bad} if bad else p)
+        (rejected if bad else kept).append({"planet": p, **bad} if bad else p)
     ruling = []
     for rank, p in enumerate(kept, 1):
         item = {"planet": p, "roles": roles.get(p, []), "rank": rank}
         if p in added:
-            item["added_by_node_rule"] = [f"{a} {b}" for a, b in added[p]]
+            item["added_by_node_rule"] = [{"code": a, "rp": b} for a, b in added[p]]
         ruling.append(item)
     return {"lagna": {"lon": asc_lon, "sign_lord": asc["sign_lord"], "star_lord": asc["star_lord"],
                       "sub_lord": asc["sub_lord"]},

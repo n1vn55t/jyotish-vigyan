@@ -134,7 +134,7 @@ class Cascade(unittest.TestCase):
         r = timing(PROMISED, HOUSE_SIG, [2, 7, 11], {"ruling_planets": [{"planet": "Sun", "rank": 1}], "profile": "ksk5"},
                    self.TL, T0, T0 + timedelta(days=120), AYAN)
         self.assertEqual((r["windows"], r["narrowed_to"]), ([], None))
-        self.assertIn("nothing to time", r["note"])
+        self.assertEqual(r["reason"], "no_fruitful_significator")
 
     def test_lagna_step_is_optional_and_nested(self):
         r = self.run_timing(lagna_place={"lat": 25.4358, "lon": 81.8463})

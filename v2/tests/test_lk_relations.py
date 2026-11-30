@@ -47,17 +47,18 @@ class Sleeping(unittest.TestCase):
         self.assertTrue(r["planets"]["Sun"]["sleeping"] is False)  # Sun in house 1 is its pakka ghar
         r = analyse(hs(Mars=1))  # Mars not pakka in 1; house 7 empty
         self.assertTrue(r["planets"]["Mars"]["sleeping"])
-        self.assertEqual(r["planets"]["Mars"]["reason"], "every house it aspects is empty")
+        self.assertEqual(r["planets"]["Mars"]["reason"], "aspected_houses_empty")
 
     def test_planet_wakes_when_aspect_hits_a_planet(self):
         r = analyse(hs(Mars=1, Saturn=7))
         self.assertFalse(r["planets"]["Mars"]["sleeping"])
-        self.assertIn("7", r["planets"]["Mars"]["reason"])
+        self.assertEqual(r["planets"]["Mars"]["reason"], "aspects_occupied_house")
+        self.assertEqual(r["planets"]["Mars"]["aspected_occupied_houses"], [7])
 
     def test_pakka_ghar_keeps_planet_awake(self):
         r = analyse(hs(Moon=4))  # pakka, house 10 empty
         self.assertFalse(r["planets"]["Moon"]["sleeping"])
-        self.assertEqual(r["planets"]["Moon"]["reason"], "in pakka ghar, so awake")
+        self.assertEqual(r["planets"]["Moon"]["reason"], "in_pakka_ghar")
 
     def test_documented_consequence_planets_in_7_9_10_11_12_sleep_unless_pakka(self):
         for h in (7, 9, 10, 11, 12):
@@ -69,7 +70,7 @@ class Sleeping(unittest.TestCase):
                               "Venus": [7], "Saturn": [8, 10, 11]}[p]
                 self.assertEqual(r["planets"][p]["sleeping"], not pakka, (p, h))
                 if not pakka:
-                    self.assertEqual(r["planets"][p]["reason"], "casts no aspect (house has none in the aspect table)")
+                    self.assertEqual(r["planets"][p]["reason"], "casts_no_aspect")
 
     def test_sleeping_house(self):
         r = analyse(hs(Sun=1, Moon=7))

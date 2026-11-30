@@ -45,10 +45,9 @@ def analyse(planet_houses: dict[str, int], include_conflict: bool = False) -> di
         sleeping = not in_pakka and not hits
         planets[p] = {"house": planet_houses[p], "aspects_cast": cast[p], "in_pakka_ghar": in_pakka,
                       "sleeping": sleeping,
-                      "reason": ("in pakka ghar, so awake" if in_pakka else
-                                 "casts no aspect (house has none in the aspect table)" if not cast[p] else
-                                 "every house it aspects is empty") if sleeping or in_pakka else
-                                f"aspects occupied house(s) {sorted({c['to_house'] for c in cast[p] if c['on']})}"}
+                      "reason": ("in_pakka_ghar" if in_pakka else "casts_no_aspect" if not cast[p] else
+                                 "aspected_houses_empty" if sleeping else "aspects_occupied_house"),
+                      "aspected_occupied_houses": sorted({c["to_house"] for c in cast[p] if c["on"]})}
 
     house_rows = {}
     for h in range(1, 13):

@@ -26,13 +26,14 @@ class HandWorkedMoments(unittest.TestCase):
         # Ketu sits in the star of retrograde Saturn -> rejected.
         self.assertEqual([x["planet"] for x in r["ruling_planets"]], ["Saturn", "Rahu", "Mars", "Mercury"])
         self.assertEqual([x["rank"] for x in r["ruling_planets"]], [1, 2, 3, 4])
-        self.assertEqual(r["rejected"], [{"planet": "Moon", "reason": "in sub of retrograde Saturn"},
-                                         {"planet": "Ketu", "reason": "in star of retrograde Saturn"}])
+        self.assertEqual(r["rejected"], [{"planet": "Moon", "code": "lord_retrograde", "position": "sub", "lord": "Saturn"},
+                                         {"planet": "Ketu", "code": "lord_retrograde", "position": "star", "lord": "Saturn"}])
         star_only = compute(100.0, 10.0, "Mercury", LON, RETRO, "ksk5", "star")
         self.assertIn("Moon", [x["planet"] for x in star_only["ruling_planets"]])  # star rule ignores the sub
         rahu = r["ruling_planets"][1]
         self.assertEqual(rahu["roles"], [])
-        self.assertEqual(rahu["added_by_node_rule"], ["sign owned by Mercury", "aspected by Saturn"])
+        self.assertEqual(rahu["added_by_node_rule"], [{"code": "sign_owned_by", "rp": "Mercury"},
+                                                     {"code": "aspected_by", "rp": "Saturn"}])
 
     def test_moment_2_ext7_merges_roles(self):
         r = compute(100.0, 10.0, "Mercury", LON, RETRO, "ext7", "star_or_sub")
@@ -51,7 +52,7 @@ class HandWorkedMoments(unittest.TestCase):
         # Venus (Dhanishta, star Mars; Dhanishta sub?) -> with Mars retrograde and star_or_sub the star rule fires
         retro = RETRO | {"Mars": True}
         r = compute(100.0, 10.0, "Venus", LON, retro, "ksk5", "star")
-        self.assertIn({"planet": "Venus", "reason": "in star of retrograde Mars"}, r["rejected"])
+        self.assertIn({"planet": "Venus", "code": "lord_retrograde", "position": "star", "lord": "Mars"}, r["rejected"])
 
     def test_nodes_never_count_as_retrograde_planets(self):
         # Mercury sits in Rahu's star (Ardra) and Rahu is "retrograde": Mercury must NOT be rejected.
