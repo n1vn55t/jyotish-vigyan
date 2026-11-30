@@ -1,0 +1,65 @@
+// Template keys for every code the API returns. The UI shows only these, filled with computed values.
+export const L = {
+  title: ['ज्योतिष विज्ञान', 'Jyotish Vigyan'],
+  birth: ['जन्म विवरण', 'Birth details'], date: ['तिथि', 'Date'], time: ['समय', 'Time'],
+  place: ['जन्म स्थान', 'Birthplace'], now_place: ['वर्तमान स्थान (निर्णय स्थान)', 'Current place (judgment place)'],
+  use_location: ['मेरा स्थान', 'Use my location'], search: ['शहर खोजें', 'Search city'],
+  lat: ['अक्षांश', 'Latitude'], lon: ['देशांतर', 'Longitude'], tz: ['समय क्षेत्र', 'Time zone'],
+  submit: ['कुंडली बनाएं', 'Make kundli'], working: ['गणना हो रही है…', 'Computing…'],
+  tab_kundli: ['कुंडली', 'Kundli'], tab_varga: ['वर्ग', 'Divisional'], tab_kp: ['केपी', 'KP'],
+  tab_lk: ['लाल किताब', 'Lal Kitab'], tab_timing: ['समय निर्धारण', 'Timing'],
+  planet: ['ग्रह', 'Planet'], sign: ['राशि', 'Sign'], degree: ['अंश', 'Degree'], nakshatra: ['नक्षत्र', 'Nakshatra'],
+  pada: ['पद', 'Pada'], house: ['भाव', 'House'], retro: ['वक्री', 'Retro'], lagna: ['लग्न', 'Ascendant'],
+  panchang: ['जन्म पंचांग', 'Birth panchang'], tithi: ['तिथि', 'Tithi'], vara: ['वार', 'Weekday'],
+  yoga: ['योग', 'Yoga'], karana: ['करण', 'Karana'], ends: ['समाप्ति', 'ends'],
+  dasha_now: ['वर्तमान दशा', 'Running dasha'], mahadasha: ['महादशा', 'Mahadasha'], antardasha: ['अंतर्दशा', 'Antardasha'],
+  pratyantardasha: ['प्रत्यंतर', 'Pratyantar'], sookshma: ['सूक्ष्म', 'Sookshma'], prana: ['प्राण', 'Prana'],
+  gochar: ['चंद्र गोचर (अभी)', 'Chandra gochar (now)'], moon_house: ['चंद्र भाव', 'Moon in house'],
+  favourable: ['अनुकूल', 'Favourable'], unfavourable: ['प्रतिकूल', 'Unfavourable'],
+  favourable_cancelled_by_vedha: ['वेध से रद्द', 'Cancelled by vedha'], chandrashtama: ['चंद्राष्टम', 'Chandrashtama'],
+  blocked_by: ['वेध करने वाले', 'Vedha by'], until: ['तक', 'until'],
+  cusps: ['भाव संधि (प्लेसिडस)', 'Cusps (Placidus)'], cusp: ['संधि', 'Cusp'], sign_lord: ['राशि स्वामी', 'Sign lord'],
+  star_lord: ['नक्षत्र स्वामी', 'Star lord'], sub_lord: ['उप स्वामी', 'Sub lord'], signifies: ['कारक भाव', 'Signifies'],
+  promise: ['उप-स्वामी वचन', 'CSL promise'], csl: ['उप स्वामी', 'CSL'], group: ['भाव समूह', 'House group'],
+  negating: ['निषेध भाव', 'Negating'], matched: ['मिला', 'matched'],
+  promised: ['वचनबद्ध', 'Promised'], denied: ['निषेध', 'Denied'], mixed: ['मिश्रित', 'Mixed'],
+  not_promised: ['वचन नहीं', 'Not promised'],
+  marriage: ['विवाह', 'Marriage'], job: ['नौकरी', 'Job'], child_birth: ['संतान', 'Child birth'],
+  health: ['स्वास्थ्य सावधानी', 'Health caution'], caution_yes: ['सावधानी', 'Caution'], caution_no: ['कोई संकेत नहीं', 'No indication'],
+  rp: ['शासक ग्रह (अभी, निर्णय स्थान पर)', 'Ruling planets (now, at judgment place)'], rejected: ['अस्वीकृत', 'Rejected'],
+  lord_retrograde: ['वक्री {lord} के {position} में', 'in {position} of retrograde {lord}'],
+  star: ['नक्षत्र', 'star'], sub: ['उप', 'sub'], day_lord: ['वार स्वामी', 'Day lord'],
+  sign_owned_by: ['{rp} की राशि में', 'in sign of {rp}'], conjoined_with: ['{rp} के साथ', 'with {rp}'],
+  aspected_by: ['{rp} की दृष्टि', 'aspected by {rp}'],
+  teva: ['लाल किताब टेवा', 'Lal Kitab teva'], pakka: ['पक्का घर', 'Pakka ghar'], status: ['स्थिति', 'Status'],
+  exalted: ['उच्च', 'Exalted'], debilitated: ['नीच', 'Debilitated'], neutral: ['सामान्य', 'Neutral'],
+  sleeping: ['सोया', 'Sleeping'], awake: ['जागा', 'Awake'],
+  in_pakka_ghar: ['पक्के घर में', 'in pakka ghar'], casts_no_aspect: ['इस भाव से दृष्टि नहीं', 'casts no aspect from this house'],
+  aspected_houses_empty: ['दृष्ट भाव खाली', 'aspected houses empty'], aspects_occupied_house: ['भाव {houses} पर दृष्टि', 'aspects house {houses}'],
+  sleeping_houses: ['सोए भाव', 'Sleeping houses'], masnui: ['मसनूई ग्रह', 'Masnui planets'], acts_as: ['बनता है', 'acts as'],
+  rin: ['ऋण', 'Rins (debts)'], no_rin: ['कोई ऋण नहीं', 'No rin'], family: ['परिवार का उपाय', 'family remedy'],
+  varshphal: ['वर्षफल', 'Varshphal'], remedies: ['उपाय', 'Remedies'],
+  source_table_missing: ['1952 की 120-वर्ष तालिका अभी डिजिटाइज़ नहीं हुई', 'The 1952 120-year table is not digitised yet'],
+  source_text_missing: ['पुस्तक से उपाय पाठ अभी नहीं मिला', 'Remedy text from the book is not supplied yet'],
+  event: ['घटना', 'Event'], window_days: ['अवधि (दिन)', 'Window (days)'], run: ['समय निकालें', 'Find timing'],
+  fruitful: ['फलदायी कारक', 'Fruitful significators'], dba: ['दशा-भुक्ति-अंतर', 'Dasha-bhukti-antara'],
+  narrowed_to: ['सटीकता', 'Narrowed to'], moon_transits: ['चंद्र गोचर खिड़कियाँ', 'Moon transit windows'],
+  no_windows: ['इस अवधि में कोई खिड़की नहीं', 'No window in this period'],
+  no_fruitful_significator: ['कोई घटना कारक शासक ग्रह नहीं', 'No event significator is a ruling planet'],
+  evidence: ['प्रमाण', 'Evidence'], rules: ['नियम', 'Rules'], unapproved: ['अनुमोदन बाकी', 'awaiting approval'],
+  error: ['त्रुटि', 'Error'], need_place: ['वर्तमान स्थान चुनें', 'Choose the current place'],
+  disclaimer: ['सभी परिणाम आपके जन्म डेटा से गणना किए गए हैं। उपाय वैकल्पिक हैं और चिकित्सा, कानूनी या वित्तीय सलाह का विकल्प नहीं हैं।',
+               'Everything shown is computed from your birth data. Remedies are optional and are not medical, legal or financial advice.'],
+  ephemeris: ['एफेमेरिस', 'Ephemeris'],
+}
+
+export function tr(key, lang, vars = {}) {
+  const pair = L[key]
+  if (!pair) return key
+  return pair[lang === 'hi' ? 0 : 1].replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? '')
+}
+
+export const SIGNS = {
+  en: ['Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces'],
+  hi: ['मेष', 'वृषभ', 'मिथुन', 'कर्क', 'सिंह', 'कन्या', 'तुला', 'वृश्चिक', 'धनु', 'मकर', 'कुंभ', 'मीन'],
+}

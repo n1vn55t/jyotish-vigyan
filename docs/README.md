@@ -58,4 +58,15 @@ Code lives in `v2/` (the v1 app in `backend/` and `frontend/` is kept for refere
 | M13 `lal_kitab.relations` | **Done** | 15 tests. One-way aspects from Agreed rows only (Conflict rows behind a flag), sleeping planets and houses with a stated reason, masnui pairs pairwise with no chaining. Tests pin the documented consequence that planets in 7, 9–12 sleep unless in a pakka ghar, and that v1's extra aspects are absent. L4, L5, L11 open |
 | M14 `lal_kitab.rin` | **Done** | 10 tests. The 9 rins from `rules/lk_rin.yaml`; one positive and one negative test per rin, each firing rin lists its trigger planets and houses and a `rule_id`; marked `remedy_kind: family`. Replaces v1's 6 home-made rins. L6 sign-off pending; 4 rows rest on one source |
 | M15 `lal_kitab.varshphal` | **Blocked** | Needs the 120-year table (L10). Not started, no placeholder |
-| M16 onward | Not started | Order and v1 sources in `09-v1-audit.md` §5. KP, gochar and Lal Kitab modules need their v1 audit first |
+| M16 `lal_kitab.remedies` | **Blocked** | Remedy text per (planet, house, condition) must come from the book. API returns `status: blocked, reason: source_text_missing` |
+| M17 `api` (Python) | **Done** | FastAPI service `v2/api`. `/chart`, `/kp`, `/lal-kitab`, `/timing`, each in the evidence envelope. 10 contract and policy tests: determinism (all but `computed_at`), sensitivity, no orphan text (AST lint), no sample data, explicit 422 errors. `/ask` not built (needs a spec) |
+| M17b `gateway` (Node) | **Done** | `gateway/`, Node built-ins only. Shape checks, city search (`node:sqlite` on the geonames DB), proxy to Python, static React build, per-IP rate limit. 6 tests with no ports opened. **Auth and saved profiles not built** (need a provider and storage decision) |
+| M18 `web` (React) | **Done** | `web/`. Birth form with city search and current place, tabs: Kundli (D1 chart, planets, panchang, running dasha, Chandra gochar), Divisional, KP (promise with evidence, RPs, cusps), Lal Kitab (teva, sleeping, masnui, rins, blocked sections), Timing. All text from `src/labels.js` keyed by API codes; hi/en. Every tab was server-rendered against real API output with no missing fields |
+
+## Run locally
+```
+backend/.venv/bin/python -m uvicorn v2.api.app:app --host 127.0.0.1 --port 8001   # compute, internal
+(cd web && npm install && npx vite build)                                          # React build
+node gateway/server.js                                                             # http://localhost:3000
+```
+Tests: `backend/.venv/bin/python -m unittest discover -s v2/tests -t .`, `(cd gateway && node --test)`, `(cd web && node --test)`. Order and v1 sources in `09-v1-audit.md` §5. KP, gochar and Lal Kitab modules need their v1 audit first |
