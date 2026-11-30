@@ -79,6 +79,7 @@ function PlaceFields({ place, set }) {
 
 function BirthForm({ onSubmit, busy }) {
   const { T } = useT()
+  const [name, setName] = useState('')
   const [date, setDate] = useState('')
   const [time, setTime] = useState('')
   const [birth, setBirth] = useState({})
@@ -87,8 +88,11 @@ function BirthForm({ onSubmit, busy }) {
     setHere({ lat: +p.coords.latitude.toFixed(4), lon: +p.coords.longitude.toFixed(4), tz: Intl.DateTimeFormat().resolvedOptions().timeZone }))
   const ready = date && time && birth.tz && Number.isFinite(birth.lat) && Number.isFinite(birth.lon)
   return (
-    <form style={card} onSubmit={(e) => { e.preventDefault(); onSubmit({ date, time: time.length === 5 ? `${time}:00` : time, ...birth }, here) }}>
+    <form style={card} onSubmit={(e) => { e.preventDefault(); onSubmit({ date, time: time.length === 5 ? `${time}:00` : time, ...birth }, here, name.trim()) }}>
       <h2 style={{ marginTop: 0 }}>{T('birth')}</h2>
+      <label style={{ display: 'block', marginBottom: 12 }}>{T('name')}<br />
+        <input value={name} maxLength={80} onChange={(e) => setName(e.target.value)} style={{ width: '100%' }} />
+      </label>
       <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
         <label>{T('date')}<br /><input type="date" required value={date} onChange={(e) => setDate(e.target.value)} /></label>
         <label>{T('time')}<br /><input type="time" step="1" required value={time} onChange={(e) => setTime(e.target.value)} /></label>
@@ -189,6 +193,17 @@ export function KP({ kp }) {
             </div>
           </div>
         ))}
+        <h3>{T('nadi')}</h3>
+        {Object.values(r.nadi_promise).map((p) => (
+          <div key={p.event} style={{ borderTop: '1px solid #f1ede4', padding: '8px 0' }}>
+            <b>{T(p.event)}: {T(p.verdict)}</b>
+            <div style={{ fontSize: 13, color: '#57534e' }}>
+              {T('csl')} {P(p.csl)} · {T('star_lord')} {P(p.script.star_lord)} → {p.script.NL.join(', ')} ·
+              {' '}{T('sub_lord')} {P(p.script.sub_lord)} → {p.script.SL.join(', ')}
+              {p.reason && ` · ${T(p.reason)}`}
+            </div>
+          </div>
+        ))}
         <p><b>{T('health')}:</b> {r.health_caution.caution ? T('caution_yes') : T('caution_no')}
           {r.health_caution.evidence.map((e) => ` · ${T('cusp')} ${e.cusp} ${P(e.csl)} → ${e.houses.join(', ')}`)}</p>
         <p style={{ fontSize: 12, color: '#78716c' }}>{r.events_not_served.map((e) => e.replace('_', ' ')).join(', ')}: {T('unapproved')}</p>
@@ -239,11 +254,69 @@ export function LalKitab({ lk }) {
           <p key={x.rin}><b>{x.name}</b> – {x.triggers.map((t) => `${P(t.planet)} ${T('house')} ${t.house}`).join(', ')} <small>({T('family')})</small></p>
         ))}
       </div>
+      <Remedies rem={r.remedies} />
       <div style={{ ...card, background: '#fffbeb' }}>
         <p><b>{T('varshphal')}:</b> {T(r.varshphal.reason)}</p>
-        <p><b>{T('remedies')}:</b> {T(r.remedies.reason)}</p>
       </div>
     </>
+  )
+}
+
+export function Remedies({ rem }) {
+  const { T, P, lang } = useT()
+  return (
+    <div style={card}>
+      <h3>{T('remedies')}</h3>
+      <p style={{ fontSize: 13, color: '#92400e' }}>{T('provisional')} · {T('one_at_a_time')}</p>
+      {rem.daytime ? <p>{T('daytime_today')}: {when(rem.daytime.from, lang)} – {when(rem.daytime.to, lang)}</p> : <p>{T(rem.daytime_reason)}</p>}
+      {rem.personal.length > 0 && <h4>{T('personal_remedies')}</h4>}
+      {rem.personal.map((x) => (
+        <div key={x.rule_id}><b>{T('debilitated_in', { planet: P(x.planet), house: x.house })}</b>
+          <ul>{x[lang].map((i) => <li key={i}>{i}</li>)}</ul></div>
+      ))}
+      {rem.family.length > 0 && <h4>{T('family_remedies')}</h4>}
+      {rem.family.map((x) => <p key={x.rule_id}><b>{lang === 'hi' ? x.name_hi : x.name}:</b> {x[lang]}</p>)}
+      {rem.personal.length + rem.family.length === 0 && <p>–</p>}
+    </div>
+  )
+}
+
+export function Chat({ request, name }) {
+  const { T, lang } = useT()
+  const [msgs, setMsgs] = useState([])
+  const [text, setText] = useState('')
+  const [busy, setBusy] = useState(false)
+  const send = async (question) => {
+    if (!question.trim() || busy) return
+    setMsgs((m) => [...m, { who: 'you', lines: [question] }]); setText(''); setBusy(true)
+    try {
+      const d = await api('ask', { ...request, ...(name ? { name } : {}), question, lang })
+      setMsgs((m) => [...m, { who: 'bot', lines: d.result.answers.flatMap((a) => a.lines) }])
+    } catch (e) { setMsgs((m) => [...m, { who: 'bot', lines: [`${T('error')}: ${e.message}`] }]) }
+    setBusy(false)
+  }
+  const chips = ['q_marriage', 'q_job', 'q_child', 'q_health', 'q_period', 'q_today', 'q_rin', 'q_remedy']
+  return (
+    <div style={card}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 10, minHeight: 200 }}>
+        {msgs.map((m, i) => (
+          <div key={i} style={{ alignSelf: m.who === 'you' ? 'flex-end' : 'flex-start', maxWidth: '85%',
+            background: m.who === 'you' ? '#4f46e5' : '#f5f3ee', color: m.who === 'you' ? '#fff' : '#1c1917',
+            borderRadius: 12, padding: '10px 14px' }}>
+            {m.lines.map((l, j) => <p key={j} style={{ margin: '4px 0' }}>{l}</p>)}
+          </div>
+        ))}
+        {busy && <p style={{ color: '#78716c' }}>{T('working')}</p>}
+      </div>
+      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', margin: '12px 0' }}>
+        {chips.map((c) => <button key={c} type="button" onClick={() => send(T(c))} disabled={busy} style={{ borderRadius: 16, fontSize: 13 }}>{T(c)}</button>)}
+      </div>
+      <form onSubmit={(e) => { e.preventDefault(); send(text) }} style={{ display: 'flex', gap: 8 }}>
+        <input value={text} onChange={(e) => setText(e.target.value)} placeholder={T('chat_hint')} maxLength={500} style={{ flex: 1 }} />
+        <button type="submit" disabled={busy || !text.trim()}>{T('send')}</button>
+      </form>
+      <p style={{ fontSize: 12, color: '#78716c' }}>{T('disclaimer')}</p>
+    </div>
   )
 }
 
@@ -299,14 +372,22 @@ export default function App() {
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
   const [tab, setTab] = useState('kundli')
+  const [mode, setMode] = useState(null)
+  const [name, setName] = useState('')
 
-  const submit = async (birth, here) => {
+  const submit = async (birth, here, nm) => {
+    setName(nm)
     const req = { birth, query_time: new Date().toISOString() }
     if (here.tz && Number.isFinite(here.lat)) req.judgment_place = { lat: here.lat, lon: here.lon, tz: here.tz }
     setBusy(true); setErr('')
     try {
-      const [chart, kp, lk] = await Promise.all([api('chart', req), api('kp', req), api('lal-kitab', req)])
-      setData({ chart, kp, lk }); setRequest(req)
+      if (mode === 'simple') {
+        await api('chart', req)  // validates the birth data before the chat opens
+        setData({ simple: true }); setRequest(req)
+      } else {
+        const [chart, kp, lk] = await Promise.all([api('chart', req), api('kp', req), api('lal-kitab', req)])
+        setData({ chart, kp, lk }); setRequest(req)
+      }
     } catch (e) { setErr(e.message) }
     setBusy(false)
   }
@@ -315,12 +396,24 @@ export default function App() {
   return (
     <main style={{ maxWidth: 900, margin: '0 auto', padding: 16 }}>
       <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <h1>{T('title')}</h1>
+        <h1>{T('title')}{name ? ` · ${name}` : ''}</h1>
         <LanguageToggle />
       </header>
-      <BirthForm onSubmit={submit} busy={busy} />
+      <div style={card}>
+        <b>{T('mode')}</b>
+        <div style={{ display: 'flex', gap: 8, marginTop: 8, flexWrap: 'wrap' }}>
+          {['simple', 'advanced'].map((m) => (
+            <button key={m} type="button" aria-pressed={mode === m} onClick={() => { setMode(m); setData(null) }}
+              style={{ padding: '10px 16px', fontWeight: mode === m ? 700 : 400, background: mode === m ? '#4f46e5' : '#fff', color: mode === m ? '#fff' : '#1c1917', border: '1px solid #cbd5e1', borderRadius: 8 }}>
+              {T(`mode_${m}`)}
+            </button>
+          ))}
+        </div>
+      </div>
+      {mode && <BirthForm onSubmit={submit} busy={busy} />}
       {err && <p style={{ ...card, color: '#b91c1c' }}>{T('error')}: {err}</p>}
-      {data && (
+      {data?.simple && <Chat request={request} name={name} />}
+      {data && !data.simple && (
         <>
           <nav style={{ display: 'flex', gap: 8, marginBottom: 12, flexWrap: 'wrap' }}>
             {tabs.map((t) => <button key={t} type="button" aria-pressed={tab === t} onClick={() => setTab(t)} style={{ fontWeight: tab === t ? 700 : 400 }}>{T(`tab_${t}`)}</button>)}

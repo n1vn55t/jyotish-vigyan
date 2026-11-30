@@ -1,0 +1,104 @@
+rule_id: ask.templates
+system: api
+version: 1
+source: "docs/10 section 10.2: topic keywords and answer templates. Templates are filled only with computed values (docs/01)"
+support: Resolved
+data:
+  date_format: "%d-%m-%Y"
+  datetime_format: "%d-%m-%Y %H:%M"
+  order: [marriage, job, child_birth, health, period, today, rin, remedy]
+  keywords:
+    marriage: [marriage, marry, married, wedding, spouse, wife, husband, shaadi, shadi, vivah, rishta, विवाह, शादी, पत्नी, पति, रिश्ता, जीवनसाथी]
+    job: [job, career, naukri, work, employment, service, promotion, business, kaam, rozgar, नौकरी, रोज़गार, रोजगार, काम, करियर, प्रमोशन]
+    child_birth: [child, children, baby, kids, santan, santaan, pregnancy, beta, beti, संतान, बच्चा, बच्चे, बच्चों, संतति]
+    health: [health, disease, illness, sick, sehat, bimari, rog, स्वास्थ्य, सेहत, बीमारी, रोग]
+    period: [dasha, mahadasha, period, phase, samay, waqt, दशा, महादशा, अंतर्दशा, समय, वक्त]
+    today: [today, aaj, gochar, transit, chandra, आज, गोचर, चंद्र]
+    rin: [rin, rina, debt, debts, karz, karza, pitru, ऋण, कर्ज, क़र्ज़, कर्ज़, पितृ]
+    remedy: [remedy, remedies, upay, upaay, solution, solutions, totka, उपाय, समाधान, टोटका, इलाज]
+  words:
+    en:
+      marriage: marriage
+      job: job
+      child_birth: child birth
+      promised: promised
+      denied: denied
+      mixed: mixed (both supporting and opposing houses are active)
+      not_promised: not promised
+      favourable: favourable
+      unfavourable: unfavourable
+      favourable_cancelled_by_vedha: favourable but blocked (vedha)
+      chandrashtama: Chandrashtama (Moon in the 8th, be careful)
+      planets: {Sun: Sun, Moon: Moon, Mars: Mars, Mercury: Mercury, Jupiter: Jupiter, Venus: Venus, Saturn: Saturn, Rahu: Rahu, Ketu: Ketu}
+    hi:
+      marriage: विवाह
+      job: नौकरी
+      child_birth: संतान
+      promised: वचनबद्ध (होगा)
+      denied: निषेध (नहीं दिखता)
+      mixed: मिश्रित (सहायक और बाधक दोनों भाव सक्रिय)
+      not_promised: वचन नहीं
+      favourable: अनुकूल
+      unfavourable: प्रतिकूल
+      favourable_cancelled_by_vedha: अनुकूल पर वेध से बाधित
+      chandrashtama: चंद्राष्टम (चंद्र आठवें में, सावधान रहें)
+      planets: {Sun: सूर्य, Moon: चंद्र, Mars: मंगल, Mercury: बुध, Jupiter: गुरु, Venus: शुक्र, Saturn: शनि, Rahu: राहु, Ketu: केतु}
+  templates:
+    en:
+      greeting: "{name}, this is what your chart shows."
+      event_ksk: "KP (Krishnamurti): {event} is {verdict}. The sub lord of cusp {cusp} is {csl}, which signifies houses {houses}."
+      event_nadi: "KP-Nadi: {verdict}. {csl}'s star lord {nl} gives houses {nl_houses}; its sub lord {sl} decides with houses {sl_houses}."
+      event_nadi_not_indicated: "KP-Nadi: not promised, because {csl}'s star lord {nl} (houses {nl_houses}) does not show {event}."
+      event_window: "Likely period: {dasha} – {bhukti} – {antara} dasha, from {from} to {to}."
+      event_moon: "Strongest days inside it: {mfrom} to {mto} (Moon's star lord {star}, sub lord {sub})."
+      in_house: "{planet} in house {house}"
+      event_no_window: "No favourable dasha period was found in the next {days} days."
+      event_no_fruitful: "None of the planets that signify {event} is a ruling planet right now, so no date can be given."
+      event_no_timing: "Since KP does not promise it, there is no timing to give."
+      need_place: "Add your current place to get timing and remedy hours."
+      health_caution: "KP shows a health caution: cusp {cusp}'s sub lord {csl} signifies houses {houses} (6, 8 or 12 are illness houses)."
+      health_ok: "KP shows no illness indication from cusps 1 and 6."
+      period: "Running dasha: {md} mahadasha until {md_end}, {ad} antardasha until {ad_end}, {pd} pratyantar until {pd_end}."
+      today: "Now the Moon is in house {house} from your Moon sign: {result}. This lasts until {until}."
+      today_vedha: "Blocked by: {planets}."
+      rin_none: "Your Lal Kitab chart shows no rin (karmic debt)."
+      rin_line: "{rin}: caused by {triggers}."
+      rin_remedy: "Family remedy ({rin}): {text}"
+      remedy_none: "No Lal Kitab condition that needs a remedy fired in your chart."
+      remedy_line: "{planet} is weak (debilitated) in house {house}. For {days} days, in daytime: {items}."
+      remedy_daytime: "Today's daytime at your current place: {from} to {to}."
+      remedy_rules: "Do one remedy at a time and do not skip a day. These remedies are provisional (from public Lal Kitab sources) until checked against the 1952 book."
+      disclaimer: "Remedies are optional and are not medical, legal or financial advice."
+      remedy_hint: "Lal Kitab gives {n} remedy(ies) for your chart. Ask about remedies to see them."
+      help: "I can answer about: marriage, job, children, health, your running dasha, today's Moon, rin (debts) and remedies."
+      no_match: "I could not find a topic in your question."
+      not_covered: "Money, property, travel, education and court cases are not covered yet."
+    hi:
+      greeting: "{name}, आपकी कुंडली यह दिखाती है।"
+      event_ksk: "केपी (कृष्णमूर्ति): {event} {verdict}। भाव {cusp} का उप-स्वामी {csl} है, जो भाव {houses} का कारक है।"
+      event_nadi: "केपी-नाड़ी: {verdict}। {csl} का नक्षत्र स्वामी {nl} भाव {nl_houses} देता है; उप-स्वामी {sl} भाव {sl_houses} से निर्णय करता है।"
+      event_nadi_not_indicated: "केपी-नाड़ी: वचन नहीं, क्योंकि {csl} का नक्षत्र स्वामी {nl} (भाव {nl_houses}) {event} नहीं दिखाता।"
+      event_window: "संभावित समय: {dasha} – {bhukti} – {antara} दशा, {from} से {to} तक।"
+      event_moon: "इसमें सबसे प्रबल दिन: {mfrom} से {mto} (चंद्र का नक्षत्र स्वामी {star}, उप स्वामी {sub})।"
+      in_house: "{planet} भाव {house} में"
+      event_no_window: "अगले {days} दिनों में कोई अनुकूल दशा नहीं मिली।"
+      event_no_fruitful: "{event} के कारक ग्रहों में से कोई अभी शासक ग्रह नहीं है, इसलिए तिथि नहीं दी जा सकती।"
+      event_no_timing: "केपी में वचन नहीं है, इसलिए समय नहीं बताया जा सकता।"
+      need_place: "समय और उपाय के घंटे जानने के लिए अपना वर्तमान स्थान जोड़ें।"
+      health_caution: "केपी स्वास्थ्य में सावधानी दिखाता है: भाव {cusp} का उप-स्वामी {csl} भाव {houses} का कारक है (6, 8, 12 रोग भाव हैं)।"
+      health_ok: "केपी में भाव 1 और 6 से रोग का संकेत नहीं है।"
+      period: "वर्तमान दशा: {md} महादशा {md_end} तक, {ad} अंतर्दशा {ad_end} तक, {pd} प्रत्यंतर {pd_end} तक।"
+      today: "अभी चंद्र आपकी चंद्र राशि से भाव {house} में है: {result}। यह {until} तक रहेगा।"
+      today_vedha: "बाधा देने वाले: {planets}।"
+      rin_none: "आपकी लाल किताब कुंडली में कोई ऋण नहीं है।"
+      rin_line: "{rin}: कारण {triggers}।"
+      rin_remedy: "परिवार का उपाय ({rin}): {text}"
+      remedy_none: "आपकी कुंडली में उपाय वाली कोई लाल किताब स्थिति नहीं बनी।"
+      remedy_line: "{planet} भाव {house} में नीच (कमज़ोर) है। {days} दिन, दिन के समय: {items}।"
+      remedy_daytime: "आज आपके वर्तमान स्थान पर दिन का समय: {from} से {to}।"
+      remedy_rules: "एक समय में एक ही उपाय करें और कोई दिन न छोड़ें। ये उपाय सार्वजनिक लाल किताब स्रोतों से हैं और 1952 की पुस्तक से जाँच तक अस्थायी हैं।"
+      disclaimer: "उपाय वैकल्पिक हैं; ये चिकित्सा, कानूनी या वित्तीय सलाह नहीं हैं।"
+      remedy_hint: "लाल किताब आपकी कुंडली के लिए {n} उपाय बताती है। देखने के लिए उपाय पूछें।"
+      help: "मैं इन विषयों पर बता सकता हूँ: विवाह, नौकरी, संतान, स्वास्थ्य, वर्तमान दशा, आज का चंद्र, ऋण और उपाय।"
+      no_match: "आपके प्रश्न में कोई विषय नहीं मिला।"
+      not_covered: "धन, संपत्ति, यात्रा, शिक्षा और मुकदमे अभी शामिल नहीं हैं।"

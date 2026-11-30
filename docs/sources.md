@@ -45,6 +45,17 @@ None of the classical primary texts (KSK Readers, Lal Kitab 1952) were readable 
 - [C] Lal Kitab remedy rules (daytime, 43 days): https://www.slideshare.net/slideshow/54443542-lalkitab/17340152
 - Wikipedia, Lal Kitab (editions): https://en.wikipedia.org/wiki/Lal_Kitab
 
+## Remedies (demo, provisional; decision L12)
+- [C] AstroSage Lal Kitab planet pages (debilitated-house remedies): https://astrosage.com/lalkitab/LKSun.asp, LKMoon.asp, LKMars.asp, LKMercury.asp, LKJupiter.asp, LKVenus.asp, LKSaturn.asp
+- [C] HinduPad, Sun in 7th (comparison): https://hindupad.com/remedies-for-sun-in-7th-house/
+- [C] InstaAstro, Lal Kitab debts: https://instaastro.com/lal-kitab/debts/
+- [C] Astrologyrays, debts of previous birth (already listed above; also used for rin remedies)
+
+## KP-Nadi (decision D18)
+- [C] Paramarsh, Star lords and significators in KP: https://paramarsh.app/patrika/kp-astrology/kp-star-lord-significators
+- [C] Jagannath Hora, KP significator hierarchy: https://jagannathhora.com/kp-significator-hierarchy-4-level-reading/
+- [C] AjmerAstro, KP sub lord explained: https://www.ajmerastro.com/blog/kp-sub-lord-explained
+
 ## Not reachable
 - https://kpastrology.astrosage.com/Home/house-grouping (404)
 - https://astrozon.in/lal-kitab-summary-in-100-points/ (404)

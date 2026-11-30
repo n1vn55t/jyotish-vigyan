@@ -2,7 +2,7 @@
 // Node never computes an astrological value and never replaces a Python error with its own result.
 import { DatabaseSync } from 'node:sqlite';
 
-const COMPUTE = new Set(['chart', 'kp', 'lal-kitab', 'timing']);
+const COMPUTE = new Set(['chart', 'kp', 'lal-kitab', 'timing', 'ask']);
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const TIME = /^\d{2}:\d{2}(:\d{2})?$/;
 
@@ -16,6 +16,11 @@ export function checkShape(endpoint, body) {
     if (typeof b.tz !== 'string' || !b.tz) errs.push('birth.tz must be an IANA zone name');
     if (typeof b.lat !== 'number' || b.lat < -90 || b.lat > 90) errs.push('birth.lat must be -90..90');
     if (typeof b.lon !== 'number' || b.lon < -180 || b.lon > 180) errs.push('birth.lon must be -180..180');
+  }
+  if (body?.name !== undefined && (typeof body.name !== 'string' || body.name.length > 80)) errs.push('name must be text up to 80 characters');
+  if (endpoint === 'ask') {
+    if (typeof body?.question !== 'string' || !body.question.trim() || body.question.length > 500) errs.push('question is required (up to 500 characters)');
+    if (body?.lang !== undefined && !['hi', 'en'].includes(body.lang)) errs.push("lang must be 'hi' or 'en'");
   }
   if (endpoint === 'timing') {
     if (typeof body?.event !== 'string') errs.push('event is required');

@@ -51,6 +51,22 @@ export const L = {
   disclaimer: ['सभी परिणाम आपके जन्म डेटा से गणना किए गए हैं। उपाय वैकल्पिक हैं और चिकित्सा, कानूनी या वित्तीय सलाह का विकल्प नहीं हैं।',
                'Everything shown is computed from your birth data. Remedies are optional and are not medical, legal or financial advice.'],
   ephemeris: ['एफेमेरिस', 'Ephemeris'],
+  name: ['नाम', 'Name'], mode: ['आप कैसे देखना चाहते हैं?', 'How do you want to see it?'],
+  mode_simple: ['सरल: बात करके पूछें', 'Simple: ask in a chat'], mode_advanced: ['विस्तृत: पूरी कुंडली', 'Advanced: full charts'],
+  chat_hint: ['अपना प्रश्न लिखें, जैसे “मेरी शादी कब होगी?”', 'Type your question, e.g. “When will I get married?”'],
+  send: ['भेजें', 'Send'], you: ['आप', 'You'],
+  q_marriage: ['मेरी शादी कब होगी?', 'When will I get married?'], q_job: ['नौकरी कब मिलेगी?', 'When will I get a job?'],
+  q_child: ['संतान का योग?', 'Will I have children?'], q_health: ['मेरा स्वास्थ्य कैसा है?', 'How is my health?'],
+  q_period: ['मेरी अभी कौन सी दशा है?', 'Which dasha am I in?'], q_today: ['आज का दिन कैसा है?', 'How is today?'],
+  q_rin: ['क्या मुझ पर कोई ऋण है?', 'Do I have any rin (debt)?'], q_remedy: ['मेरे उपाय बताइए', 'What are my remedies?'],
+  nadi: ['केपी-नाड़ी', 'KP-Nadi'], ksk: ['केपी (केएसके)', 'KP (KSK)'],
+  star_lord_does_not_indicate: ['नक्षत्र स्वामी विषय नहीं दिखाता', 'star lord does not show the matter'],
+  provisional: ['अस्थायी: 1952 की पुस्तक से जाँच बाकी', 'Provisional: to be checked against the 1952 book'],
+  personal_remedies: ['व्यक्तिगत उपाय (43 दिन, दिन में)', 'Personal remedies (43 days, daytime)'],
+  family_remedies: ['परिवार के उपाय (एक बार)', 'Family remedies (one time)'],
+  daytime_today: ['आज दिन का समय', 'Today\'s daytime'], one_at_a_time: ['एक समय में एक ही उपाय करें', 'Do one remedy at a time'],
+  debilitated_in: ['{planet} भाव {house} में नीच', '{planet} debilitated in house {house}'],
+  current_place_required: ['दिन का समय जानने के लिए वर्तमान स्थान जोड़ें', 'Add your current place to get daytime hours'],
 }
 
 export function tr(key, lang, vars = {}) {

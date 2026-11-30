@@ -55,3 +55,13 @@ test('Node adds no astrological field to the request', async () => {
   await route('POST', '/api/timing', JSON.stringify(body), deps);
   assert.deepEqual(Object.keys(JSON.parse(calls.at(-1)[1])).sort(), Object.keys(body).sort());
 });
+
+test('ask needs a question; name is optional text', async () => {
+  assert.deepEqual(checkShape('ask', { birth, question: 'shaadi kab', name: 'Ravi', lang: 'hi' }), []);
+  assert.ok(checkShape('ask', { birth }).some((e) => e.includes('question')));
+  assert.ok(checkShape('ask', { birth, question: 'x', lang: 'fr' }).some((e) => e.includes('lang')));
+  assert.ok(checkShape('chart', { birth, name: 7 }).some((e) => e.includes('name')));
+  const r = await route('POST', '/api/ask', JSON.stringify({ birth, question: 'job' }), deps);
+  assert.equal(calls.at(-1)[0], 'ask');
+  assert.equal(r.status, 200);
+});

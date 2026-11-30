@@ -13,11 +13,13 @@ from fractions import Fraction
 from v2.core import ephemeris, houses
 from v2.core.time import AmbiguousTimeError, NonexistentTimeError, PolarError, TimeError, to_utc
 from v2.systems.kp import coordinates as kpc
+from v2.systems.kp import nadi as kp_nadi
 from v2.systems.kp import promise as kp_promise
 from v2.systems.kp import ruling_planets as kp_rp
 from v2.systems.kp import significators as kp_sig
 from v2.systems.kp import timing as kp_timing
 from v2.systems.lal_kitab import relations as lk_rel
+from v2.systems.lal_kitab import remedies as lk_rem
 from v2.systems.lal_kitab import rin as lk_rin
 from v2.systems.lal_kitab import teva as lk_teva
 from v2.systems.parashari import chart as p_chart
@@ -137,9 +139,11 @@ def _kp(req: dict) -> dict:
     out = {"birth_utc": dt, "ayanamsha": base["eph"]["ayanamsha"], "ephemeris": base["eph"]["ephemeris"],
            "cusps": base["cusp_rows"], "planets": base["planets"],
            "significators": {"houses": base["sig"]["houses"], "planets": base["sig"]["planets"]},
-           "promise": promises, "health_caution": kp_promise.health_caution(base["lon"], base["cusps"]["cusps"]),
+           "promise": promises,
+           "nadi_promise": {e: kp_nadi.nadi_promise(e, base["lon"], base["cusps"]["cusps"]) for e in APPROVED_EVENTS},
+           "nadi_scripts": kp_nadi.scripts(base["lon"], base["cusps"]["cusps"]), "health_caution": kp_promise.health_caution(base["lon"], base["cusps"]["cusps"]),
            "events_not_served": [e for e in kp_promise.EVENTS if e not in APPROVED_EVENTS]}
-    rule_ids = ["kp.coordinates", "kp.significators", "kp.house_groups"]
+    rule_ids = ["kp.coordinates", "kp.significators", "kp.house_groups", "kp.nadi_promise"]
     if req.get("query_time") and req.get("judgment_place"):
         q = _query(req["query_time"])
         out["ruling_planets"] = kp_rp.ruling_planets(q, req["judgment_place"], o["rp_profile"], o["node"],
@@ -160,11 +164,14 @@ def _lk(req: dict) -> dict:
     dt = birth_utc(b)
     tv = lk_teva.teva(dt, b["lat"], b["lon"], o["node"])
     ph = {p: v["house"] for p, v in tv["planets"].items()}
-    out = {"birth_utc": dt, "teva": tv, "relations": lk_rel.analyse(ph), "rin": lk_rin.rins(ph),
+    rn = lk_rin.rins(ph)
+    q = _query(req["query_time"]) if req.get("query_time") else None
+    out = {"birth_utc": dt, "teva": tv, "relations": lk_rel.analyse(ph), "rin": rn,
            "varshphal": {"status": "blocked", "reason": "source_table_missing", "decision": "L10"},
-           "remedies": {"status": "blocked", "reason": "source_text_missing", "decision": "M16"}}
+           "remedies": lk_rem.remedies(tv, rn, q, req.get("judgment_place"))}
     return envelope("lal_kitab", req, out, ["lal_kitab.kaal_purush", "lal_kitab.pakka_ghar", "lal_kitab.exaltation",
-                                           "lal_kitab.aspects", "lal_kitab.masnui", "lal_kitab.rin"])
+                                           "lal_kitab.aspects", "lal_kitab.masnui", "lal_kitab.rin",
+                                           "lal_kitab.remedies"])
 
 
 def timing(req: dict) -> dict:

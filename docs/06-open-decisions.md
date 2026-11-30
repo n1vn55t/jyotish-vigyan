@@ -26,6 +26,7 @@ A module may not ship to clients while one of its decisions is Open or Blocking.
 | D15 | M8 | Negating houses | 12th from each group house, minus group houses | Resolved | Reproduces Chapter 2's job negation 1, 5, 9 |
 | D16 | M3 | Divisional charts in scope: D1, D2, D3, D4, D7, D9, D10, D12, D16, D20, D24 (the v1 set); formulas checked against BPHS ch.6 itself; D30, D40, D45, D60 left out | v1 set | Open | No source text read; formulas match standard BPHS from memory only (`rules/vargas.yaml` is tagged Majority) |
 | D17 | M5 | Dasha year length: 365.25 days (default), 360, or 365.2422 | 365.25 | Open | A convention; software differs by days over a life. Set in `rules/vimshottari.yaml` |
+| D18 | M8b | KP-Nadi promise: matter indicated by the CSL's star lord, verdict from its sub lord; scripts use occupation + ownership; Hit Theory not built | as stated in `10` §10.3 | Open | C-rated sources agree only on star lord = matter, sub lord = decides |
 | L1 | M12 | Teva house = house from ascendant | house from ascendant | Open (confirm) | Standard practice |
 | L2 | M12 | Pakka ghar of Mercury, Jupiter, Saturn | Paramarsh table | Resolved | Corroborated by the rin pattern |
 | L3 | M12 | Rahu and Ketu exalted and debilitated houses | none until sourced | Open | Sources vary |
@@ -36,6 +37,7 @@ A module may not ship to clients while one of its decisions is Open or Blocking.
 | L8 | M14 | 35-year cycle start | Saturn at age 1 | Resolved | Same cycle as Nakshtratak's; maturity ages match |
 | L9 | M16 | Order of remedies when several fire | astrologer to decide | Open | No source |
 | L10 | M15 | 120-year varshphal table and its orientation | digitise from the book | **Blocking** | No reliable online copy |
+| L12 | M16 | Remedy text for the demo comes from web sources (AstroSage; instaastro and astrologyrays), tagged provisional | web-sourced, provisional | Open | Owner decision 2026-11-30; replace with 1952 book text |
 | L11 | M13 | Aspect direction | one-way, as listed | Open | Majority teaching; affects sleeping planets |
 
 ## Inputs needed from the client or astrologer

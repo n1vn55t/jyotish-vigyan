@@ -1,0 +1,50 @@
+rule_id: lal_kitab.remedies
+system: lal_kitab
+version: 1
+source: "Provisional, web-sourced until the book text arrives (decision L12; docs/10 section 10.4). Debilitation: AstroSage Lal Kitab planet pages. Rins: instaastro.com/lal-kitab/debts and astrologyrays.com (agree on the act). To be replaced by the 1952 book text. Hindi is a translation of the English source text"
+support: Missing
+data:
+  rules:
+    days: 43
+    daytime_only: true
+    one_at_a_time: true
+  debilitated:   # planet in its Lal Kitab debilitated house (lal_kitab.exaltation)
+    Sun:
+      source: https://astrosage.com/lalkitab/LKSun.asp
+      en: ["Reduce salt in food", "Before starting any work, take a little sweet with water", "Before meals, offer a small piece of your chapati to the kitchen fire", "Serve a black cow or a cow without horns (not a white one)"]
+      hi: ["भोजन में नमक कम करें", "कोई भी काम शुरू करने से पहले थोड़ा मीठा खाकर पानी पिएँ", "भोजन से पहले रोटी का छोटा टुकड़ा रसोई की आग में अर्पित करें", "काली या बिना सींग वाली गाय की सेवा करें (सफ़ेद नहीं)"]
+    Moon:
+      source: https://astrosage.com/lalkitab/LKMoon.asp
+      en: ["Avoid gambling and flirting", "Perform shraddha for your ancestors", "Do not build a house by roofing over a well", "Take blessings of elderly people and children by touching their feet", "Bring water from a well or tap inside a cremation ground and keep it at home", "Offer gram and pulses at places of worship"]
+      hi: ["जुआ और इश्कबाज़ी से दूर रहें", "पितरों का श्राद्ध करें", "कुएँ को ढककर उस पर मकान न बनाएँ", "बुज़ुर्गों और बच्चों के पैर छूकर आशीर्वाद लें", "श्मशान के भीतर के कुएँ या नल का पानी लाकर घर में रखें", "पूजा स्थल पर चना और दाल चढ़ाएँ"]
+    Mars:
+      source: https://astrosage.com/lalkitab/LKMars.asp
+      en: ["Offer sweet milk at the roots of a banyan tree and apply the wet soil to your navel", "Place empty sugar bags on the roof of your house, shop or factory", "Always keep a square piece of silver with you"]
+      hi: ["बरगद की जड़ में मीठा दूध चढ़ाएँ और गीली मिट्टी नाभि पर लगाएँ", "घर, दुकान या कारखाने की छत पर चीनी के खाली बोरे रखें", "हमेशा चाँदी का चौकोर टुकड़ा अपने पास रखें"]
+    Mercury:
+      source: https://astrosage.com/lalkitab/LKMercury.asp
+      en: ["Throw a new empty pitcher into a river", "Wear a stainless-steel ring", "Apply a saffron (kesar) tilak and visit places of worship", "Take another person's advice before starting any new or important work"]
+      hi: ["नया खाली घड़ा नदी में प्रवाहित करें", "स्टेनलेस स्टील की अंगूठी पहनें", "केसर का तिलक लगाएँ और पूजा स्थल जाएँ", "कोई नया या बड़ा काम शुरू करने से पहले किसी की सलाह लें"]
+    Jupiter:
+      source: https://astrosage.com/lalkitab/LKJupiter.asp
+      en: ["Clean your nose before beginning any work", "Throw copper coins into running river water for 43 days", "Offer almonds at religious places", "Do not set up a temple with idols inside the house", "Apply a saffron tilak on the forehead"]
+      hi: ["कोई भी काम शुरू करने से पहले नाक साफ़ करें", "43 दिन तक तांबे के सिक्के बहते नदी जल में डालें", "धार्मिक स्थानों पर बादाम चढ़ाएँ", "घर के अंदर मूर्तियों वाला मंदिर न बनाएँ", "माथे पर केसर का तिलक लगाएँ"]
+    Venus:
+      source: https://astrosage.com/lalkitab/LKVenus.asp
+      note: "AstroSage also lists a medical item ('red medicine'); it is unclear and left out (docs/10)"
+      en: ["Your wife should wear gold clips in her hair", "Your spouse should not walk barefoot"]
+      hi: ["पत्नी बालों में सोने की क्लिप लगाएँ", "जीवनसाथी नंगे पैर न चलें"]
+    Saturn:
+      source: https://astrosage.com/lalkitab/LKSaturn.asp
+      en: ["Abstain from alcohol and non-vegetarian food", "Bury surma (kohl) in the ground", "Serve monkeys", "Offer sweet milk at the roots of a banyan tree"]
+      hi: ["शराब और मांसाहार से दूर रहें", "सुरमा ज़मीन में दबाएँ", "बंदरों की सेवा करें", "बरगद की जड़ में मीठा दूध चढ़ाएँ"]
+  rin:   # family acts: collect from blood relatives, act once (one_time)
+    pitru:   {one_time: true, source: "https://instaastro.com/lal-kitab/debts/ ; https://astrologyrays.com/debts-previous-birth-per-lal-kitab/", en: "Collect money from all blood relatives and donate it at a temple on the same day", hi: "सभी रक्त-संबंधियों से धन इकट्ठा करें और उसी दिन मंदिर में दान करें"}
+    matru:   {one_time: true, source: "https://instaastro.com/lal-kitab/debts/ ; https://astrologyrays.com/debts-previous-birth-per-lal-kitab/", en: "Collect silver from all blood relatives and put it in a flowing river on the same day", hi: "सभी रक्त-संबंधियों से चाँदी इकट्ठा करें और उसी दिन बहती नदी में प्रवाहित करें"}
+    stri:    {one_time: true, source: "https://instaastro.com/lal-kitab/debts/ ; https://astrologyrays.com/debts-previous-birth-per-lal-kitab/", en: "Collect money from blood relatives and give it to a cow shelter to feed more than 100 healthy cows", hi: "रक्त-संबंधियों से धन इकट्ठा कर गौशाला में 100 से अधिक स्वस्थ गायों को भोजन कराएँ"}
+    swa:     {one_time: true, source: "https://instaastro.com/lal-kitab/debts/ ; https://astrologyrays.com/debts-previous-birth-per-lal-kitab/", en: "Collect money from blood relatives and together perform a religious offering (yagya) at a place of worship", hi: "रक्त-संबंधियों से धन इकट्ठा कर सब मिलकर पूजा स्थल पर यज्ञ करें"}
+    bhai:    {one_time: true, source: "https://instaastro.com/lal-kitab/debts/ ; https://astrologyrays.com/debts-previous-birth-per-lal-kitab/", en: "Collect money from blood relatives and use it to support a local doctor's or artisan's service", hi: "रक्त-संबंधियों से धन इकट्ठा कर स्थानीय वैद्य या कारीगर की सेवा में लगाएँ"}
+    behen:   {one_time: true, source: "https://instaastro.com/lal-kitab/debts/ ; https://astrologyrays.com/debts-previous-birth-per-lal-kitab/", en: "Collect yellow cowries from blood relatives, burn them the same day and put the ash in flowing water", hi: "रक्त-संबंधियों से पीली कौड़ियाँ इकट्ठा करें, उसी दिन जलाएँ और राख बहते जल में डालें"}
+    nirdayi: {one_time: true, source: "https://instaastro.com/lal-kitab/debts/ ; https://astrologyrays.com/debts-previous-birth-per-lal-kitab/", en: "Collect money from blood relatives and feed fish at 100 different places", hi: "रक्त-संबंधियों से धन इकट्ठा कर 100 अलग-अलग स्थानों पर मछलियों को भोजन दें"}
+    ajanma:  {one_time: true, source: "https://instaastro.com/lal-kitab/debts/ ; https://astrologyrays.com/debts-previous-birth-per-lal-kitab/", en: "Collect coconuts from blood relatives and float them in flowing water on the same day", hi: "रक्त-संबंधियों से नारियल इकट्ठा करें और उसी दिन बहते जल में प्रवाहित करें"}
+    kudrati: {one_time: true, source: "https://instaastro.com/lal-kitab/debts/ ; https://astrologyrays.com/debts-previous-birth-per-lal-kitab/", en: "Collect money from blood relatives and feed more than 100 dogs on the same day", hi: "रक्त-संबंधियों से धन इकट्ठा कर उसी दिन 100 से अधिक कुत्तों को भोजन कराएँ"}

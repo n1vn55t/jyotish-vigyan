@@ -4,6 +4,7 @@ from __future__ import annotations
 from fastapi import Body, FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
+from v2.api import ask as ask_service
 from v2.api import service
 
 
@@ -23,6 +24,7 @@ class Place(BaseModel):
 
 
 class Request(BaseModel):
+    name: str | None = Field(default=None, max_length=80)  # shown to the user, never used in calculations
     birth: Birth
     query_time: str | None = None
     judgment_place: Place | None = None
@@ -33,6 +35,11 @@ class TimingRequest(Request):
     event: str
     window_days: int = 365
     lagna_place: dict | None = None
+
+
+class AskRequest(Request):
+    question: str = Field(min_length=1, max_length=500)
+    lang: str = "hi"
 
 
 app = FastAPI(title="jyotish-vigyan-compute", version="2.0.0")
@@ -68,3 +75,8 @@ def lal_kitab(r: Request):
 @app.post("/timing")
 def timing(r: TimingRequest):
     return _run(service.timing, r)
+
+
+@app.post("/ask")
+def ask(r: AskRequest):
+    return _run(ask_service.ask, r)

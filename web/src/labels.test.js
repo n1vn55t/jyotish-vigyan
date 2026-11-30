@@ -7,7 +7,7 @@ const API_CODES = ['promised', 'denied', 'mixed', 'not_promised', 'marriage', 'j
   'favourable', 'unfavourable', 'favourable_cancelled_by_vedha', 'chandrashtama', 'lord_retrograde',
   'sign_owned_by', 'conjoined_with', 'aspected_by', 'in_pakka_ghar', 'casts_no_aspect', 'aspected_houses_empty',
   'aspects_occupied_house', 'exalted', 'debilitated', 'neutral', 'source_table_missing', 'source_text_missing',
-  'no_fruitful_significator', 'mahadasha', 'antardasha', 'pratyantardasha', 'sookshma', 'prana']
+  'no_fruitful_significator', 'star_lord_does_not_indicate', 'current_place_required', 'mahadasha', 'antardasha', 'pratyantardasha', 'sookshma', 'prana']
 
 test('every API code has hi and en text', () => {
   for (const c of API_CODES) {

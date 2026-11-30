@@ -49,13 +49,17 @@ class Contract(unittest.TestCase):
         r = post("/kp", BODY)[1]["result"]
         self.assertEqual(len(r["cusps"]), 12)
         self.assertEqual(set(r["promise"]), {"marriage", "job", "child_birth"})  # only approved events (D9)
+        self.assertEqual(set(r["nadi_promise"]), {"marriage", "job", "child_birth"})
+        self.assertEqual(len(r["nadi_scripts"]), 9)
         self.assertIn("foreign_travel", r["events_not_served"])
         self.assertTrue(r["ruling_planets"]["ruling_planets"])
 
     def test_lal_kitab_blocked_sections_say_so(self):
         r = post("/lal-kitab", BODY)[1]["result"]
         self.assertEqual(r["varshphal"], {"status": "blocked", "reason": "source_table_missing", "decision": "L10"})
-        self.assertEqual(r["remedies"]["status"], "blocked")
+        self.assertEqual(r["remedies"]["status"], "provisional")  # web-sourced until the book (L12)
+        self.assertTrue(all(x["provisional"] and x["source"] for x in r["remedies"]["personal"] + r["remedies"]["family"]))
+        self.assertIsNotNone(r["remedies"]["daytime"])  # current place was given
         self.assertEqual(len(r["teva"]["planets"]), 9)
 
     def test_timing(self):

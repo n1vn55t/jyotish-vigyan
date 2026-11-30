@@ -24,7 +24,7 @@ def rins(planet_houses: dict[str, int]) -> dict:
         triggers = [{"planet": p, "house": planet_houses[p]} for p in row["planets"]
                     if planet_houses[p] in row["houses"]]
         if triggers:
-            found.append({"rin": key, "name": row["name"], "significator": row["significator"],
+            found.append({"rin": key, "name": row["name"], "name_hi": row["name_hi"], "significator": row["significator"],
                           "triggers": triggers, "rule_id": f"lal_kitab.rin.{key}", "support": row["support"],
                           "remedy_kind": "family"})
     return {"rins": found, "rules": [_R["rule_id"], _R["version"], _R["support"]]}
