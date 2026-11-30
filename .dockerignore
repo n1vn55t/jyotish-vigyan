@@ -1,0 +1,9 @@
+**/__pycache__
+**/node_modules
+.venv
+**/.venv
+.git
+web
+frontend
+graphify-out
+docs

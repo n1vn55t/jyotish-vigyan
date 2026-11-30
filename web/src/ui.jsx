@@ -2,8 +2,10 @@ import { pn, useLang } from './i18n.jsx'
 import { SIGNS, tr } from './labels.js'
 
 // Shared helpers. The UI renders API output only; no astrology is computed here.
+// VITE_API_BASE is the backend's address when the frontend is hosted elsewhere (Vercel); empty means the same host.
+const BASE = (import.meta.env?.VITE_API_BASE ?? '').replace(/\/$/, '')
 export const api = async (path, body) => {
-  const r = await fetch(`/api/${path}`, body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : undefined)
+  const r = await fetch(`${BASE}/api/${path}`, body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : undefined)
   const d = await r.json().catch(() => ({}))
   if (!r.ok) throw new Error(Array.isArray(d.detail) ? d.detail.map((x) => x.msg ?? x).join('; ') : d.detail ?? r.status)
   return d

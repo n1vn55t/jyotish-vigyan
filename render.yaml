@@ -1,8 +1,12 @@
+# Backend only (the frontend is on Vercel). Create it with: Render dashboard > New > Blueprint.
 services:
   - type: web
-    name: jyotish-vigyan
+    name: jyotish-vigyan-api
     runtime: docker
     plan: free
+    healthCheckPath: /api/health
     envVars:
-      - key: PORT
-        value: 8000
+      - key: ALLOWED_ORIGIN   # your Vercel address(es), comma separated, e.g. https://jyotish-vigyan.vercel.app
+        sync: false
+      - key: TRUST_PROXY      # Render's load balancer is in front, so read the visitor's address from X-Forwarded-For
+        value: "1"
